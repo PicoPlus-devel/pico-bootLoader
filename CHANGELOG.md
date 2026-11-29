@@ -68,6 +68,16 @@ rights to them is your responsibility.
   included: copy MAME's `zerowing.zip`, `hellfire.zip`, `outzone.zip` and
   `truxton.zip` to `/roms/arcade/ZEROWING`, `HELLFIRE`, `OUTZONE` and
   `TRUXTON`, or let **updateAll** install them.
+- **CPS1** joins the Arcade category: 18 games of Capcom's CPS1 board,
+  from *Ghouls'n Ghosts* to *Varth*, among them *Strider*, *Final Fight*,
+  *Captain Commando* and *1941*, from
+  [pico-cps1](https://github.com/PicoPlus-devel/pico-cps1). It shows the
+  board's full 384-pixel-wide picture. It needs a board with PSRAM; on a board
+  without PSRAM the menu does not show it. The games are not included: copy
+  each game's MAME zip to its folder, such as `ffight.zip` to
+  `/roms/arcade/FFIGHT`, or let **updateAll** install them.
+- Attract mode also picks an application with many game folders, such as
+  CPS1, when only some of its games are on the card.
 - **Longer lists.** `emulators.txt` and the category files may have any number
   of rows (it was 32), and a category shows up to 128 applications. The rows
   are read from the SD card when needed, so the menu uses less memory than

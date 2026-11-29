@@ -51,8 +51,9 @@
 
 /* Longest program feature read; a longer one is cut short. An attract feature
  * names every game folder of a multi-game application: pico-system16's six
- * take 130 bytes, pico-toaplan's four 100. */
-#define FEATURE_MAX              192u
+ * take 130 bytes, pico-toaplan's four 100, picoCPS1's one per game more than
+ * 300. Static (see below), so the size costs no stack. */
+#define FEATURE_MAX              1024u
 
 /* SDK docs say the marker pair is in the first 256 bytes, but on RP2350 it
  * lands further in (offset 0x124 = 292 bytes, past the NVIC table). 4 KB

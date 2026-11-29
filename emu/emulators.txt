@@ -36,6 +36,7 @@ picoRoboCop;robocop;RoboCop
 picoRoboCop2;robocop2;RoboCop 2
 picoBubbleBobble;bublbobl;Bubble Bobble/Tokio
 picoToaplan;toaplan;Zero Wing/Hellfire/Out Zone/Truxton
+picoCPS1;cps1;CPS1
 
 # --- Computer ---
 pico994A;ti99;TI99/4A

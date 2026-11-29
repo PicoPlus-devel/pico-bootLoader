@@ -105,6 +105,14 @@
 # read MAME's zerowing.zip, hellfire.zip, outzone.zip and truxton.zip from
 # /roms/arcade/ZEROWING, HELLFIRE, OUTZONE and TRUXTON, zipped or unzipped;
 # updateAll installs all four.
+#
+# picoCPS1 needs PSRAM and HSTX, so it is built for HW_CONFIG 2, 8, 13, 14,
+# 15, 17 and 18 only, and the loader hides it on a board without PSRAM:
+# Capcom's CPS1 board, for now Ghouls'n Ghosts (Daimakaimura, 1988); more
+# CPS1 games are to follow, chosen at start when more than one is on the
+# card. The games are copyright Capcom: Ghouls'n Ghosts reads MAME's
+# ghouls.zip from /roms/arcade/GHOULS, zipped or unzipped; updateAll installs
+# it.
 picoOutRun;outrun;OutRun
 picoPhoenix;phoenix;Phoenix
 picoMoonCresta;mooncresta;Moon Cresta
@@ -121,3 +129,4 @@ picoRoboCop;robocop;RoboCop
 picoRoboCop2;robocop2;RoboCop 2
 picoBubbleBobble;bublbobl;Bubble Bobble/Tokio
 picoToaplan;toaplan;Zero Wing/Hellfire/Out Zone/Truxton
+picoCPS1;cps1;CPS1

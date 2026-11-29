@@ -164,7 +164,7 @@ changes but the board does not need re-flashing.
 Check the grand summary before going further. Every emulator should be `BUILT`
 for the boards it supports. `SKIP` is expected for excluded combinations
 (`picogenesisPlus` on HW 7; `picosnesPlus`, `picoOutRun`, `picoSalamander`,
-`picoDDragon`, `picoContra`, `picoRastan`, `picoTMNT`, `picoSystem16`, `picoRoboCop`, `picoRoboCop2`, `picoBubbleBobble` and `picoToaplan` on HW 1, 5, 6, 7, 9; Doom outside boards 2, 8, 13, 14, 15, 17, 18; `duke3d_game` outside boards 2, 8, 13, 15, 17, 18;
+`picoDDragon`, `picoContra`, `picoRastan`, `picoTMNT`, `picoSystem16`, `picoRoboCop`, `picoRoboCop2`, `picoBubbleBobble`, `picoToaplan` and `picoCPS1` on HW 1, 5, 6, 7, 9; Doom outside boards 2, 8, 13, 14, 15, 17, 18; `duke3d_game` outside boards 2, 8, 13, 15, 17, 18;
 `pico-quake2` and `pico-lutionX` outside boards 2, 8, 17, 18; `colecojam` outside
 board 8). The updateAll entry `diablo` downloads the SD-card assets of
 pico-lutionX's release v0.1-alpha, so that release must stay published.

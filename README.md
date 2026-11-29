@@ -231,7 +231,7 @@ applications in `/emu/18/`. The binary for the RP2350-PiZero on its own
 - **Picture at 384 MHz.** On some TVs and monitors, the picture drops out for a
   few seconds at a time in the applications that run the RP2350 at 384 MHz: the
   Super Nintendo, Genesis and Commodore 64 emulators, *OutRun*, *Salamander*,
-  *Double Dragon*, *Contra*, *Rastan*, *TMNT*, *System 16*, *RoboCop*, *RoboCop 2*, *Bubble Bobble*, the Toaplan games, *Doom*, *Duke Nukem 3D*, *Quake II* and *Diablo*, and the PC Engine emulator
+  *Double Dragon*, *Contra*, *Rastan*, *TMNT*, *System 16*, *RoboCop*, *RoboCop 2*, *Bubble Bobble*, the Toaplan games, *CPS1*, *Doom*, *Duke Nukem 3D*, *Quake II* and *Diablo*, and the PC Engine emulator
   in CD games with *Overclock* on. Other TVs and monitors show the picture
   without interruption. This is a limitation of the RP2350-PiZero at that clock.
   The menu runs at 252 MHz.
@@ -326,6 +326,7 @@ its own repository and identified by the program name embedded in its `.uf2`.
 | **RoboCop 2** (arcade) | `picoRoboCop2` | [pico-robocop2](https://github.com/PicoPlus-devel/pico-robocop2) | <img width="280" alt="RoboCop 2 menu artwork" src="emu/assets/themes/0/robocop2.png" /> |
 | **Bubble Bobble** (arcade: Bubble Bobble and Tokio) | `picoBubbleBobble` | [pico-bublbobl](https://github.com/PicoPlus-devel/pico-bublbobl) | <img width="280" alt="Bubble Bobble menu artwork" src="emu/assets/themes/0/bublbobl.png" /> |
 | **Zero Wing/Hellfire/Out Zone/Truxton** (arcade: four Toaplan games) | `picoToaplan` | [pico-toaplan](https://github.com/PicoPlus-devel/pico-toaplan) | <img width="280" alt="Toaplan menu artwork" src="emu/assets/themes/0/toaplan.png" /> |
+| **CPS1** (arcade: Capcom's CPS1 board, Ghouls'n Ghosts, Final Fight and 16 more games) | `picoCPS1` | [pico-cps1](https://github.com/PicoPlus-devel/pico-cps1) | <img width="280" alt="CPS1 menu artwork" src="emu/assets/themes/0/cps1.png" /> |
 
 The following emulators need a BIOS. `updateAll` installs all of them; see
 [BIOS files](updateAll/README.md#bios-files) in its README. To supply them
@@ -656,6 +657,24 @@ and are not distributed with the bundle: copy MAME's `zerowing.zip`,
 `HELLFIRE`, `OUTZONE` and `TRUXTON` on the SD card, either as they are or
 unzipped. Three versions of Zero Wing, four of Hellfire, four of Out Zone and
 one of Truxton are accepted. Missing files are named on screen.
+
+The seventeenth **Arcade** entry is an emulation of Capcom's CPS1 board,
+with 18 games: *Ghouls'n Ghosts* (1988, *Daimakaimura* in Japan), *Strider*,
+*Forgotten Worlds*, *Dynasty Wars*, *Willow*, *U.N. Squadron*, *Final Fight*,
+*Magic Sword*, *Mega Twins*, *Nemo*, *Carrier Air Wing*, *Three Wonders*, *The
+King of Dragons*, *Captain Commando*, *Knights of the Round*, and the vertical
+shooters *1941: Counter Attack*, *Mercs* and *Varth* (1992), shown upright or,
+in Tate mode, for a monitor turned on its side; the rest of the CPS1 library
+is to follow. Each game has a folder of its own, and
+a list at the start offers those on the card. The board's picture is 384
+pixels wide; it is stretched to the full width of the screen. It is built for
+the same seven boards as *Salamander* and runs at the same fixed 384 MHz, and
+it needs **PSRAM**: on a board without PSRAM the menu does not show it. The
+games are copyright Capcom and are not distributed with the bundle: copy each
+game's MAME zip to a folder named after it in capitals, such as `ffight.zip`
+to `/roms/arcade/FFIGHT`, either as it is or unzipped, or let **updateAll**
+install them. The pico-cps1 README lists the versions accepted. Missing files
+of a partly copied game are named on screen.
 
 The ROM sets of the Arcade entries can also be installed with `updateAll`, which
 the SD-card archive holds in its `updateAll` folder: `updateAll.exe` for
@@ -1803,6 +1822,9 @@ gh release upload v0.2.1 releases/pico-bootLoader_sdcard.zip
   driver and its Toaplan BCU, FCU and video controller devices, with the 68000
   core Musashi, MAME's Z80 core and emu8950 for the YM3812; see the
   [pico-toaplan README](https://github.com/PicoPlus-devel/pico-toaplan#credits-and-licence).
+- The CPS1 games follow MAME's cps1 driver, with the 68000 core Musashi and
+  MAME's Z80, YM2151 and MSM6295 emulations; see the
+  [pico-cps1 README](https://github.com/PicoPlus-devel/pico-cps1#credits-and-licence).
 - [updateAll](updateAll/README.md) downloads missing ROM zips from
   [ArcadeROMsDB_MiSTer](https://github.com/zakk4223/ArcadeROMsDB_MiSTer), a
   database maintained by [zakk4223](https://github.com/zakk4223) for the MiSTer

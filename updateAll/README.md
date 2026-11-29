@@ -83,6 +83,24 @@ Three equivalent implementations are provided: `updateAll.exe`, a Windows progra
 | `hellfire` | pico-toaplan | `hellfire.zip` (2P set) | `/roms/arcade/HELLFIRE` |
 | `outzone` | pico-toaplan | `outzone.zip` | `/roms/arcade/OUTZONE` |
 | `truxton` | pico-toaplan | `truxton.zip` (Europe, US) | `/roms/arcade/TRUXTON` |
+| `ghouls` | pico-cps1 | `ghouls.zip` (World) | `/roms/arcade/GHOULS` |
+| `strider` | pico-cps1 | `strider.zip` (USA) | `/roms/arcade/STRIDER` |
+| `forgottn` | pico-cps1 | `forgottn.zip` (World) | `/roms/arcade/FORGOTTN` |
+| `dynwar` | pico-cps1 | `dynwar.zip` (USA) | `/roms/arcade/DYNWAR` |
+| `willow` | pico-cps1 | `willow.zip` (World) | `/roms/arcade/WILLOW` |
+| `unsquad` | pico-cps1 | `unsquad.zip` (USA) | `/roms/arcade/UNSQUAD` |
+| `ffight` | pico-cps1 | `ffight.zip` (World) | `/roms/arcade/FFIGHT` |
+| `msword` | pico-cps1 | `msword.zip` (World) | `/roms/arcade/MSWORD` |
+| `mtwins` | pico-cps1 | `mtwins.zip` (World) | `/roms/arcade/MTWINS` |
+| `nemo` | pico-cps1 | `nemo.zip` (World) | `/roms/arcade/NEMO` |
+| `cawing` | pico-cps1 | `cawing.zip` (World) | `/roms/arcade/CAWING` |
+| `3wonders` | pico-cps1 | `3wonders.zip` (World) | `/roms/arcade/3WONDERS` |
+| `kod` | pico-cps1 | `kod.zip` (World) | `/roms/arcade/KOD` |
+| `captcomm` | pico-cps1 | `captcomm.zip` (World) | `/roms/arcade/CAPTCOMM` |
+| `knights` | pico-cps1 | `knights.zip` (World) | `/roms/arcade/KNIGHTS` |
+| `1941` | pico-cps1 | `1941.zip` (World) | `/roms/arcade/1941` |
+| `mercs` | pico-cps1 | `mercs.zip` (World) | `/roms/arcade/MERCS` |
+| `varth` | pico-cps1 | `varth.zip` (World) | `/roms/arcade/VARTH` |
 
 pico-dragonslair also needs its laserdisc, the file `lair.pld`, which updateAll does not install: it is converted from MAME's `dlair.chd` with `ld2pico.exe`, which the SD-card archive holds in the `ld2pico` folder next to this one. See [ld2pico/README.md](../ld2pico/README.md), and for other systems the [pico-dragonslair README](https://github.com/PicoPlus-devel/pico-dragonslair#game-data).
 
@@ -109,6 +127,8 @@ pico-robocop2 plays RoboCop 2; updateAll installs the Euro/Asia version v0.10, M
 pico-bublbobl plays Bubble Bobble and Tokio; updateAll installs the Japanese version 0.1 of Bubble Bobble, MAME's `bublbobl`, and the newer version of Tokio, MAME's `tokio`, both parent sets. pico-bublbobl's table of sets, `bublbobl/bb_sets.c`, is the source of the two entries: `tools/mkupdateall.py` in pico-bublbobl writes them into `updateAll.json`.
 
 pico-toaplan plays Zero Wing, Hellfire, Out Zone and Truxton; updateAll installs the two-player version of Zero Wing, MAME's `zerowing`, the two-player version of Hellfire, MAME's `hellfire`, Out Zone, MAME's `outzone`, and Truxton, MAME's `truxton`, all parent sets. pico-toaplan's table of sets, `toaplan/tp_sets.c`, is the source of the four entries: `tools/mkupdateall.py` in pico-toaplan writes them into `updateAll.json`.
+
+pico-cps1 plays 18 of Capcom's CPS1 games; updateAll installs the first version of each, always MAME's parent set, from the game's own zip: Ghouls'n Ghosts (World, `ghouls`), Strider (USA, `strider`), Forgotten Worlds (World, `forgottn`) and so on, as in the table above. pico-cps1's list of games, `tools/cps1_games.py`, and its generated table of sets, `cps1/cps_gen.h`, are the source of the entries: `tools/mkupdateall.py` in pico-cps1 writes them into `updateAll.json`.
 
 The pico-galagino sets are those of the 47 games it plays from GalaginoPlus, all of them from its v0.2 on. Its table of sets, `galagino/gal_games.c`, is the source of these entries: `tools/mkupdateall.py` in pico-galagino writes them into `updateAll.json`.
 

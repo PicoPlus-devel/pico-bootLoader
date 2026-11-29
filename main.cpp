@@ -169,9 +169,12 @@ namespace {
 #define DISPLAY_NAME_MAX 40
 #define AUX_UF2_MAX 64
 // an application's attract feature, its game folders included (pico-system16:
-// 130 bytes); one cut short loses folders, and the card check then misses
-// games that are there (see src/program_name.c, FEATURE_MAX)
-#define ATTRACT_FEATURE_MAX 160
+// 130 bytes, picoCPS1 one folder per game: 300 and more); one cut short loses
+// folders, and the card check then misses games that are there (see
+// src/program_name.c, FEATURE_MAX). The features of all applications share
+// one pool (g_attract_pool), each taking what it needs.
+#define ATTRACT_FEATURE_MAX 1024
+#define ATTRACT_POOL_BYTES 8192
 #define REQUIRES_FEATURE_MAX 32
 
 // One entry of the list on screen: 8 bytes. Its file name and program name are
@@ -200,13 +203,15 @@ struct Uf2File {
     char     prog_name[PROG_NAME_MAX];       // from binary_info; never empty once stored
     uint32_t ext_hi;                         // last flash address the image touches
     bool     ext_known;                      // false when the extent probe failed
-    char     attract[ATTRACT_FEATURE_MAX];   // "attract:<paths>" from binary_info, "" = takes no part
+    const char *attract;                     // "attract:<paths>" from binary_info (in g_attract_pool), "" = takes no part
     bool     needs_psram;                    // "requires:psram", or "@psram" in attract
 };
 
 char  g_emuDir[80];                   // "<BASEDIR>/<HW_CONFIG>"
 Uf2File g_uf2[64];                    // every readable .uf2 in g_emuDir
 int   g_uf2_count = 0;
+static char g_attract_pool[ATTRACT_POOL_BYTES]; // the attract features of g_uf2[], one after another
+static unsigned g_attract_used = 0;
 #define EMU_LIST_MAX 128
 SdEmu g_emus[EMU_LIST_MAX];           // the list currently on screen (one category's worth)
 static_assert(sizeof(g_uf2) / sizeof(g_uf2[0]) <= 256, "SdEmu::uf2 is a uint8_t index into g_uf2");
@@ -2191,6 +2196,7 @@ void scanUf2Dir()
 {
     g_uf2_count = 0;
     g_emu_seen  = 0;
+    g_attract_used = 0;
 
     // f_stat first: RomLister::list() silently falls back to chdir("/") when
     // its target directory doesn't exist (RomLister.cpp:118) and then lists
@@ -2236,12 +2242,16 @@ void scanUf2Dir()
             u.prog_name[0] = '\0';
             u.ext_hi       = 0;
             u.ext_known    = false;
-            u.attract[0]   = '\0';
+            u.attract      = "";
             u.needs_psram  = false;
             uint32_t hi = 0;
             char requires[REQUIRES_FEATURE_MAX];
+            // the attract feature straight into the pool's free part
+            char *att = g_attract_pool + g_attract_used;
+            unsigned att_cap = ATTRACT_POOL_BYTES - g_attract_used;
+            if (att_cap > ATTRACT_FEATURE_MAX) att_cap = ATTRACT_FEATURE_MAX;
             bool ok = program_name_from_uf2_file(full, u.prog_name, sizeof(u.prog_name), &hi,
-                                                 u.attract, sizeof(u.attract),
+                                                 att_cap > 1 ? att : nullptr, att_cap,
                                                  requires, sizeof(requires));
             if (!ok || !u.prog_name[0]) {
                 LOG("  SKIP %s (binary_info parse failed; no program_name)", u.filename);
@@ -2251,6 +2261,15 @@ void scanUf2Dir()
             if (hi) {
                 u.ext_hi    = hi;
                 u.ext_known = true;
+            }
+            if (att_cap > 1 && att[0]) {
+                const unsigned n = (unsigned)strlen(att);
+                if (n + 1 >= att_cap)
+                    LOG("  %s: attract feature cut to %u bytes", u.filename, n);
+                u.attract = att;
+                g_attract_used += n + 1;
+            } else if (att_cap <= 1) {
+                LOG("  %s: no room left for its attract feature", u.filename);
             }
             // A requirement this loader does not know is ignored here: hiding an
             // entry that may well run is worse than listing one that may not.
