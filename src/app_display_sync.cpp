@@ -81,6 +81,15 @@ const AppTag kApps[] = {
     {"picoDragonsLair", "ARC",  "/roms/arcade", false},
     {"pico1943",        "ARC",  "/roms/arcade", false},
     {"picoSalamander",  "ARC",  "/roms/arcade", false},
+    {"picoDDragon",     "ARC",  "/roms/arcade", false},
+    {"picoContra",      "ARC",  "/roms/arcade", false},
+    {"picoRastan",      "ARC",  "/roms/arcade", false},
+    {"picoTMNT",        "ARC",  "/roms/arcade", false},
+    {"picoSystem16",    "ARC",  "/roms/arcade", false},
+    {"picoRoboCop",     "ARC",  "/roms/arcade", false},
+    {"picoRoboCop2",    "ARC",  "/roms/arcade", false},
+    {"picoBubbleBobble", "ARC", "/roms/arcade", false},
+    {"picoToaplan",     "ARC",  "/roms/arcade", false},
 };
 
 // What the emulators start in without a settings file (pico_shared

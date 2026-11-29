@@ -7,21 +7,22 @@
 
 #include "ff.h"
 
-#define MAX_ROWS         32
-#define PROG_NAME_MAX    32
-#define IMAGE_KEY_MAX    16
-#define DISPLAY_NAME_MAX 40
-#define AUX_UF2_MAX      64
+/*
+ * The file is read from the card each time a row is asked for: no row is kept
+ * in RAM, so the number of rows has no limit and costs no memory (the loader
+ * runs on boards without PSRAM too). What is kept: the path, the number of
+ * rows, and where the row read last starts, so that reading the rows in order
+ * (as the picker builds its list) is a single pass over the file.
+ */
 
-typedef struct {
-    char prog_name[PROG_NAME_MAX];
-    char image_key[IMAGE_KEY_MAX];
-    char display_name[DISPLAY_NAME_MAX];
-    char aux_uf2[AUX_UF2_MAX];         /* empty if row has no 4th column */
-} row_t;
+#define LINE_MAX_LEN 256
 
-static row_t s_rows[MAX_ROWS];
-static int   s_row_count = 0;
+static char     s_path[160];
+static int      s_row_count = 0;
+static unsigned s_generation = 0;
+/* the row read last and the offset of its line, or -1 */
+static int      s_cur_row = -1;
+static FSIZE_t  s_cur_ofs = 0;
 
 static void trim(char *s)
 {
@@ -34,7 +35,7 @@ static void trim(char *s)
 
 static void copy_field(char *dst, size_t cap, const char *src)
 {
-    if (cap == 0) return;
+    if (!dst || cap == 0) return;
     size_t n = strlen(src);
     if (n >= cap) n = cap - 1;
     memcpy(dst, src, n);
@@ -42,78 +43,132 @@ static void copy_field(char *dst, size_t cap, const char *src)
     trim(dst);
 }
 
-static void parse_line(const char *line)
+typedef struct {
+    char *prog_name;    size_t prog_sz;
+    char *image_key;    size_t key_sz;
+    char *display_name; size_t name_sz;
+    char *aux_uf2;      size_t aux_sz;
+} fields_t;
+
+static void clear_fields(const fields_t *f)
 {
-    if (s_row_count >= MAX_ROWS) return;
+    if (f->prog_name && f->prog_sz)    f->prog_name[0]    = '\0';
+    if (f->image_key && f->key_sz)     f->image_key[0]    = '\0';
+    if (f->display_name && f->name_sz) f->display_name[0] = '\0';
+    if (f->aux_uf2 && f->aux_sz)       f->aux_uf2[0]      = '\0';
+}
 
-    char buf[256];
-    size_t n = strlen(line);
-    if (n >= sizeof(buf)) n = sizeof(buf) - 1;
-    memcpy(buf, line, n);
-    buf[n] = '\0';
-    trim(buf);
-    if (buf[0] == '\0' || buf[0] == '#') return;
+/* One line: true when it is a row (and its fields are written to f, which may
+ * be NULL to only check). `line` is modified. */
+static bool parse_line(char *line, const fields_t *f)
+{
+    trim(line);
+    if (line[0] == '\0' || line[0] == '#') return false;
 
-    char *s1 = strchr(buf, ';');
-    if (!s1) return;
+    char *s1 = strchr(line, ';');
+    if (!s1) return false;
     *s1++ = '\0';
     char *s2 = strchr(s1, ';');
-    if (!s2) return;
+    if (!s2) return false;
     *s2++ = '\0';
 
-    /* Optional 4th field: aux_uf2. If missing, split() leaves it empty. */
+    /* Optional 4th field: aux_uf2. */
     char *s3 = strchr(s2, ';');
     if (s3) *s3++ = '\0';
 
-    row_t *r = &s_rows[s_row_count];
-    copy_field(r->prog_name,    sizeof(r->prog_name),    buf);
-    copy_field(r->image_key,    sizeof(r->image_key),    s1);
-    copy_field(r->display_name, sizeof(r->display_name), s2);
-    copy_field(r->aux_uf2,      sizeof(r->aux_uf2),      s3 ? s3 : "");
-    if (r->prog_name[0]) s_row_count++;
+    char prog[64];
+    copy_field(prog, sizeof(prog), line);
+    if (!prog[0]) return false;
+    if (f) {
+        copy_field(f->prog_name,    f->prog_sz, prog);
+        copy_field(f->image_key,    f->key_sz,  s1);
+        copy_field(f->display_name, f->name_sz, s2);
+        copy_field(f->aux_uf2,      f->aux_sz,  s3 ? s3 : "");
+    }
+    return true;
 }
 
 bool emulators_txt_load(const char *path)
 {
     s_row_count = 0;
+    s_cur_row = -1;
+    s_generation++;
+    snprintf(s_path, sizeof(s_path), "%s", path);
 
     FIL fil;
     FRESULT fr = f_open(&fil, path, FA_READ);
     if (fr != FR_OK) {
         printf("[bootLoader] emulators_txt: cannot open %s (fr=%d)\n", path, fr);
+        s_path[0] = '\0';
         return false;
     }
 
-    char line[256];
+    char line[LINE_MAX_LEN];
     while (f_gets(line, sizeof(line), &fil)) {
-        parse_line(line);
+        if (parse_line(line, NULL)) s_row_count++;
     }
     f_close(&fil);
 
-    printf("[bootLoader] emulators_txt: %d row(s) loaded from %s\n", s_row_count, path);
+    printf("[bootLoader] emulators_txt: %d row(s) in %s\n", s_row_count, path);
     return s_row_count > 0;
 }
 
 int emulators_txt_count(void) { return s_row_count; }
 
-bool emulators_txt_row(int i,
+unsigned emulators_txt_generation(void) { return s_generation; }
+
+bool emulators_txt_row(int i, uint32_t *line_ofs,
                        char *prog_name, size_t prog_sz,
                        char *image_key, size_t key_sz,
                        char *display_name, size_t name_sz,
                        char *aux_uf2, size_t aux_sz)
 {
-    if (prog_name && prog_sz)    prog_name[0]    = '\0';
-    if (image_key && key_sz)     image_key[0]    = '\0';
-    if (display_name && name_sz) display_name[0] = '\0';
-    if (aux_uf2 && aux_sz)       aux_uf2[0]      = '\0';
+    const fields_t f = {prog_name, prog_sz, image_key, key_sz, display_name, name_sz, aux_uf2, aux_sz};
+    clear_fields(&f);
+    if (i < 0 || i >= s_row_count || !s_path[0]) return false;
 
-    if (i < 0 || i >= s_row_count) return false;
+    FIL fil;
+    if (f_open(&fil, s_path, FA_READ) != FR_OK) return false;
+    /* from the row read last when this one is not before it, else from the
+     * top */
+    int r = 0;
+    if (s_cur_row >= 0 && i >= s_cur_row && f_lseek(&fil, s_cur_ofs) == FR_OK) {
+        r = s_cur_row;
+    }
+    char line[LINE_MAX_LEN];
+    bool found = false;
+    for (;;) {
+        const FSIZE_t ofs = f_tell(&fil);
+        if (!f_gets(line, sizeof(line), &fil)) break;
+        if (!parse_line(line, r == i ? &f : NULL)) continue;
+        if (r == i) {
+            s_cur_row = i;
+            s_cur_ofs = ofs;
+            if (line_ofs) *line_ofs = (uint32_t)ofs;
+            found = true;
+            break;
+        }
+        r++;
+    }
+    f_close(&fil);
+    return found;
+}
 
-    if (prog_name && prog_sz)    copy_field(prog_name,    prog_sz, s_rows[i].prog_name);
-    if (image_key && key_sz)     copy_field(image_key,    key_sz,  s_rows[i].image_key);
-    if (display_name && name_sz) copy_field(display_name, name_sz, s_rows[i].display_name);
-    if (aux_uf2 && aux_sz)       copy_field(aux_uf2,      aux_sz,  s_rows[i].aux_uf2);
-    return true;
+bool emulators_txt_row_at(uint32_t line_ofs,
+                          char *image_key, size_t key_sz,
+                          char *display_name, size_t name_sz,
+                          char *aux_uf2, size_t aux_sz)
+{
+    const fields_t f = {NULL, 0, image_key, key_sz, display_name, name_sz, aux_uf2, aux_sz};
+    clear_fields(&f);
+    if (!s_path[0]) return false;
+
+    FIL fil;
+    if (f_open(&fil, s_path, FA_READ) != FR_OK) return false;
+    char line[LINE_MAX_LEN];
+    const bool ok = f_lseek(&fil, line_ofs) == FR_OK && f_gets(line, sizeof(line), &fil) && parse_line(line, &f);
+    f_close(&fil);
+    return ok;
 }
 
 bool emulators_txt_lookup(const char *prog_name,
@@ -121,19 +176,23 @@ bool emulators_txt_lookup(const char *prog_name,
                           char *display_name, size_t name_sz,
                           char *aux_uf2, size_t aux_sz)
 {
-    if (image_key && key_sz)     image_key[0]    = '\0';
-    if (display_name && name_sz) display_name[0] = '\0';
-    if (aux_uf2 && aux_sz)       aux_uf2[0]      = '\0';
+    const fields_t none = {NULL, 0, image_key, key_sz, display_name, name_sz, aux_uf2, aux_sz};
+    clear_fields(&none);
+    if (!prog_name || !*prog_name || !s_path[0]) return false;
 
-    if (!prog_name || !*prog_name) return false;
-
-    for (int i = 0; i < s_row_count; i++) {
-        if (strcasecmp(s_rows[i].prog_name, prog_name) == 0) {
-            if (image_key && key_sz)     copy_field(image_key,    key_sz,  s_rows[i].image_key);
-            if (display_name && name_sz) copy_field(display_name, name_sz, s_rows[i].display_name);
-            if (aux_uf2 && aux_sz)       copy_field(aux_uf2,      aux_sz,  s_rows[i].aux_uf2);
-            return true;
+    FIL fil;
+    if (f_open(&fil, s_path, FA_READ) != FR_OK) return false;
+    char line[LINE_MAX_LEN];
+    char prog[64];
+    const fields_t f = {prog, sizeof(prog), image_key, key_sz, display_name, name_sz, aux_uf2, aux_sz};
+    bool found = false;
+    while (f_gets(line, sizeof(line), &fil)) {
+        if (parse_line(line, &f) && strcasecmp(prog, prog_name) == 0) {
+            found = true;
+            break;
         }
     }
-    return false;
+    f_close(&fil);
+    if (!found) clear_fields(&none);
+    return found;
 }
