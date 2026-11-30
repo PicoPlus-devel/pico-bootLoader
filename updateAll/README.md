@@ -112,6 +112,13 @@ Three equivalent implementations are provided: `updateAll.exe`, a Windows progra
 | `slammast` | pico-cps1 | `slammast.zip` (World 930713), `qsound.zip` | `/roms/arcade/SLAMMAST` |
 | `mbombrd` | pico-cps1 | `mbombrd.zip` (World 931206), `qsound.zip` | `/roms/arcade/MBOMBRD` |
 | `wofch` | pico-cps1 | `wofch.zip` (CPS Changer, Japan 921031), `qsound.zip` | `/roms/arcade/WOFCH` |
+| `qad` | pico-cps1 | `qad.zip` (USA 920701) | `/roms/arcade/QAD` |
+| `cworld2j` | pico-cps1 | `cworld2j.zip` (Japan 920611) | `/roms/arcade/CWORLD2J` |
+| `qtono2j` | pico-cps1 | `qtono2j.zip` (Japan 950123) | `/roms/arcade/QTONO2J` |
+| `pokonyan` | pico-cps1 | `pokonyan.zip` (Japan 940322) | `/roms/arcade/POKONYAN` |
+| `gulunpa` | pico-cps1 | `gulunpa.zip` (Japan 931220, prototype) | `/roms/arcade/GULUNPA` |
+| `pang3` | pico-cps1 | `pang3.zip` (Europe 950601) | `/roms/arcade/PANG3` |
+| `ganbare` | pico-cps1 | `ganbare.zip` (Japan 2K0411), not in the download database | `/roms/arcade/GANBARE` |
 
 pico-dragonslair also needs its laserdisc, the file `lair.pld`, which updateAll does not install: it is converted from MAME's `dlair.chd` with `ld2pico.exe`, which the SD-card archive holds in the `ld2pico` folder next to this one. See [ld2pico/README.md](../ld2pico/README.md), and for other systems the [pico-dragonslair README](https://github.com/PicoPlus-devel/pico-dragonslair#game-data).
 
@@ -139,7 +146,7 @@ pico-bublbobl plays Bubble Bobble and Tokio; updateAll installs the Japanese ver
 
 pico-toaplan plays Zero Wing, Hellfire, Out Zone and Truxton; updateAll installs the two-player version of Zero Wing, MAME's `zerowing`, the two-player version of Hellfire, MAME's `hellfire`, Out Zone, MAME's `outzone`, and Truxton, MAME's `truxton`, all parent sets. pico-toaplan's table of sets, `toaplan/tp_sets.c`, is the source of the four entries: `tools/mkupdateall.py` in pico-toaplan writes them into `updateAll.json`.
 
-pico-cps1 plays 29 of Capcom's CPS1 games; updateAll installs the first version of each, always MAME's parent set, from the game's own zip: Ghouls'n Ghosts (World, `ghouls`), Strider (USA, `strider`), Forgotten Worlds (World, `forgottn`) and so on, as in the table above. pico-cps1's list of games, `tools/cps1_games.py`, and its generated table of sets, `cps1/cps_gen.h`, are the source of the entries: `tools/mkupdateall.py` in pico-cps1 writes them into `updateAll.json`.
+pico-cps1 plays 36 of Capcom's CPS1 games; updateAll installs the first version of each, always MAME's parent set, from the game's own zip: Ghouls'n Ghosts (World, `ghouls`), Strider (USA, `strider`), Forgotten Worlds (World, `forgottn`) and so on, as in the table above. pico-cps1's list of games, `tools/cps1_games.py`, and its generated table of sets, `cps1/cps_gen.h`, are the source of the entries: `tools/mkupdateall.py` in pico-cps1 writes them into `updateAll.json`. `ganbare.zip` is not in the download database: Ganbare! Marine Kun is installed only from a zip you supply, and is otherwise reported as skipped.
 
 The pico-galagino sets are those of the 47 games it plays from GalaginoPlus, all of them from its v0.2 on. Its table of sets, `galagino/gal_games.c`, is the source of these entries: `tools/mkupdateall.py` in pico-galagino writes them into `updateAll.json`.
 

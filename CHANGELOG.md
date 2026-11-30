@@ -68,11 +68,11 @@ rights to them is your responsibility.
   included: copy MAME's `zerowing.zip`, `hellfire.zip`, `outzone.zip` and
   `truxton.zip` to `/roms/arcade/ZEROWING`, `HELLFIRE`, `OUTZONE` and
   `TRUXTON`, or let **updateAll** install them.
-- **CPS1** joins the Arcade category: 29 games of Capcom's CPS1 board,
-  from *Ghouls'n Ghosts* to *Mega Man: The Power Battle* and *Street Fighter
-  Zero*, among them *Strider*, *Final Fight*, *Captain Commando*, *1941*, the
-  three *Street Fighter II* games and the QSound games (*Warriors of Fate*,
-  *Cadillacs and Dinosaurs*, *The Punisher*, *Slam Masters*), from
+- **CPS1** joins the Arcade category: 36 games of Capcom's CPS1 board,
+  from *Ghouls'n Ghosts* to *Ganbare! Marine Kun*, among them *Strider*,
+  *Final Fight*, *Captain Commando*, *1941*, the three *Street Fighter II*
+  games, the QSound games (*Warriors of Fate*, *Cadillacs and Dinosaurs*,
+  *The Punisher*, *Slam Masters*), the quiz games and *Pang! 3*, from
   [pico-cps1](https://github.com/PicoPlus-devel/pico-cps1). It shows the
   board's full 384-pixel-wide picture. It needs a board with PSRAM; on a board
   without PSRAM the menu does not show it. The games are not included: copy

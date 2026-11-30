@@ -108,9 +108,9 @@
 #
 # picoCPS1 needs PSRAM and HSTX, so it is built for HW_CONFIG 2, 8, 13, 14,
 # 15, 17 and 18 only, and the loader hides it on a board without PSRAM:
-# Capcom's CPS1 board, 29 games from Ghouls'n Ghosts (Daimakaimura, 1988) to
-# the QSound games, chosen at start in a carousel when more than one is on
-# the card. The games are copyright Capcom: each reads its MAME zip from a
+# Capcom's CPS1 board, 36 games from Ghouls'n Ghosts (Daimakaimura, 1988) to
+# Ganbare! Marine Kun (2000), chosen at start in a carousel when more than one
+# is on the card. The games are copyright Capcom: each reads its MAME zip from a
 # folder of its own, such as ghouls.zip from /roms/arcade/GHOULS, zipped or
 # unzipped, and the QSound games also qsound.zip; updateAll installs them.
 picoOutRun;outrun;OutRun

@@ -326,7 +326,7 @@ its own repository and identified by the program name embedded in its `.uf2`.
 | **RoboCop 2** (arcade) | `picoRoboCop2` | [pico-robocop2](https://github.com/PicoPlus-devel/pico-robocop2) | <img width="280" alt="RoboCop 2 menu artwork" src="emu/assets/themes/0/robocop2.png" /> |
 | **Bubble Bobble** (arcade: Bubble Bobble and Tokio) | `picoBubbleBobble` | [pico-bublbobl](https://github.com/PicoPlus-devel/pico-bublbobl) | <img width="280" alt="Bubble Bobble menu artwork" src="emu/assets/themes/0/bublbobl.png" /> |
 | **Zero Wing/Hellfire/Out Zone/Truxton** (arcade: four Toaplan games) | `picoToaplan` | [pico-toaplan](https://github.com/PicoPlus-devel/pico-toaplan) | <img width="280" alt="Toaplan menu artwork" src="emu/assets/themes/0/toaplan.png" /> |
-| **CPS1** (arcade: Capcom's CPS1 board, Ghouls'n Ghosts, Final Fight, Street Fighter II and 26 more games) | `picoCPS1` | [pico-cps1](https://github.com/PicoPlus-devel/pico-cps1) | <img width="280" alt="CPS1 menu artwork" src="emu/assets/themes/0/cps1.png" /> |
+| **CPS1** (arcade: Capcom's CPS1 board, Ghouls'n Ghosts, Final Fight, Street Fighter II and 33 more games) | `picoCPS1` | [pico-cps1](https://github.com/PicoPlus-devel/pico-cps1) | <img width="280" alt="CPS1 menu artwork" src="emu/assets/themes/0/cps1.png" /> |
 
 The following emulators need a BIOS. `updateAll` installs all of them; see
 [BIOS files](updateAll/README.md#bios-files) in its README. To supply them
@@ -659,7 +659,7 @@ unzipped. Three versions of Zero Wing, four of Hellfire, four of Out Zone and
 one of Truxton are accepted. Missing files are named on screen.
 
 The seventeenth **Arcade** entry is an emulation of Capcom's CPS1 board,
-with 29 games: *Ghouls'n Ghosts* (1988, *Daimakaimura* in Japan), *Strider*,
+with 36 games: *Ghouls'n Ghosts* (1988, *Daimakaimura* in Japan), *Strider*,
 *Forgotten Worlds*, *Dynasty Wars*, *Willow*, *U.N. Squadron*, *Final Fight*,
 *Magic Sword*, *Mega Twins*, *Nemo*, *Carrier Air Wing*, *Three Wonders*, *The
 King of Dragons*, *Captain Commando*, *Knights of the Round*, the vertical
@@ -671,7 +671,10 @@ Hyper Fighting* (1992), with six buttons, *Mega Man: The Power Battle* and
 QSound board, *Warriors of Fate*, *Cadillacs and Dinosaurs*, *The Punisher*,
 *Saturday Night Slam Masters*, *Muscle Bomber Duo* and *Tenchi wo Kurau II*
 (the CPS Changer version), which also need MAME's `qsound.zip` in their
-folder; the quiz games and *Pang! 3* are to follow. Each game has a folder of its own, and
+folder, the quiz games *Quiz & Dragons*, *Capcom World 2* and *Quiz
+Tonosama no Yabou 2*, with four answer buttons, *Pokonyan! Balloon*,
+*Gulun.Pa!* (a prototype), *Pang! 3* and the medal game *Ganbare! Marine Kun*
+(2000). Each game has a folder of its own, and
 a carousel at the start offers those on the card. Eight games do not fit
 PSRAM alone (*Champion Edition*, *Hyper Fighting*, *Mega Man*, *Street
 Fighter Zero*, *Cadillacs and Dinosaurs*, *The Punisher*, *Slam Masters* and
