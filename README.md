@@ -326,7 +326,7 @@ its own repository and identified by the program name embedded in its `.uf2`.
 | **RoboCop 2** (arcade) | `picoRoboCop2` | [pico-robocop2](https://github.com/PicoPlus-devel/pico-robocop2) | <img width="280" alt="RoboCop 2 menu artwork" src="emu/assets/themes/0/robocop2.png" /> |
 | **Bubble Bobble** (arcade: Bubble Bobble and Tokio) | `picoBubbleBobble` | [pico-bublbobl](https://github.com/PicoPlus-devel/pico-bublbobl) | <img width="280" alt="Bubble Bobble menu artwork" src="emu/assets/themes/0/bublbobl.png" /> |
 | **Zero Wing/Hellfire/Out Zone/Truxton** (arcade: four Toaplan games) | `picoToaplan` | [pico-toaplan](https://github.com/PicoPlus-devel/pico-toaplan) | <img width="280" alt="Toaplan menu artwork" src="emu/assets/themes/0/toaplan.png" /> |
-| **CPS1** (arcade: Capcom's CPS1 board, Ghouls'n Ghosts, Final Fight, Street Fighter II and 18 more games) | `picoCPS1` | [pico-cps1](https://github.com/PicoPlus-devel/pico-cps1) | <img width="280" alt="CPS1 menu artwork" src="emu/assets/themes/0/cps1.png" /> |
+| **CPS1** (arcade: Capcom's CPS1 board, Ghouls'n Ghosts, Final Fight, Street Fighter II and 20 more games) | `picoCPS1` | [pico-cps1](https://github.com/PicoPlus-devel/pico-cps1) | <img width="280" alt="CPS1 menu artwork" src="emu/assets/themes/0/cps1.png" /> |
 
 The following emulators need a BIOS. `updateAll` installs all of them; see
 [BIOS files](updateAll/README.md#bios-files) in its README. To supply them
@@ -659,19 +659,21 @@ unzipped. Three versions of Zero Wing, four of Hellfire, four of Out Zone and
 one of Truxton are accepted. Missing files are named on screen.
 
 The seventeenth **Arcade** entry is an emulation of Capcom's CPS1 board,
-with 21 games: *Ghouls'n Ghosts* (1988, *Daimakaimura* in Japan), *Strider*,
+with 23 games: *Ghouls'n Ghosts* (1988, *Daimakaimura* in Japan), *Strider*,
 *Forgotten Worlds*, *Dynasty Wars*, *Willow*, *U.N. Squadron*, *Final Fight*,
 *Magic Sword*, *Mega Twins*, *Nemo*, *Carrier Air Wing*, *Three Wonders*, *The
 King of Dragons*, *Captain Commando*, *Knights of the Round*, the vertical
 shooters *1941: Counter Attack*, *Mercs* and *Varth*, shown upright or, in
 Tate mode, for a monitor turned on its side, and *Street Fighter II: The World
 Warrior*, *Street Fighter II': Champion Edition* and *Street Fighter II':
-Hyper Fighting* (1992), with six buttons; the rest of the CPS1 library is to
-follow. Each game has a folder of its own, and
-a carousel at the start offers those on the card. *Champion Edition* and
-*Hyper Fighting* do not fit PSRAM alone: their program is copied into the
-board's flash memory when the game is started for the first time, after
-which the board restarts. The board's picture is 384
+Hyper Fighting* (1992), with six buttons, *Mega Man: The Power Battle* and
+*Street Fighter Zero* (1995, the CPS Changer version); the rest of the CPS1
+library is to follow. Each game has a folder of its own, and
+a carousel at the start offers those on the card. *Champion Edition*,
+*Hyper Fighting*, *Mega Man* and *Street Fighter Zero* do not fit PSRAM
+alone: part of their data is copied into the board's flash memory when the
+game is started for the first time, after which the board restarts; *Mega
+Man* and *Street Fighter Zero* need 16 MB of flash. The board's picture is 384
 pixels wide; it is stretched to the full width of the screen. It is built for
 the same seven boards as *Salamander* and runs at the same fixed 384 MHz, and
 it needs **PSRAM**: on a board without PSRAM the menu does not show it. The
