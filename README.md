@@ -231,7 +231,7 @@ applications in `/emu/18/`. The binary for the RP2350-PiZero on its own
 - **Picture at 384 MHz.** On some TVs and monitors, the picture drops out for a
   few seconds at a time in the applications that run the RP2350 at 384 MHz: the
   Super Nintendo, Genesis and Commodore 64 emulators, *OutRun*, *Salamander*,
-  *Double Dragon*, *Contra*, *Rastan*, *TMNT*, *System 16*, *RoboCop*, *RoboCop 2*, *Bubble Bobble*, the Toaplan games, *CPS1*, *Doom*, *Duke Nukem 3D*, *Quake II* and *Diablo*, and the PC Engine emulator
+  *Double Dragon*, *Contra*, *Rastan*, *TMNT*, *System 16*, *RoboCop*, *RoboCop 2*, *Bubble Bobble*, the Toaplan games, *CPS1*, the Namco System 1 games, *Doom*, *Duke Nukem 3D*, *Quake II* and *Diablo*, and the PC Engine emulator
   in CD games with *Overclock* on. Other TVs and monitors show the picture
   without interruption. This is a limitation of the RP2350-PiZero at that clock.
   The menu runs at 252 MHz.
@@ -327,6 +327,7 @@ its own repository and identified by the program name embedded in its `.uf2`.
 | **Bubble Bobble** (arcade: Bubble Bobble and Tokio) | `picoBubbleBobble` | [pico-bublbobl](https://github.com/PicoPlus-devel/pico-bublbobl) | <img width="280" alt="Bubble Bobble menu artwork" src="emu/assets/themes/0/bublbobl.png" /> |
 | **Zero Wing/Hellfire/Out Zone/Truxton** (arcade: four Toaplan games) | `picoToaplan` | [pico-toaplan](https://github.com/PicoPlus-devel/pico-toaplan) | <img width="280" alt="Toaplan menu artwork" src="emu/assets/themes/0/toaplan.png" /> |
 | **CPS1** (arcade: Capcom's CPS1 board, Ghouls'n Ghosts, Final Fight, Street Fighter II and 33 more games) | `picoCPS1` | [pico-cps1](https://github.com/PicoPlus-devel/pico-cps1) | <img width="280" alt="CPS1 menu artwork" src="emu/assets/themes/0/cps1.png" /> |
+| **Namco System 1** (arcade: Galaga '88, Pac-Mania, Splatterhouse, Dragon Spirit, Shadowland and Dangerous Seed) | `picoNamcoS1` | [pico-namcos1](https://github.com/PicoPlus-devel/pico-namcos1) | <img width="280" alt="Namco System 1 menu artwork" src="emu/assets/themes/0/namcos1.png" /> |
 
 The following emulators need a BIOS. `updateAll` installs all of them; see
 [BIOS files](updateAll/README.md#bios-files) in its README. To supply them
@@ -689,6 +690,27 @@ game's MAME zip to a folder named after it in capitals, such as `ffight.zip`
 to `/roms/arcade/FFIGHT`, either as it is or unzipped, or let **updateAll**
 install them. The pico-cps1 README lists the versions accepted. Missing files
 of a partly copied game are named on screen.
+
+The eighteenth **Arcade** entry is an emulation of Namco's System 1 board,
+with six games: *Galaga '88* and *Pac-Mania* (1987), *Dragon Spirit* (1987),
+*Shadowland* (1987, *Youkai Douchuuki* in Japan), *Splatterhouse* (1988) and
+*Dangerous Seed* (1989). Each game has a folder of its own, and a carousel at
+the start offers those on the card. The vertical games, *Galaga '88*,
+*Pac-Mania*, *Dragon Spirit* and *Dangerous Seed*, are shown upright or, in
+Tate mode, for a monitor turned on its side. The games keep their high scores
+and settings in the board's EEPROM, which is saved on the SD card, and the
+settings menu opens each game's own test menu. *Dragon Spirit* flashes the
+whole screen with lightning in its opening scene; this can trigger seizures in
+people with photosensitive epilepsy, so the flashes are off unless the
+*Lightning* setting turns them on. It is built for the same seven boards as
+*Salamander* and runs at the same fixed 384 MHz, and it needs **PSRAM**: on a
+board without PSRAM the menu does not show it. The games are copyright Namco
+and are not distributed with the bundle: copy each game's MAME zip, such as
+`galaga88.zip`, to its folder, `/roms/arcade/GALAGA88`, `PACMANIA`,
+`SPLATTER`, `DSPIRIT`, `SHADOWLD` or `DANGSEED`, either as it is or unzipped,
+or let **updateAll** install them. Up to three versions of each game are
+accepted; the pico-namcos1 README lists them. Missing files are named on
+screen.
 
 The ROM sets of the Arcade entries can also be installed with `updateAll`, which
 the SD-card archive holds in its `updateAll` folder: `updateAll.exe` for
@@ -1839,6 +1861,10 @@ gh release upload v0.2.1 releases/pico-bootLoader_sdcard.zip
 - The CPS1 games follow MAME's cps1 driver, with the 68000 core Musashi and
   MAME's Z80, YM2151 and MSM6295 emulations; see the
   [pico-cps1 README](https://github.com/PicoPlus-devel/pico-cps1#credits-and-licence).
+- The Namco System 1 games follow MAME's namcos1 driver and its Namco C116,
+  C117 and C123 devices and CUS30 sound, with MAME's 6809, 6801 and YM2151
+  emulations; see the
+  [pico-namcos1 README](https://github.com/PicoPlus-devel/pico-namcos1#credits-and-licence).
 - [updateAll](updateAll/README.md) downloads missing ROM zips from
   [ArcadeROMsDB_MiSTer](https://github.com/zakk4223/ArcadeROMsDB_MiSTer), a
   database maintained by [zakk4223](https://github.com/zakk4223) for the MiSTer

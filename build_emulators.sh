@@ -140,6 +140,7 @@ declare -A REPO_OF=(
     [picoBubbleBobble]=pico-bublbobl
     [picoToaplan]=pico-toaplan
     [picoCPS1]=pico-cps1
+    [picoNamcoS1]=pico-namcos1
     [doom_tiny]=pico-doom
     [doom_tiny_full]=pico-doom
     [duke3d_game]=pico-duke3D
@@ -368,7 +369,7 @@ PIOUSB_CONFIGS=(7 8 9 14 18)
 # See pico-salamander/buildAll.sh.
 #
 # picoDDragon, picoContra, picoRastan, picoTMNT, picoSystem16, picoRoboCop,
-# picoRoboCop2, picoBubbleBobble, picoToaplan and picoCPS1 are restricted to the same
+# picoRoboCop2, picoBubbleBobble, picoToaplan, picoCPS1 and picoNamcoS1 are restricted to the same
 # seven boards for the same reason (a fixed 384 MHz); they also need PSRAM,
 # which they check at run time. See their buildAll.sh.
 declare -A EXCLUDE_HWCONFIGS=(
@@ -386,6 +387,7 @@ declare -A EXCLUDE_HWCONFIGS=(
     [picoBubbleBobble]="1 5 6 7 9"
     [picoToaplan]="1 5 6 7 9"
     [picoCPS1]="1 5 6 7 9"
+    [picoNamcoS1]="1 5 6 7 9"
 )
 
 die()  { echo "ERROR: $*" >&2; exit 1; }

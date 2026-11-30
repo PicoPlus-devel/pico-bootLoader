@@ -113,6 +113,14 @@
 # is on the card. The games are copyright Capcom: each reads its MAME zip from a
 # folder of its own, such as ghouls.zip from /roms/arcade/GHOULS, zipped or
 # unzipped, and the QSound games also qsound.zip; updateAll installs them.
+#
+# picoNamcoS1 needs PSRAM and HSTX, so it is built for HW_CONFIG 2, 8, 13, 14,
+# 15, 17 and 18 only, and the loader hides it on a board without PSRAM:
+# Namco's System 1 board, six games: Galaga '88, Pac-Mania, Splatterhouse,
+# Dragon Spirit, Shadowland and Dangerous Seed (1987-1989), chosen at start in
+# a carousel when more than one is on the card. The games are copyright Namco:
+# each reads its MAME zip from a folder of its own, such as galaga88.zip from
+# /roms/arcade/GALAGA88, zipped or unzipped; updateAll installs all six.
 picoOutRun;outrun;OutRun
 picoPhoenix;phoenix;Phoenix
 picoMoonCresta;mooncresta;Moon Cresta
@@ -130,3 +138,4 @@ picoRoboCop2;robocop2;RoboCop 2
 picoBubbleBobble;bublbobl;Bubble Bobble/Tokio
 picoToaplan;toaplan;Zero Wing/Hellfire/Out Zone/Truxton
 picoCPS1;cps1;CPS1
+picoNamcoS1;namcos1;Namco System 1

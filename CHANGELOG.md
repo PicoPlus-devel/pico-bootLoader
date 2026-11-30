@@ -79,6 +79,16 @@ rights to them is your responsibility.
   each game's MAME zip to its folder, such as `ffight.zip` to
   `/roms/arcade/FFIGHT`, with `qsound.zip` next to each QSound game's zip, or
   let **updateAll** install them.
+- **Namco System 1** joins the Arcade category: six games of Namco's System 1
+  board, *Galaga '88*, *Pac-Mania*, *Splatterhouse*, *Dragon Spirit*,
+  *Shadowland* and *Dangerous Seed*, from
+  [pico-namcos1](https://github.com/PicoPlus-devel/pico-namcos1). It needs a
+  board with PSRAM; on a board without PSRAM the menu does not show it.
+  *Dragon Spirit*'s lightning, which flashes the whole screen and can harm
+  people with photosensitive epilepsy, is off unless turned on in its
+  settings. The games are not included: copy each game's MAME zip to its
+  folder, such as `galaga88.zip` to `/roms/arcade/GALAGA88`, or let
+  **updateAll** install them.
 - Attract mode also picks an application with many game folders, such as
   CPS1, when only some of its games are on the card.
 - **Longer lists.** `emulators.txt` and the category files may have any number
