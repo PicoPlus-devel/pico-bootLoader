@@ -101,6 +101,9 @@ Three equivalent implementations are provided: `updateAll.exe`, a Windows progra
 | `1941` | pico-cps1 | `1941.zip` (World) | `/roms/arcade/1941` |
 | `mercs` | pico-cps1 | `mercs.zip` (World) | `/roms/arcade/MERCS` |
 | `varth` | pico-cps1 | `varth.zip` (World) | `/roms/arcade/VARTH` |
+| `sf2` | pico-cps1 | `sf2.zip` (World 910522) | `/roms/arcade/SF2` |
+| `sf2ce` | pico-cps1 | `sf2ce.zip` (World 920513) | `/roms/arcade/SF2CE` |
+| `sf2hf` | pico-cps1 | `sf2hf.zip` (World 921209) | `/roms/arcade/SF2HF` |
 
 pico-dragonslair also needs its laserdisc, the file `lair.pld`, which updateAll does not install: it is converted from MAME's `dlair.chd` with `ld2pico.exe`, which the SD-card archive holds in the `ld2pico` folder next to this one. See [ld2pico/README.md](../ld2pico/README.md), and for other systems the [pico-dragonslair README](https://github.com/PicoPlus-devel/pico-dragonslair#game-data).
 
@@ -128,7 +131,7 @@ pico-bublbobl plays Bubble Bobble and Tokio; updateAll installs the Japanese ver
 
 pico-toaplan plays Zero Wing, Hellfire, Out Zone and Truxton; updateAll installs the two-player version of Zero Wing, MAME's `zerowing`, the two-player version of Hellfire, MAME's `hellfire`, Out Zone, MAME's `outzone`, and Truxton, MAME's `truxton`, all parent sets. pico-toaplan's table of sets, `toaplan/tp_sets.c`, is the source of the four entries: `tools/mkupdateall.py` in pico-toaplan writes them into `updateAll.json`.
 
-pico-cps1 plays 18 of Capcom's CPS1 games; updateAll installs the first version of each, always MAME's parent set, from the game's own zip: Ghouls'n Ghosts (World, `ghouls`), Strider (USA, `strider`), Forgotten Worlds (World, `forgottn`) and so on, as in the table above. pico-cps1's list of games, `tools/cps1_games.py`, and its generated table of sets, `cps1/cps_gen.h`, are the source of the entries: `tools/mkupdateall.py` in pico-cps1 writes them into `updateAll.json`.
+pico-cps1 plays 21 of Capcom's CPS1 games; updateAll installs the first version of each, always MAME's parent set, from the game's own zip: Ghouls'n Ghosts (World, `ghouls`), Strider (USA, `strider`), Forgotten Worlds (World, `forgottn`) and so on, as in the table above. pico-cps1's list of games, `tools/cps1_games.py`, and its generated table of sets, `cps1/cps_gen.h`, are the source of the entries: `tools/mkupdateall.py` in pico-cps1 writes them into `updateAll.json`.
 
 The pico-galagino sets are those of the 47 games it plays from GalaginoPlus, all of them from its v0.2 on. Its table of sets, `galagino/gal_games.c`, is the source of these entries: `tools/mkupdateall.py` in pico-galagino writes them into `updateAll.json`.
 
