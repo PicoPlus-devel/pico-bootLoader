@@ -242,7 +242,7 @@ PSRAM, a USB hub with four USB-A ports and an audio jack. It has its own loader,
 `/emu/17/`, with every application except *ColecoVision*. USB controllers go in
 the USB-A ports, and NES or SNES controllers and a Wii Classic controller connect
 to the I/O header. The board has not been tested yet, and the pin assignment may
-still change. Thanks to @javavi, who added the board to the emulators.
+still change. Thanks to javavi, who added the board to the emulators.
 
 ### Updated applications
 
@@ -297,12 +297,12 @@ a new board, and Windows Defender no longer removes **updateAll** from the card.
 - **NES and SNES controllers on the controller ports are now read with the same
   timing as a real console**, on all boards, in the menu, the emulators and the
   arcade games. In the Super Nintendo emulator, an original SNES Mouse no longer
-  keeps moving after it has stopped. Thanks to @javavi.
+  keeps moving after it has stopped. Thanks to javavi.
 - Theme 1 has new artwork for *Doom* and *Duke Nukem 3D*.
 
 ### New board
 
-The **Waveshare RP2350-PiZero on the PCB by Liu Szuping** (@szuping), with an HDMI
+The **Waveshare RP2350-PiZero on the PCB by Liu Szuping** (szuping), with an HDMI
 port, an audio jack, two NES/SNES controller ports and a socket for an ESP32
 module (HW_CONFIG 18). It has its own loader,
 `pico-bootLoader_WaveShareRP2350PiZeroLiuPCB_arm_piousb.uf2`, and its own folder
@@ -405,7 +405,7 @@ installs the BIOS files the emulators need.
   example in the Genesis and Super Nintendo emulators, or with Overclock on. The
   picture is now clean, and the built-in USB port can still be used for
   controllers and USB drive mode. The **Video Clock Fix** setting of the
-  emulators is no longer needed and has been removed. Thanks to @szuping for the
+  emulators is no longer needed and has been removed. Thanks to szuping for the
   hint that led to this fix.
 - **Diablo** joins the Ports category, as an early test version. It runs on the
   Adafruit Fruit Jam and on a Pimoroni Pico Plus 2 with the Adafruit DVI and
@@ -534,7 +534,7 @@ elsewhere.
 - updateAll installs the shareware version of *Duke Nukem 3D* in
   `/roms/duke3d/` and the *Quake II* demo in `/roms/quake2/`.
 - **PicoNES PCB with SNES controller ports.** PCB design v2.8, designed by
-  John Edgar Park ([@johnedgarpark](https://twitter.com/johnedgarpark)), has
+  John Edgar Park ([johnedgarpark](https://twitter.com/johnedgarpark)), has
   two SNES controller ports, so original SNES controllers plug in without an
   adapter cable. The Gerber file `pico_nesPCB_v2.8_SNES_PORTS.zip` is attached
   to the release. See
