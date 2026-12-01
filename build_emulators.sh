@@ -130,6 +130,17 @@ declare -A REPO_OF=(
     [picoDragonsLair]=pico-dragonslair
     [pico1943]=pico-1943
     [picoSalamander]=pico-salamander
+    [picoDDragon]=pico-ddragon
+    [picoContra]=pico-contra
+    [picoRastan]=pico-rastan
+    [picoTMNT]=pico-tmnt
+    [picoSystem16]=pico-system16
+    [picoRoboCop]=pico-robocop
+    [picoRoboCop2]=pico-robocop2
+    [picoBubbleBobble]=pico-bublbobl
+    [picoToaplan]=pico-toaplan
+    [picoCPS1]=pico-cps1
+    [picoNamcoS1]=pico-namcos1
     [doom_tiny]=pico-doom
     [doom_tiny_full]=pico-doom
     [duke3d_game]=pico-duke3D
@@ -356,11 +367,27 @@ PIOUSB_CONFIGS=(7 8 9 14 18)
 # fixed 384 MHz, which the PicoDVI path cannot. PSRAM is optional: without it the
 # machine's data is copied into flash. Its CMake stops on a board without HSTX.
 # See pico-salamander/buildAll.sh.
+#
+# picoDDragon, picoContra, picoRastan, picoTMNT, picoSystem16, picoRoboCop,
+# picoRoboCop2, picoBubbleBobble, picoToaplan, picoCPS1 and picoNamcoS1 are restricted to the same
+# seven boards for the same reason (a fixed 384 MHz); they also need PSRAM,
+# which they check at run time. See their buildAll.sh.
 declare -A EXCLUDE_HWCONFIGS=(
     [picogenesisPlus]="7"
     [picosnesPlus]="1 5 6 7 9"
     [picoOutRun]="1 5 6 7 9"
     [picoSalamander]="1 5 6 7 9"
+    [picoDDragon]="1 5 6 7 9"
+    [picoContra]="1 5 6 7 9"
+    [picoRastan]="1 5 6 7 9"
+    [picoTMNT]="1 5 6 7 9"
+    [picoSystem16]="1 5 6 7 9"
+    [picoRoboCop]="1 5 6 7 9"
+    [picoRoboCop2]="1 5 6 7 9"
+    [picoBubbleBobble]="1 5 6 7 9"
+    [picoToaplan]="1 5 6 7 9"
+    [picoCPS1]="1 5 6 7 9"
+    [picoNamcoS1]="1 5 6 7 9"
 )
 
 die()  { echo "ERROR: $*" >&2; exit 1; }

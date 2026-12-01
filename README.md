@@ -231,7 +231,7 @@ applications in `/emu/18/`. The binary for the RP2350-PiZero on its own
 - **Picture at 384 MHz.** On some TVs and monitors, the picture drops out for a
   few seconds at a time in the applications that run the RP2350 at 384 MHz: the
   Super Nintendo, Genesis and Commodore 64 emulators, *OutRun*, *Salamander*,
-  *Doom*, *Duke Nukem 3D*, *Quake II* and *Diablo*, and the PC Engine emulator
+  *Double Dragon*, *Contra*, *Rastan*, *TMNT*, *System 16*, *RoboCop*, *RoboCop 2*, *Bubble Bobble*, the Toaplan games, *CPS1*, the Namco System 1 games, *Doom*, *Duke Nukem 3D*, *Quake II* and *Diablo*, and the PC Engine emulator
   in CD games with *Overclock* on. Other TVs and monitors show the picture
   without interruption. This is a limitation of the RP2350-PiZero at that clock.
   The menu runs at 252 MHz.
@@ -317,6 +317,17 @@ its own repository and identified by the program name embedded in its `.uf2`.
 | **Dragon's Lair** (arcade, laserdisc) | `picoDragonsLair` | [pico-dragonslair](https://github.com/PicoPlus-devel/pico-dragonslair) | <img width="280" alt="Dragon's Lair menu artwork" src="emu/assets/themes/0/dragonslair.png" /> |
 | **1943** (arcade: 1943 and 1943 Kai) | `pico1943` | [pico-1943](https://github.com/PicoPlus-devel/pico-1943) | <img width="280" alt="1943 menu artwork" src="emu/assets/themes/0/1943.png" /> |
 | **Salamander** (arcade: Salamander and Lifeforce) | `picoSalamander` | [pico-salamander](https://github.com/PicoPlus-devel/pico-salamander) | <img width="280" alt="Salamander menu artwork" src="emu/assets/themes/0/salamander.png" /> |
+| **Double Dragon** (arcade: Double Dragon and Double Dragon II) | `picoDDragon` | [pico-ddragon](https://github.com/PicoPlus-devel/pico-ddragon) | <img width="280" alt="Double Dragon menu artwork" src="emu/assets/themes/0/ddragon.png" /> |
+| **Contra** (arcade: Contra and Gryzor) | `picoContra` | [pico-contra](https://github.com/PicoPlus-devel/pico-contra) | <img width="280" alt="Contra menu artwork" src="emu/assets/themes/0/contra.png" /> |
+| **Rastan** (arcade: Rastan and Rastan Saga) | `picoRastan` | [pico-rastan](https://github.com/PicoPlus-devel/pico-rastan) | <img width="280" alt="Rastan menu artwork" src="emu/assets/themes/0/rastan.png" /> |
+| **TMNT/M.I.A.** (arcade: Teenage Mutant Ninja Turtles and M.I.A. - Missing in Action) | `picoTMNT` | [pico-tmnt](https://github.com/PicoPlus-devel/pico-tmnt) | <img width="280" alt="TMNT menu artwork" src="emu/assets/themes/0/tmnt.png" /> |
+| **System 16** (arcade: Golden Axe, Aurail, Altered Beast, Wonder Boy III, Dynamite Dux and SDI) | `picoSystem16` | [pico-system16](https://github.com/PicoPlus-devel/pico-system16) | <img width="280" alt="System 16 menu artwork" src="emu/assets/themes/0/system16.png" /> |
+| **RoboCop** (arcade) | `picoRoboCop` | [pico-robocop](https://github.com/PicoPlus-devel/pico-robocop) | <img width="280" alt="RoboCop menu artwork" src="emu/assets/themes/0/robocop.png" /> |
+| **RoboCop 2** (arcade) | `picoRoboCop2` | [pico-robocop2](https://github.com/PicoPlus-devel/pico-robocop2) | <img width="280" alt="RoboCop 2 menu artwork" src="emu/assets/themes/0/robocop2.png" /> |
+| **Bubble Bobble** (arcade: Bubble Bobble and Tokio) | `picoBubbleBobble` | [pico-bublbobl](https://github.com/PicoPlus-devel/pico-bublbobl) | <img width="280" alt="Bubble Bobble menu artwork" src="emu/assets/themes/0/bublbobl.png" /> |
+| **Zero Wing/Hellfire/Out Zone/Truxton** (arcade: four Toaplan games) | `picoToaplan` | [pico-toaplan](https://github.com/PicoPlus-devel/pico-toaplan) | <img width="280" alt="Toaplan menu artwork" src="emu/assets/themes/0/toaplan.png" /> |
+| **CPS1** (arcade: Capcom's CPS1 board, Ghouls'n Ghosts, Final Fight, Street Fighter II and 33 more games) | `picoCPS1` | [pico-cps1](https://github.com/PicoPlus-devel/pico-cps1) | <img width="280" alt="CPS1 menu artwork" src="emu/assets/themes/0/cps1.png" /> |
+| **Namco System 1** (arcade: Galaga '88, Pac-Mania, Splatterhouse, Dragon Spirit, Shadowland and Dangerous Seed) | `picoNamcoS1` | [pico-namcos1](https://github.com/PicoPlus-devel/pico-namcos1) | <img width="280" alt="Namco System 1 menu artwork" src="emu/assets/themes/0/namcos1.png" /> |
 
 The following emulators need a BIOS. `updateAll` installs all of them; see
 [BIOS files](updateAll/README.md#bios-files) in its README. To supply them
@@ -539,6 +550,168 @@ split `lifefrce.zip` needs `salamand.zip` in the same folder, and a merged
 games are on the card, a menu chooses one at start-up, and *Quit game* in the
 settings menu returns to it. Missing files are named on screen.
 
+*Double Dragon* is the eighth **Arcade** entry: an emulation of Technos's
+arcade boards, which plays *Double Dragon* (1987) and *Double Dragon II: The
+Revenge* (1988). It is built for the same seven boards as *Salamander* and runs
+at the same fixed 384 MHz, and it needs **PSRAM**: on a board without PSRAM the
+menu does not show it. The games are copyright Technos Japan and are not
+distributed with the bundle: copy MAME's `ddragon.zip` to
+`/roms/arcade/DDRAGON` and `ddragon2.zip` to `/roms/arcade/DDRAGON2` on the SD
+card, either as they are or unzipped. The World, US and Japanese versions of
+both games are accepted. When both games are on the card, a menu chooses one at
+start-up, and *Quit game* in the settings menu returns to it. Missing files are
+named on screen.
+
+*Contra* is the ninth **Arcade** entry: an emulation of Konami's arcade board
+for *Contra* (1987), known in Europe as *Gryzor*. It is built for the same
+seven boards as *Salamander* and runs at the same fixed 384 MHz, and it needs
+**PSRAM**: on a board without PSRAM the menu does not show it. The game is
+vertical; its *Tate mode* setting chooses between the upright picture and one
+for a monitor turned on its side, as in *1943*. The game is copyright Konami
+and is not distributed with the bundle: copy MAME's `contra.zip` to
+`/roms/arcade/CONTRA` on the SD card, either as it is or unzipped. The US /
+Asia, Japanese and European versions are accepted. Missing files are named on
+screen.
+
+*Rastan* is the tenth **Arcade** entry: an emulation of Taito's arcade board
+for *Rastan* (1987), known in Japan as *Rastan Saga*. It is built for the same
+seven boards as *Salamander* and runs at the same fixed 384 MHz, and it needs
+**PSRAM**: on a board without PSRAM the menu does not show it. The game is
+copyright Taito and is not distributed with the bundle: copy MAME's
+`rastan.zip` to `/roms/arcade/RASTAN` on the SD card, either as it is or
+unzipped. The World, US and Japanese versions are accepted. Missing files are
+named on screen.
+
+*TMNT/M.I.A.* is the eleventh **Arcade** entry: an emulation of Konami's arcade
+board for *Teenage Mutant Ninja Turtles* and *M.I.A. - Missing in Action*
+(1989). With both games on the card, a menu at start-up offers them; *Quit game*
+in the settings menu returns to it. It is built for the same seven boards as
+*Salamander* and runs at the same fixed 384 MHz, and it needs **PSRAM**: on a
+board without PSRAM the menu does not show it. The games are copyright Konami
+and are not distributed with the bundle: copy MAME's `tmnt.zip` to
+`/roms/arcade/TMNT` and `mia.zip` to `/roms/arcade/MIA` on the SD card, either
+as they are or unzipped. The four-player and two-player versions of TMNT are
+accepted, the four-player ones played by two. Missing files are named on
+screen.
+
+*System 16* is the twelfth **Arcade** entry: an emulation of Sega's System 16B
+arcade board, which plays six of its games: *Golden Axe* (1989), *Aurail*
+(1990), *Altered Beast* (1988), *Wonder Boy III: Monster Lair* (1988),
+*Dynamite Dux* (1988) and *SDI* (1987). With more than one game on the card, a
+menu at start-up offers them; *Quit game* in the settings menu returns to it.
+It is built for the same seven boards as *Salamander* and runs at the same
+fixed 384 MHz, and it needs **PSRAM**: on a board without PSRAM the menu does
+not show it. The games are copyright Sega and are not distributed with the
+bundle: copy MAME's `goldnaxe.zip`, `aurail.zip`, `altbeast.zip`, `wb3.zip`,
+`ddux.zip` and `sdi.zip` to `/roms/arcade/GOLDNAXE`, `/roms/arcade/AURAIL`,
+`/roms/arcade/ALTBEAST`, `/roms/arcade/WB3`, `/roms/arcade/DDUX` and
+`/roms/arcade/SDI` on the SD card, either as they are or unzipped. Two
+versions of Golden Axe, three of Altered Beast and two of SDI are accepted. In
+*SDI*, which has a trackball for its aim, the d-pad moves the ship, and with B
+held it moves the aim instead. Missing files are named on screen.
+
+*RoboCop* is the thirteenth **Arcade** entry: an emulation of Data East's
+*RoboCop* (1988) arcade board, with the HuC6280 that protects the game. It is
+built for the same seven boards as *Salamander* and runs at the same fixed
+384 MHz, and it needs **PSRAM**: on a board without PSRAM the menu does not
+show it. The game is copyright Data East and is not distributed with the
+bundle: copy MAME's `robocop.zip` to `/roms/arcade/ROBOCOP` on the SD card,
+either as it is or unzipped. Five versions of the game are accepted; MAME's
+bootleg, which runs without the HuC6280, is not. Missing files are named on
+screen.
+
+*RoboCop 2* is the fourteenth **Arcade** entry: an emulation of Data East's
+*RoboCop 2* (1991) arcade board. It is built for the same seven boards as
+*Salamander* and runs at the same fixed 384 MHz, and it needs **8 MB of
+PSRAM**: on a board without PSRAM the menu does not show it. In its heaviest
+scenes every other picture is drawn, so the game and its sound keep their
+speed. The game is copyright Data East and is not distributed with the
+bundle: copy MAME's `robocop2.zip` to `/roms/arcade/ROBOCOP2` on the SD card,
+either as it is or unzipped. Four versions of the game are accepted. Missing
+files are named on screen.
+
+*Bubble Bobble* is the fifteenth **Arcade** entry: an emulation of Taito's
+*Bubble Bobble* and *Tokio* (1986) arcade board, with the microcontroller of
+each game. With both games on the card, a menu at the start chooses one.
+*Tokio* is a vertical game: it is shown upright, or, with the *Tate mode*
+setting, for a monitor turned on its side. It is built for the same seven
+boards as *Salamander* and runs at the same fixed 384 MHz, and it needs
+**PSRAM**: on a board without PSRAM the menu does not show it. The games are
+copyright Taito and are not distributed with the bundle: copy MAME's
+`bublbobl.zip` to `/roms/arcade/BUBLBOBL` and `tokio.zip` to
+`/roms/arcade/TOKIO` on the SD card, either as they are or unzipped. Four
+versions of Bubble Bobble and three of Tokio are accepted; the bootlegs, which
+run without the microcontroller, are not. Missing files are named on screen.
+
+The sixteenth **Arcade** entry is an emulation of Toaplan's first arcade board
+with four of its games: *Zero Wing*, *Hellfire*, *Out Zone* and *Truxton*
+(1988-1990). With more than one game on the card, a menu at the start chooses
+one. *Out Zone* and *Truxton* are vertical games: they are shown upright, or,
+with the *Tate mode* setting, for a monitor turned on its side. It is built for
+the same seven boards as *Salamander* and runs at the same fixed 384 MHz, and it
+needs **PSRAM**: on a board without PSRAM the menu does not show it. *Zero
+Wing* flashes the whole screen red each time an enemy is destroyed, which can
+harm people with photosensitive epilepsy; the emulator leaves the flash out
+unless its *Kill flash* setting is turned on. The games are copyright Toaplan
+and are not distributed with the bundle: copy MAME's `zerowing.zip`,
+`hellfire.zip`, `outzone.zip` and `truxton.zip` to `/roms/arcade/ZEROWING`,
+`HELLFIRE`, `OUTZONE` and `TRUXTON` on the SD card, either as they are or
+unzipped. Three versions of Zero Wing, four of Hellfire, four of Out Zone and
+one of Truxton are accepted. Missing files are named on screen.
+
+The seventeenth **Arcade** entry is an emulation of Capcom's CPS1 board,
+with 36 games: *Ghouls'n Ghosts* (1988, *Daimakaimura* in Japan), *Strider*,
+*Forgotten Worlds*, *Dynasty Wars*, *Willow*, *U.N. Squadron*, *Final Fight*,
+*Magic Sword*, *Mega Twins*, *Nemo*, *Carrier Air Wing*, *Three Wonders*, *The
+King of Dragons*, *Captain Commando*, *Knights of the Round*, the vertical
+shooters *1941: Counter Attack*, *Mercs* and *Varth*, shown upright or, in
+Tate mode, for a monitor turned on its side, and *Street Fighter II: The World
+Warrior*, *Street Fighter II': Champion Edition* and *Street Fighter II':
+Hyper Fighting* (1992), with six buttons, *Mega Man: The Power Battle* and
+*Street Fighter Zero* (1995, the CPS Changer version), and the games of the
+QSound board, *Warriors of Fate*, *Cadillacs and Dinosaurs*, *The Punisher*,
+*Saturday Night Slam Masters*, *Muscle Bomber Duo* and *Tenchi wo Kurau II*
+(the CPS Changer version), which also need MAME's `qsound.zip` in their
+folder, the quiz games *Quiz & Dragons*, *Capcom World 2* and *Quiz
+Tonosama no Yabou 2*, with four answer buttons, *Pokonyan! Balloon*,
+*Gulun.Pa!* (a prototype), *Pang! 3* and the medal game *Ganbare! Marine Kun*
+(2000). Each game has a folder of its own, and
+a carousel at the start offers those on the card. Eight games do not fit
+PSRAM alone (*Champion Edition*, *Hyper Fighting*, *Mega Man*, *Street
+Fighter Zero*, *Cadillacs and Dinosaurs*, *The Punisher*, *Slam Masters* and
+*Muscle Bomber Duo*): part of their data is copied into the board's flash
+memory when the game is started for the first time, after which the board
+restarts; those that copy their graphics need 16 MB of flash. The board's picture is 384
+pixels wide; it is stretched to the full width of the screen. It is built for
+the same seven boards as *Salamander* and runs at the same fixed 384 MHz, and
+it needs **PSRAM**: on a board without PSRAM the menu does not show it. The
+games are copyright Capcom and are not distributed with the bundle: copy each
+game's MAME zip to a folder named after it in capitals, such as `ffight.zip`
+to `/roms/arcade/FFIGHT`, either as it is or unzipped, or let **updateAll**
+install them. The pico-cps1 README lists the versions accepted. Missing files
+of a partly copied game are named on screen.
+
+The eighteenth **Arcade** entry is an emulation of Namco's System 1 board,
+with six games: *Galaga '88* and *Pac-Mania* (1987), *Dragon Spirit* (1987),
+*Shadowland* (1987, *Youkai Douchuuki* in Japan), *Splatterhouse* (1988) and
+*Dangerous Seed* (1989). Each game has a folder of its own, and a carousel at
+the start offers those on the card. The vertical games, *Galaga '88*,
+*Pac-Mania*, *Dragon Spirit* and *Dangerous Seed*, are shown upright or, in
+Tate mode, for a monitor turned on its side. The games keep their high scores
+and settings in the board's EEPROM, which is saved on the SD card, and the
+settings menu opens each game's own test menu. *Dragon Spirit* flashes the
+whole screen with lightning in its opening scene; this can trigger seizures in
+people with photosensitive epilepsy, so the flashes are off unless the
+*Lightning* setting turns them on. It is built for the same seven boards as
+*Salamander* and runs at the same fixed 384 MHz, and it needs **PSRAM**: on a
+board without PSRAM the menu does not show it. The games are copyright Namco
+and are not distributed with the bundle: copy each game's MAME zip, such as
+`galaga88.zip`, to its folder, `/roms/arcade/GALAGA88`, `PACMANIA`,
+`SPLATTER`, `DSPIRIT`, `SHADOWLD` or `DANGSEED`, either as it is or unzipped,
+or let **updateAll** install them. Up to three versions of each game are
+accepted; the pico-namcos1 README lists them. Missing files are named on
+screen.
+
 The ROM sets of the Arcade entries can also be installed with `updateAll`, which
 the SD-card archive holds in its `updateAll` folder: `updateAll.exe` for
 Windows, and equivalent Python and PowerShell scripts. It extracts each set from
@@ -651,7 +824,7 @@ demonstration.
 | Philips Videopac / Magnavox Odyssey² | `/roms/O2E` |
 | TI-99/4A | `/roms/TI99` |
 | Commodore 64 | `/roms/C64` |
-| Arcade games | the game's set under `/roms/arcade` (*OutRun*: `/roms/ORUN`). *1943* and *Salamander* pick one of their two sets; *Galagino* picks one of its games. |
+| Arcade games | the game's set under `/roms/arcade` (*OutRun*: `/roms/ORUN`). *1943*, *Salamander*, *Double Dragon* and *TMNT/M.I.A.* pick one of their two sets; *Galagino* and *System 16* pick one of their games. |
 | Doom, Doom Full, Duke Nukem 3D | their game data; the demonstration plays |
 
 An emulator picks from its folder and three levels of folders below it (up to
@@ -1108,7 +1281,10 @@ doom_tiny       ; doom      ; Doom!                     ; doom/doom1-whx-bootloa
 ```
 
 - Fields are separated by `;`, whitespace is trimmed, and `#` starts a comment
-  line. A maximum of 32 rows is allowed.
+  line. The number of rows is not limited: the loader reads the rows from the
+  card as it needs them and keeps none in memory. A list on screen holds at
+  most 128 applications, and the loader looks at no more than 64 `.uf2` files
+  in a board's folder.
 - Applications are shown in the order the rows are written.
 - **`program_name`** (max 32 characters) — matched case-insensitively against
   the name each `.uf2` embeds via `pico_set_program_name()` (read from its
@@ -1650,6 +1826,45 @@ gh release upload v0.2.1 releases/pico-bootLoader_sdcard.zip
   the research of [Liu Szuping](https://github.com/szuping) for an earlier
   RP2350 port of the game served as a reference; see the
   [pico-salamander README](https://github.com/PicoPlus-devel/pico-salamander#credits-and-licence).
+- *Double Dragon* follows MAME's ddragon driver, with MAME's 6809, HD6309,
+  HD63701 and Z80 cores; see the
+  [pico-ddragon README](https://github.com/PicoPlus-devel/pico-ddragon#credits-and-licence).
+- *Contra* follows MAME's contra driver and its 007121 and 007452 devices,
+  with MAME's 6809 and HD6309 cores; see the
+  [pico-contra README](https://github.com/PicoPlus-devel/pico-contra#credits-and-licence).
+- *Rastan* follows MAME's rastan driver and its PC080SN, PC090OJ and PC060HA
+  devices, with the 68000 core Musashi and MAME's Z80 core; see the
+  [pico-rastan README](https://github.com/PicoPlus-devel/pico-rastan#credits-and-licence).
+- *TMNT/M.I.A.* follows MAME's tmnt driver and its K052109, K051960, K007232
+  and uPD7759 devices, with the 68000 core Musashi and MAME's Z80 core; see the
+  [pico-tmnt README](https://github.com/PicoPlus-devel/pico-tmnt#credits-and-licence).
+- *System 16* follows MAME's segas16b driver and its 315-5195 mapper, tilemap,
+  sprite, YM2151 and uPD7759 devices, with the 68000 core Musashi, MAME's Z80
+  and MCS-51 cores and MAME's FD1089 decryption; see the
+  [pico-system16 README](https://github.com/PicoPlus-devel/pico-system16#credits-and-licence).
+- *RoboCop* follows MAME's dec0 driver and its BAC06, MXC06 and MB8421 devices,
+  with the 68000 core Musashi, MAME's HuC6280, 65C02, YM2203 and MSM6295
+  emulations and emu8950 for the YM3812; see the
+  [pico-robocop README](https://github.com/PicoPlus-devel/pico-robocop#credits-and-licence).
+- *RoboCop 2* follows MAME's cninja driver and its DECO 55, DECO 52 and DECO 146
+  devices, with the 68000 core Musashi and MAME's HuC6280, YM2203, YM2151 and
+  MSM6295 emulations; see the
+  [pico-robocop2 README](https://github.com/PicoPlus-devel/pico-robocop2#credits-and-licence).
+- *Bubble Bobble* follows MAME's bublbobl driver and Taito's 68705 interface,
+  with MAME's Z80, 6801 and 68705 cores, MAME's YM2203 emulation and emu8950
+  for the YM3526; see the
+  [pico-bublbobl README](https://github.com/PicoPlus-devel/pico-bublbobl#credits-and-licence).
+- *Zero Wing*, *Hellfire*, *Out Zone* and *Truxton* follow MAME's toaplan1
+  driver and its Toaplan BCU, FCU and video controller devices, with the 68000
+  core Musashi, MAME's Z80 core and emu8950 for the YM3812; see the
+  [pico-toaplan README](https://github.com/PicoPlus-devel/pico-toaplan#credits-and-licence).
+- The CPS1 games follow MAME's cps1 driver, with the 68000 core Musashi and
+  MAME's Z80, YM2151 and MSM6295 emulations; see the
+  [pico-cps1 README](https://github.com/PicoPlus-devel/pico-cps1#credits-and-licence).
+- The Namco System 1 games follow MAME's namcos1 driver and its Namco C116,
+  C117 and C123 devices and CUS30 sound, with MAME's 6809, 6801 and YM2151
+  emulations; see the
+  [pico-namcos1 README](https://github.com/PicoPlus-devel/pico-namcos1#credits-and-licence).
 - [updateAll](updateAll/README.md) downloads missing ROM zips from
   [ArcadeROMsDB_MiSTer](https://github.com/zakk4223/ArcadeROMsDB_MiSTer), a
   database maintained by [zakk4223](https://github.com/zakk4223) for the MiSTer

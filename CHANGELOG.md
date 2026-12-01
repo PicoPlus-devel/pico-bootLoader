@@ -10,6 +10,95 @@ A resident .uf2 bootloader / front-end for the RP2350 retro-emulator family (pic
 copyright of their manufacturers and are not part of this project. Holding the
 rights to them is your responsibility.
 
+## v0.13
+
+- **Double Dragon** joins the Arcade category: Technos's *Double Dragon* and
+  *Double Dragon II: The Revenge*, from
+  [pico-ddragon](https://github.com/PicoPlus-devel/pico-ddragon). It needs a
+  board with PSRAM; on a board without PSRAM the menu does not show it. The
+  games are not included: copy MAME's `ddragon.zip` to `/roms/arcade/DDRAGON`
+  and `ddragon2.zip` to `/roms/arcade/DDRAGON2`, or let **updateAll** install
+  them.
+- **Contra** joins the Arcade category: Konami's *Contra*, known in Europe as
+  *Gryzor*, from [pico-contra](https://github.com/PicoPlus-devel/pico-contra).
+  It needs a board with PSRAM; on a board without PSRAM the menu does not show
+  it. The game is not included: copy MAME's `contra.zip` to
+  `/roms/arcade/CONTRA`, or let **updateAll** install it.
+- **Rastan** joins the Arcade category: Taito's *Rastan*, known in Japan as
+  *Rastan Saga*, from [pico-rastan](https://github.com/PicoPlus-devel/pico-rastan).
+  It needs a board with PSRAM; on a board without PSRAM the menu does not show
+  it. The game is not included: copy MAME's `rastan.zip` to
+  `/roms/arcade/RASTAN`, or let **updateAll** install it.
+- **TMNT** joins the Arcade category: Konami's *Teenage Mutant Ninja Turtles*
+  and *M.I.A. - Missing in Action*, from
+  [pico-tmnt](https://github.com/PicoPlus-devel/pico-tmnt). It needs a board
+  with PSRAM; on a board without PSRAM the menu does not show it. The games are
+  not included: copy MAME's `tmnt.zip` to `/roms/arcade/TMNT` and `mia.zip` to
+  `/roms/arcade/MIA`, or let **updateAll** install them.
+- **System 16** joins the Arcade category: six games of Sega's System 16
+  board, *Golden Axe*, *Aurail*, *Altered Beast*, *Wonder Boy III: Monster
+  Lair*, *Dynamite Dux* and *SDI*, from
+  [pico-system16](https://github.com/PicoPlus-devel/pico-system16). It needs a
+  board with PSRAM; on a board without PSRAM the menu does not show it. The
+  games are not included: copy MAME's `goldnaxe.zip`, `aurail.zip`,
+  `altbeast.zip`, `wb3.zip`, `ddux.zip` and `sdi.zip` to `/roms/arcade/GOLDNAXE`,
+  `AURAIL`, `ALTBEAST`, `WB3`, `DDUX` and `SDI`, or let **updateAll** install
+  them.
+- **RoboCop** joins the Arcade category: Data East's *RoboCop*, from
+  [pico-robocop](https://github.com/PicoPlus-devel/pico-robocop). It needs a
+  board with PSRAM; on a board without PSRAM the menu does not show it. The
+  game is not included: copy MAME's `robocop.zip` to `/roms/arcade/ROBOCOP`,
+  or let **updateAll** install it.
+- **RoboCop 2** joins the Arcade category: Data East's *RoboCop 2*, from
+  [pico-robocop2](https://github.com/PicoPlus-devel/pico-robocop2). It needs a
+  board with 8 MB of PSRAM; on a board without PSRAM the menu does not show it.
+  The game is not included: copy MAME's `robocop2.zip` to
+  `/roms/arcade/ROBOCOP2`, or let **updateAll** install it.
+- **Bubble Bobble** joins the Arcade category: Taito's *Bubble Bobble* and
+  *Tokio*, from [pico-bublbobl](https://github.com/PicoPlus-devel/pico-bublbobl).
+  It needs a board with PSRAM; on a board without PSRAM the menu does not show
+  it. The games are not included: copy MAME's `bublbobl.zip` to
+  `/roms/arcade/BUBLBOBL` and `tokio.zip` to `/roms/arcade/TOKIO`, or let
+  **updateAll** install them.
+- **Zero Wing, Hellfire, Out Zone and Truxton** join the Arcade category, four
+  games by Toaplan, from [pico-toaplan](https://github.com/PicoPlus-devel/pico-toaplan).
+  It needs a board with PSRAM; on a board without PSRAM the menu does not show
+  it. *Zero Wing*'s red screen flash, which can harm people with photosensitive
+  epilepsy, is off unless turned on in its settings. The games are not
+  included: copy MAME's `zerowing.zip`, `hellfire.zip`, `outzone.zip` and
+  `truxton.zip` to `/roms/arcade/ZEROWING`, `HELLFIRE`, `OUTZONE` and
+  `TRUXTON`, or let **updateAll** install them.
+- **CPS1** joins the Arcade category: 36 games of Capcom's CPS1 board,
+  from *Ghouls'n Ghosts* to *Ganbare! Marine Kun*, among them *Strider*,
+  *Final Fight*, *Captain Commando*, *1941*, the three *Street Fighter II*
+  games, the QSound games (*Warriors of Fate*, *Cadillacs and Dinosaurs*,
+  *The Punisher*, *Slam Masters*), the quiz games and *Pang! 3*, from
+  [pico-cps1](https://github.com/PicoPlus-devel/pico-cps1). It shows the
+  board's full 384-pixel-wide picture. It needs a board with PSRAM; on a board
+  without PSRAM the menu does not show it. The games are not included: copy
+  each game's MAME zip to its folder, such as `ffight.zip` to
+  `/roms/arcade/FFIGHT`, with `qsound.zip` next to each QSound game's zip, or
+  let **updateAll** install them.
+- **Namco System 1** joins the Arcade category: six games of Namco's System 1
+  board, *Galaga '88*, *Pac-Mania*, *Splatterhouse*, *Dragon Spirit*,
+  *Shadowland* and *Dangerous Seed*, from
+  [pico-namcos1](https://github.com/PicoPlus-devel/pico-namcos1). It needs a
+  board with PSRAM; on a board without PSRAM the menu does not show it.
+  *Dragon Spirit*'s lightning, which flashes the whole screen and can harm
+  people with photosensitive epilepsy, is off unless turned on in its
+  settings. The games are not included: copy each game's MAME zip to its
+  folder, such as `galaga88.zip` to `/roms/arcade/GALAGA88`, or let
+  **updateAll** install them.
+- Attract mode also picks an application with many game folders, such as
+  CPS1, when only some of its games are on the card.
+- **Longer lists.** `emulators.txt` and the category files may have any number
+  of rows (it was 32), and a category shows up to 128 applications. The rows
+  are read from the SD card when needed, so the menu uses less memory than
+  before.
+- **Attract mode and games on the card.** For an application with many games,
+  such as *System 16*, attract mode now checks every game folder before it
+  picks the application; before, it looked only at the first few.
+
 ## v0.12
 
 When the menu is left alone, attract mode now starts the applications and their

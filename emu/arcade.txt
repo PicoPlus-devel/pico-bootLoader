@@ -3,7 +3,7 @@
 #   <program_name>;<image_key>;<display_name>[;<aux_uf2>]
 #
 # Only .uf2 files whose embedded program name matches a row below appear in
-# this category, in the order the rows are written. Max 32 rows.
+# this category, in the order the rows are written. Any number of rows.
 #
 # picoOutRun needs PSRAM and HSTX, so it is built for HW_CONFIG 2, 8, 13, 14, 15,
 # 17 and 18 only. The OutRun ROM set is copyright SEGA and is not distributable, so no
@@ -43,6 +43,84 @@
 # /roms/arcade/SALAMAND and lifefrce.zip (a clone of salamand) from
 # /roms/arcade/LIFEFRCE, zipped or unzipped; updateAll installs both, from a
 # merged salamand.zip.
+#
+# picoDDragon needs PSRAM and HSTX, so it is built for HW_CONFIG 2, 8, 13, 14,
+# 15, 17 and 18 only, and the loader hides it on a board without PSRAM: Double
+# Dragon and Double Dragon II: The Revenge, chosen at start when both sets are on
+# the card. The games are copyright Technos Japan: they read MAME's ddragon.zip
+# from /roms/arcade/DDRAGON and ddragon2.zip from /roms/arcade/DDRAGON2, zipped
+# or unzipped; updateAll installs both.
+#
+# picoContra needs PSRAM and HSTX, so it is built for HW_CONFIG 2, 8, 13, 14,
+# 15, 17 and 18 only, and the loader hides it on a board without PSRAM: Contra
+# (Gryzor in Europe), a vertical game. It is copyright Konami: it reads MAME's
+# contra.zip from /roms/arcade/CONTRA, zipped or unzipped; updateAll installs
+# it.
+#
+# picoRastan needs PSRAM and HSTX, so it is built for HW_CONFIG 2, 8, 13, 14,
+# 15, 17 and 18 only, and the loader hides it on a board without PSRAM:
+# Rastan (Rastan Saga in Japan). It is copyright Taito: it reads MAME's
+# rastan.zip from /roms/arcade/RASTAN, zipped or unzipped; updateAll installs
+# it.
+#
+# picoTMNT needs PSRAM and HSTX, so it is built for HW_CONFIG 2, 8, 13, 14,
+# 15, 17 and 18 only, and the loader hides it on a board without PSRAM:
+# Teenage Mutant Ninja Turtles and M.I.A. - Missing in Action, chosen at start
+# when both sets are on the card. The games are copyright Konami: they read
+# MAME's tmnt.zip from /roms/arcade/TMNT and mia.zip from /roms/arcade/MIA,
+# zipped or unzipped; updateAll installs both.
+#
+# picoSystem16 needs PSRAM and HSTX, so it is built for HW_CONFIG 2, 8, 13,
+# 14, 15, 17 and 18 only, and the loader hides it on a board without PSRAM:
+# six games of Sega's System 16B board, Golden Axe, Aurail, Altered Beast,
+# Wonder Boy III, Dynamite Dux and SDI, chosen at start when more than one is
+# on the card. The games are copyright Sega: they read MAME's goldnaxe.zip,
+# aurail.zip, altbeast.zip, wb3.zip, ddux.zip and sdi.zip from
+# /roms/arcade/GOLDNAXE, AURAIL, ALTBEAST, WB3, DDUX and SDI, zipped or
+# unzipped; updateAll installs all six.
+#
+# picoRoboCop needs PSRAM and HSTX, so it is built for HW_CONFIG 2, 8, 13,
+# 14, 15, 17 and 18 only, and the loader hides it on a board without PSRAM:
+# RoboCop (Data East, 1988). The game is copyright Data East: it reads MAME's
+# robocop.zip from /roms/arcade/ROBOCOP, zipped or unzipped; updateAll
+# installs it.
+#
+# picoRoboCop2 needs PSRAM (8 MB) and HSTX, so it is built for HW_CONFIG 2, 8,
+# 13, 14, 15, 17 and 18 only, and the loader hides it on a board without
+# PSRAM: RoboCop 2 (Data East, 1991). The game is copyright Data East: it
+# reads MAME's robocop2.zip from /roms/arcade/ROBOCOP2, zipped or unzipped;
+# updateAll installs it.
+#
+# picoBubbleBobble needs PSRAM and HSTX, so it is built for HW_CONFIG 2, 8,
+# 13, 14, 15, 17 and 18 only, and the loader hides it on a board without
+# PSRAM: Bubble Bobble and Tokio (Taito, 1986), chosen at start when both are
+# on the card. The games are copyright Taito: they read MAME's bublbobl.zip
+# from /roms/arcade/BUBLBOBL and tokio.zip from /roms/arcade/TOKIO, zipped or
+# unzipped; updateAll installs both.
+#
+# picoToaplan needs PSRAM and HSTX, so it is built for HW_CONFIG 2, 8, 13, 14,
+# 15, 17 and 18 only, and the loader hides it on a board without PSRAM: Zero
+# Wing, Hellfire, Out Zone and Truxton (Toaplan, 1988-1990), chosen at start
+# when more than one is on the card. The games are copyright Toaplan: they
+# read MAME's zerowing.zip, hellfire.zip, outzone.zip and truxton.zip from
+# /roms/arcade/ZEROWING, HELLFIRE, OUTZONE and TRUXTON, zipped or unzipped;
+# updateAll installs all four.
+#
+# picoCPS1 needs PSRAM and HSTX, so it is built for HW_CONFIG 2, 8, 13, 14,
+# 15, 17 and 18 only, and the loader hides it on a board without PSRAM:
+# Capcom's CPS1 board, 36 games from Ghouls'n Ghosts (Daimakaimura, 1988) to
+# Ganbare! Marine Kun (2000), chosen at start in a carousel when more than one
+# is on the card. The games are copyright Capcom: each reads its MAME zip from a
+# folder of its own, such as ghouls.zip from /roms/arcade/GHOULS, zipped or
+# unzipped, and the QSound games also qsound.zip; updateAll installs them.
+#
+# picoNamcoS1 needs PSRAM and HSTX, so it is built for HW_CONFIG 2, 8, 13, 14,
+# 15, 17 and 18 only, and the loader hides it on a board without PSRAM:
+# Namco's System 1 board, six games: Galaga '88, Pac-Mania, Splatterhouse,
+# Dragon Spirit, Shadowland and Dangerous Seed (1987-1989), chosen at start in
+# a carousel when more than one is on the card. The games are copyright Namco:
+# each reads its MAME zip from a folder of its own, such as galaga88.zip from
+# /roms/arcade/GALAGA88, zipped or unzipped; updateAll installs all six.
 picoOutRun;outrun;OutRun
 picoPhoenix;phoenix;Phoenix
 picoMoonCresta;mooncresta;Moon Cresta
@@ -50,3 +128,14 @@ picoGalagino;galagino;Galagino
 picoDragonsLair;dragonslair;Dragon's Lair
 pico1943;1943;1943/1943 Kai
 picoSalamander;salamander;Salamander/Lifeforce
+picoDDragon;ddragon;Double Dragon/Double Dragon II
+picoContra;contra;Contra
+picoRastan;rastan;Rastan
+picoTMNT;tmnt;TMNT/M.I.A.
+picoSystem16;system16;System 16
+picoRoboCop;robocop;RoboCop
+picoRoboCop2;robocop2;RoboCop 2
+picoBubbleBobble;bublbobl;Bubble Bobble/Tokio
+picoToaplan;toaplan;Zero Wing/Hellfire/Out Zone/Truxton
+picoCPS1;cps1;CPS1
+picoNamcoS1;namcos1;Namco System 1

@@ -63,6 +63,68 @@ Three equivalent implementations are provided: `updateAll.exe`, a Windows progra
 | `1943kai` | pico-1943 | `1943kai.zip` | `/roms/arcade/1943KAI` |
 | `salamand` | pico-salamander | `salamand.zip` (version D) | `/roms/arcade/SALAMAND` |
 | `lifefrce` | pico-salamander | `salamand.zip` (merged), or `lifefrce.zip` with `salamand.zip` | `/roms/arcade/LIFEFRCE` |
+| `ddragon` | pico-ddragon | `ddragon.zip` (World set 1) | `/roms/arcade/DDRAGON` |
+| `ddragon2` | pico-ddragon | `ddragon2.zip` (World) | `/roms/arcade/DDRAGON2` |
+| `contra` | pico-contra | `contra.zip` (US / Asia set 1) | `/roms/arcade/CONTRA` |
+| `rastan` | pico-rastan | `rastan.zip` (World, Rev 1) | `/roms/arcade/RASTAN` |
+| `tmnt` | pico-tmnt | `tmnt.zip` (World 4 Players, version X) | `/roms/arcade/TMNT` |
+| `mia` | pico-tmnt | `mia.zip` (version T) | `/roms/arcade/MIA` |
+| `goldnaxe` | pico-system16 | `goldnaxe.zip` (set 6, US) | `/roms/arcade/GOLDNAXE` |
+| `aurail` | pico-system16 | `aurail.zip` (set 3, US) | `/roms/arcade/AURAIL` |
+| `altbeast` | pico-system16 | `altbeast.zip` (set 8) | `/roms/arcade/ALTBEAST` |
+| `wb3` | pico-system16 | `wb3.zip` (set 6, World) | `/roms/arcade/WB3` |
+| `ddux` | pico-system16 | `ddux.zip` (merged), or `ddux1.zip` with `ddux.zip` | `/roms/arcade/DDUX` |
+| `sdi` | pico-system16 | `sdi.zip` (merged), or `sdib.zip` with `sdi.zip` | `/roms/arcade/SDI` |
+| `robocop` | pico-robocop | `robocop.zip` (World, revision 4) | `/roms/arcade/ROBOCOP` |
+| `robocop2` | pico-robocop2 | `robocop2.zip` (Euro/Asia v0.10) | `/roms/arcade/ROBOCOP2` |
+| `bublbobl` | pico-bublbobl | `bublbobl.zip` (Japan, Ver 0.1) | `/roms/arcade/BUBLBOBL` |
+| `tokio` | pico-bublbobl | `tokio.zip` (newer) | `/roms/arcade/TOKIO` |
+| `zerowing` | pico-toaplan | `zerowing.zip` (2P set) | `/roms/arcade/ZEROWING` |
+| `hellfire` | pico-toaplan | `hellfire.zip` (2P set) | `/roms/arcade/HELLFIRE` |
+| `outzone` | pico-toaplan | `outzone.zip` | `/roms/arcade/OUTZONE` |
+| `truxton` | pico-toaplan | `truxton.zip` (Europe, US) | `/roms/arcade/TRUXTON` |
+| `ghouls` | pico-cps1 | `ghouls.zip` (World) | `/roms/arcade/GHOULS` |
+| `strider` | pico-cps1 | `strider.zip` (USA) | `/roms/arcade/STRIDER` |
+| `forgottn` | pico-cps1 | `forgottn.zip` (World) | `/roms/arcade/FORGOTTN` |
+| `dynwar` | pico-cps1 | `dynwar.zip` (USA) | `/roms/arcade/DYNWAR` |
+| `willow` | pico-cps1 | `willow.zip` (World) | `/roms/arcade/WILLOW` |
+| `unsquad` | pico-cps1 | `unsquad.zip` (USA) | `/roms/arcade/UNSQUAD` |
+| `ffight` | pico-cps1 | `ffight.zip` (World) | `/roms/arcade/FFIGHT` |
+| `msword` | pico-cps1 | `msword.zip` (World) | `/roms/arcade/MSWORD` |
+| `mtwins` | pico-cps1 | `mtwins.zip` (World) | `/roms/arcade/MTWINS` |
+| `nemo` | pico-cps1 | `nemo.zip` (World) | `/roms/arcade/NEMO` |
+| `cawing` | pico-cps1 | `cawing.zip` (World) | `/roms/arcade/CAWING` |
+| `3wonders` | pico-cps1 | `3wonders.zip` (World) | `/roms/arcade/3WONDERS` |
+| `kod` | pico-cps1 | `kod.zip` (World) | `/roms/arcade/KOD` |
+| `captcomm` | pico-cps1 | `captcomm.zip` (World) | `/roms/arcade/CAPTCOMM` |
+| `knights` | pico-cps1 | `knights.zip` (World) | `/roms/arcade/KNIGHTS` |
+| `1941` | pico-cps1 | `1941.zip` (World) | `/roms/arcade/1941` |
+| `mercs` | pico-cps1 | `mercs.zip` (World) | `/roms/arcade/MERCS` |
+| `varth` | pico-cps1 | `varth.zip` (World) | `/roms/arcade/VARTH` |
+| `sf2` | pico-cps1 | `sf2.zip` (World 910522) | `/roms/arcade/SF2` |
+| `sf2ce` | pico-cps1 | `sf2ce.zip` (World 920513) | `/roms/arcade/SF2CE` |
+| `sf2hf` | pico-cps1 | `sf2hf.zip` (World 921209) | `/roms/arcade/SF2HF` |
+| `megaman` | pico-cps1 | `megaman.zip` (USA 951006) | `/roms/arcade/MEGAMAN` |
+| `sfzch` | pico-cps1 | `sfzch.zip` (CPS Changer, Japan 951020) | `/roms/arcade/SFZCH` |
+| `wof` | pico-cps1 | `wof.zip` (World 921031), `qsound.zip` | `/roms/arcade/WOF` |
+| `dino` | pico-cps1 | `dino.zip` (World 930201), `qsound.zip` | `/roms/arcade/DINO` |
+| `punisher` | pico-cps1 | `punisher.zip` (World 930422), `qsound.zip` | `/roms/arcade/PUNISHER` |
+| `slammast` | pico-cps1 | `slammast.zip` (World 930713), `qsound.zip` | `/roms/arcade/SLAMMAST` |
+| `mbombrd` | pico-cps1 | `mbombrd.zip` (World 931206), `qsound.zip` | `/roms/arcade/MBOMBRD` |
+| `wofch` | pico-cps1 | `wofch.zip` (CPS Changer, Japan 921031), `qsound.zip` | `/roms/arcade/WOFCH` |
+| `qad` | pico-cps1 | `qad.zip` (USA 920701) | `/roms/arcade/QAD` |
+| `cworld2j` | pico-cps1 | `cworld2j.zip` (Japan 920611) | `/roms/arcade/CWORLD2J` |
+| `qtono2j` | pico-cps1 | `qtono2j.zip` (Japan 950123) | `/roms/arcade/QTONO2J` |
+| `pokonyan` | pico-cps1 | `pokonyan.zip` (Japan 940322) | `/roms/arcade/POKONYAN` |
+| `gulunpa` | pico-cps1 | `gulunpa.zip` (Japan 931220, prototype) | `/roms/arcade/GULUNPA` |
+| `pang3` | pico-cps1 | `pang3.zip` (Europe 950601) | `/roms/arcade/PANG3` |
+| `ganbare` | pico-cps1 | `ganbare.zip` (Japan 2K0411), not in the download database | `/roms/arcade/GANBARE` |
+| `galaga88` | pico-namcos1 | `galaga88.zip` (World) | `/roms/arcade/GALAGA88` |
+| `pacmania` | pico-namcos1 | `pacmania.zip` (World) | `/roms/arcade/PACMANIA` |
+| `splatter` | pico-namcos1 | `splatter.zip` (World, SH3) | `/roms/arcade/SPLATTER` |
+| `dspirit` | pico-namcos1 | `dspirit.zip` (DS3) | `/roms/arcade/DSPIRIT` |
+| `shadowld` | pico-namcos1 | `shadowld.zip` (YD3) | `/roms/arcade/SHADOWLD` |
+| `dangseed` | pico-namcos1 | `dangseed.zip` (Japan) | `/roms/arcade/DANGSEED` |
 
 pico-dragonslair also needs its laserdisc, the file `lair.pld`, which updateAll does not install: it is converted from MAME's `dlair.chd` with `ld2pico.exe`, which the SD-card archive holds in the `ld2pico` folder next to this one. See [ld2pico/README.md](../ld2pico/README.md), and for other systems the [pico-dragonslair README](https://github.com/PicoPlus-devel/pico-dragonslair#game-data).
 
@@ -71,6 +133,28 @@ pico-galagino plays the Midway Pac-Man, MAME's `pacman`, a clone of `puckman`. A
 pico-1943 plays four versions of 1943; updateAll installs the US one, MAME's `1943u` (revision C), a clone of `1943`. A merged `1943.zip`, which the download database provides, holds all of its files; with a split set, have `1943u.zip` and `1943.zip` in the zip folder together. pico-1943's table of sets, `c1943/c1943_sets.c`, is the source of the two entries: `tools/mkupdateall.py` in pico-1943 writes them into `updateAll.json`.
 
 pico-salamander plays Salamander and Lifeforce; updateAll installs Salamander version D, MAME's `salamand`, and Lifeforce US, MAME's `lifefrce`, a clone of `salamand`. A merged `salamand.zip`, which the download database provides, holds both games; with a split set, have `lifefrce.zip` and `salamand.zip` in the zip folder together. pico-salamander's table of sets, `salamand/sal_sets.c`, is the source of the two entries: `tools/mkupdateall.py` in pico-salamander writes them into `updateAll.json`.
+
+pico-ddragon plays Double Dragon and Double Dragon II; updateAll installs the World version of each, MAME's `ddragon` and `ddragon2`, both parent sets. pico-ddragon's table of sets, `ddragon/dd_sets.c`, is the source of the two entries: `tools/mkupdateall.py` in pico-ddragon writes them into `updateAll.json`.
+
+pico-contra plays Contra and its European version, Gryzor; updateAll installs the US / Asia version, MAME's `contra`, the parent set. pico-contra's table of sets, `contra/ct_sets.c`, is the source of the entry: `tools/mkupdateall.py` in pico-contra writes it into `updateAll.json`.
+
+pico-rastan plays Rastan and its Japanese version, Rastan Saga; updateAll installs the World version, MAME's `rastan`, the parent set. pico-rastan's table of sets, `rastan/ra_sets.c`, is the source of the entry: `tools/mkupdateall.py` in pico-rastan writes it into `updateAll.json`.
+
+pico-tmnt plays Teenage Mutant Ninja Turtles and M.I.A. - Missing in Action; updateAll installs the World four-player version of TMNT, MAME's `tmnt`, and M.I.A. version T, MAME's `mia`, both parent sets. pico-tmnt's table of sets, `tmnt/tm_sets.c`, is the source of the two entries: `tools/mkupdateall.py` in pico-tmnt writes them into `updateAll.json`.
+
+pico-system16 plays six games of Sega's System 16 board; updateAll installs one version of each: Golden Axe set 6, MAME's `goldnaxe`, Aurail set 3, MAME's `aurail`, Altered Beast set 8, MAME's `altbeast`, and Wonder Boy III set 6, MAME's `wb3`, all parent sets, and Dynamite Dux set 1, MAME's `ddux1`, a clone of `ddux`, and SDI on the System 16B board, MAME's `sdib`, a clone of `sdi`. Merged `ddux.zip` and `sdi.zip`, which the download database provides, hold all of their files; with split sets, have `ddux1.zip` and `ddux.zip`, or `sdib.zip` and `sdi.zip`, in the zip folder together. pico-system16's table of sets, `s16/s16_sets.c`, is the source of the six entries: `tools/mkupdateall.py` in pico-system16 writes them into `updateAll.json`.
+
+pico-robocop plays RoboCop; updateAll installs the World version, revision 4, MAME's `robocop`, the parent set. pico-robocop's table of sets, `robocop/rc_sets.c`, is the source of the entry: `tools/mkupdateall.py` in pico-robocop writes it into `updateAll.json`.
+
+pico-robocop2 plays RoboCop 2; updateAll installs the Euro/Asia version v0.10, MAME's `robocop2`, the parent set. pico-robocop2's table of sets, `robocop2/r2_sets.c`, is the source of the entry: `tools/mkupdateall.py` in pico-robocop2 writes it into `updateAll.json`.
+
+pico-bublbobl plays Bubble Bobble and Tokio; updateAll installs the Japanese version 0.1 of Bubble Bobble, MAME's `bublbobl`, and the newer version of Tokio, MAME's `tokio`, both parent sets. pico-bublbobl's table of sets, `bublbobl/bb_sets.c`, is the source of the two entries: `tools/mkupdateall.py` in pico-bublbobl writes them into `updateAll.json`.
+
+pico-toaplan plays Zero Wing, Hellfire, Out Zone and Truxton; updateAll installs the two-player version of Zero Wing, MAME's `zerowing`, the two-player version of Hellfire, MAME's `hellfire`, Out Zone, MAME's `outzone`, and Truxton, MAME's `truxton`, all parent sets. pico-toaplan's table of sets, `toaplan/tp_sets.c`, is the source of the four entries: `tools/mkupdateall.py` in pico-toaplan writes them into `updateAll.json`.
+
+pico-cps1 plays 36 of Capcom's CPS1 games; updateAll installs the first version of each, always MAME's parent set, from the game's own zip: Ghouls'n Ghosts (World, `ghouls`), Strider (USA, `strider`), Forgotten Worlds (World, `forgottn`) and so on, as in the table above. pico-cps1's list of games, `tools/cps1_games.py`, and its generated table of sets, `cps1/cps_gen.h`, are the source of the entries: `tools/mkupdateall.py` in pico-cps1 writes them into `updateAll.json`. `ganbare.zip` is not in the download database: Ganbare! Marine Kun is installed only from a zip you supply, and is otherwise reported as skipped.
+
+pico-namcos1 plays six games of Namco's System 1 board; updateAll installs the first version of each, MAME's parent set, from the game's own zip: Galaga '88 (World, `galaga88`), Pac-Mania (World, `pacmania`), Splatterhouse (World, SH3, `splatter`), Dragon Spirit (DS3, `dspirit`), Shadowland (YD3, `shadowld`) and Dangerous Seed (Japan, `dangseed`). pico-namcos1's generated table of sets, `namcos1/ns1_gen.h`, is the source of the six entries: `tools/mkupdateall.py` in pico-namcos1 writes them into `updateAll.json`.
 
 The pico-galagino sets are those of the 47 games it plays from GalaginoPlus, all of them from its v0.2 on. Its table of sets, `galagino/gal_games.c`, is the source of these entries: `tools/mkupdateall.py` in pico-galagino writes them into `updateAll.json`.
 

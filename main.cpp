@@ -168,13 +168,28 @@ namespace {
 #define IMAGE_KEY_MAX 16
 #define DISPLAY_NAME_MAX 40
 #define AUX_UF2_MAX 64
-#define ATTRACT_FEATURE_MAX 64
+// an application's attract feature, its game folders included (pico-system16:
+// 130 bytes, picoCPS1 one folder per game: 300 and more); one cut short loses
+// folders, and the card check then misses games that are there (see
+// src/program_name.c, FEATURE_MAX). The features of all applications share
+// one pool (g_attract_pool), each taking what it needs.
+#define ATTRACT_FEATURE_MAX 1024
+#define ATTRACT_POOL_BYTES 8192
 #define REQUIRES_FEATURE_MAX 32
 
+// One entry of the list on screen: 8 bytes. Its file name and program name are
+// those of its .uf2 (g_uf2: emuFile, emuProg); the other columns of its row in
+// the index file -- artwork key, display name, aux .uf2 -- are read from the
+// card when they are needed (emuRow). So the list costs next to nothing in RAM
+// however many rows the index file has: the loader runs on boards without
+// PSRAM, where it may not grow.
 struct SdEmu {
-    char filename[ROMLISTER_MAXPATH];        // basename
-    char label[PROG_NAME_MAX];               // shown in the menu (program_name preferred)
-    char prog_name[PROG_NAME_MAX];           // binary_info match key ("" if not extractable)
+    uint32_t row_ofs;                        // where its row starts in the index file loaded
+    uint8_t  uf2;                            // its file in g_uf2
+};
+
+// The columns of an entry's row the list does not keep (emuRow).
+struct EmuRow {
     char image_key[IMAGE_KEY_MAX];           // emulators.txt column 2 ("md", "nes", ...)
     char display_name[DISPLAY_NAME_MAX];     // emulators.txt column 3 (human-readable)
     char aux_uf2[AUX_UF2_MAX];               // emulators.txt column 4 (aux .uf2 under /roms; "" = none)
@@ -188,14 +203,18 @@ struct Uf2File {
     char     prog_name[PROG_NAME_MAX];       // from binary_info; never empty once stored
     uint32_t ext_hi;                         // last flash address the image touches
     bool     ext_known;                      // false when the extent probe failed
-    char     attract[ATTRACT_FEATURE_MAX];   // "attract:<paths>" from binary_info, "" = takes no part
+    const char *attract;                     // "attract:<paths>" from binary_info (in g_attract_pool), "" = takes no part
     bool     needs_psram;                    // "requires:psram", or "@psram" in attract
 };
 
 char  g_emuDir[80];                   // "<BASEDIR>/<HW_CONFIG>"
 Uf2File g_uf2[64];                    // every readable .uf2 in g_emuDir
 int   g_uf2_count = 0;
-SdEmu g_emus[32];                     // the list currently on screen (one category's worth)
+static char g_attract_pool[ATTRACT_POOL_BYTES]; // the attract features of g_uf2[], one after another
+static unsigned g_attract_used = 0;
+#define EMU_LIST_MAX 128
+SdEmu g_emus[EMU_LIST_MAX];           // the list currently on screen (one category's worth)
+static_assert(sizeof(g_uf2) / sizeof(g_uf2[0]) <= 256, "SdEmu::uf2 is a uint8_t index into g_uf2");
 int   g_emu_count = 0;                // entries actually shown (matched in the index file)
 int   g_emu_seen  = 0;                // total .uf2 files found in g_emuDir, pre-filter
 int   g_list_need_psram = 0;          // rows buildEmuList() left out: they need PSRAM, the board has none
@@ -206,6 +225,56 @@ int   g_flash_idx = -1;                         // index into g_emus, or -1 if n
 // build onto the card. Pressing A on that entry takes the flash path instead
 // of the in-flash launch.
 bool  g_flash_drift = false;
+
+// An entry's file name and program name (the binary's own spelling).
+inline const char *emuFile(int i) { return g_uf2[g_emus[i].uf2].filename; }
+inline const char *emuProg(int i) { return g_uf2[g_emus[i].uf2].prog_name; }
+
+// An entry's other columns, read from the card: the last few are kept, so a
+// screen of the list or a launch reads each row once. The reference holds
+// until EMU_ROW_CACHE other rows have been read.
+#define EMU_ROW_CACHE 4
+const EmuRow &emuRow(int i)
+{
+    static struct {
+        unsigned gen;    // emulators_txt_generation() it was read in, 0 = empty
+        uint32_t ofs;
+        uint32_t used;
+        EmuRow   row;
+    } cache[EMU_ROW_CACHE];
+    static uint32_t tick = 0;
+    static const EmuRow none = {};
+    if (i < 0 || i >= g_emu_count) return none;
+    const unsigned gen = emulators_txt_generation();
+    const uint32_t ofs = g_emus[i].row_ofs;
+    int slot = 0;
+    for (int k = 0; k < EMU_ROW_CACHE; k++) {
+        if (cache[k].gen == gen && cache[k].ofs == ofs) {
+            cache[k].used = ++tick;
+            return cache[k].row;
+        }
+        if (cache[k].used < cache[slot].used) slot = k;   // the least recently used
+    }
+    auto &c = cache[slot];
+    if (!emulators_txt_row_at(ofs, c.row.image_key, sizeof(c.row.image_key),
+                              c.row.display_name, sizeof(c.row.display_name),
+                              c.row.aux_uf2, sizeof(c.row.aux_uf2))) {
+        c.gen = 0;
+        c.used = 0;
+        return none;
+    }
+    c.gen = gen;
+    c.ofs = ofs;
+    c.used = ++tick;
+    return c.row;
+}
+
+// The name the menu shows: the row's display name, else the program name.
+const char *emuName(int i)
+{
+    const EmuRow &r = emuRow(i);
+    return r.display_name[0] ? r.display_name : emuProg(i);
+}
 
 // Paths built at boot from /boot.txt (or its defaults). Consumed everywhere
 // the old EMULATORS_TXT_PATH / GUI_MODE_PATH macros used to be.
@@ -425,8 +494,7 @@ void drawMenu(int sel, int top, int visible)
         // Prefer the friendly name from emulators.txt; fall back to the
         // binary_info / filename-derived label when the txt has no row for
         // this prog_name.
-        const char *name = g_emus[idx].display_name[0] ?
-                           g_emus[idx].display_name : g_emus[idx].label;
+        const char *name = emuName(idx);
         char line[SCREEN_COLS + 1];
         // Two prefix characters: selection marker, then flash-state marker.
         // ">" = cursor; "*" = currently in flash and matches SD;
@@ -2128,6 +2196,7 @@ void scanUf2Dir()
 {
     g_uf2_count = 0;
     g_emu_seen  = 0;
+    g_attract_used = 0;
 
     // f_stat first: RomLister::list() silently falls back to chdir("/") when
     // its target directory doesn't exist (RomLister.cpp:118) and then lists
@@ -2173,12 +2242,16 @@ void scanUf2Dir()
             u.prog_name[0] = '\0';
             u.ext_hi       = 0;
             u.ext_known    = false;
-            u.attract[0]   = '\0';
+            u.attract      = "";
             u.needs_psram  = false;
             uint32_t hi = 0;
             char requires[REQUIRES_FEATURE_MAX];
+            // the attract feature straight into the pool's free part
+            char *att = g_attract_pool + g_attract_used;
+            unsigned att_cap = ATTRACT_POOL_BYTES - g_attract_used;
+            if (att_cap > ATTRACT_FEATURE_MAX) att_cap = ATTRACT_FEATURE_MAX;
             bool ok = program_name_from_uf2_file(full, u.prog_name, sizeof(u.prog_name), &hi,
-                                                 u.attract, sizeof(u.attract),
+                                                 att_cap > 1 ? att : nullptr, att_cap,
                                                  requires, sizeof(requires));
             if (!ok || !u.prog_name[0]) {
                 LOG("  SKIP %s (binary_info parse failed; no program_name)", u.filename);
@@ -2188,6 +2261,15 @@ void scanUf2Dir()
             if (hi) {
                 u.ext_hi    = hi;
                 u.ext_known = true;
+            }
+            if (att_cap > 1 && att[0]) {
+                const unsigned n = (unsigned)strlen(att);
+                if (n + 1 >= att_cap)
+                    LOG("  %s: attract feature cut to %u bytes", u.filename, n);
+                u.attract = att;
+                g_attract_used += n + 1;
+            } else if (att_cap <= 1) {
+                LOG("  %s: no room left for its attract feature", u.filename);
             }
             // A requirement this loader does not know is ignored here: hiding an
             // entry that may well run is worse than listing one that may not.
@@ -2289,48 +2371,34 @@ int buildEmuList()
     const int rows = emulators_txt_count();
     int missing = 0, skipped = 0;
 
-    for (int r = 0; r < rows && g_emu_count < (int)(sizeof(g_emus) / sizeof(g_emus[0])); r++) {
-        SdEmu &e = g_emus[g_emu_count];
-        e.filename[0] = '\0';
-        if (!emulators_txt_row(r,
-                               e.prog_name,    sizeof(e.prog_name),
-                               e.image_key,    sizeof(e.image_key),
-                               e.display_name, sizeof(e.display_name),
-                               e.aux_uf2,      sizeof(e.aux_uf2))) {
+    for (int r = 0; r < rows && g_emu_count < EMU_LIST_MAX; r++) {
+        char prog[PROG_NAME_MAX], key[IMAGE_KEY_MAX], disp[DISPLAY_NAME_MAX], aux[AUX_UF2_MAX];
+        uint32_t ofs = 0;
+        if (!emulators_txt_row(r, &ofs, prog, sizeof(prog), key, sizeof(key), disp, sizeof(disp),
+                               aux, sizeof(aux))) {
             continue;
         }
 
         // Locate the file this row names. strcasecmp: emulators_txt_lookup()
-        // has always matched program names case-insensitively.
+        // has always matched program names case-insensitively. The entry
+        // takes the binary's spelling (emuProg), which is compared with
+        // strcmp against the in-flash name just below.
         int fidx = -1;
         for (int i = 0; i < g_uf2_count; i++) {
-            if (strcasecmp(g_uf2[i].prog_name, e.prog_name) == 0) { fidx = i; break; }
+            if (strcasecmp(g_uf2[i].prog_name, prog) == 0) { fidx = i; break; }
         }
         if (fidx < 0) {
-            LOG("  no .uf2 for \"%s\" in %s", e.prog_name, g_emuDir);
+            LOG("  no .uf2 for \"%s\" in %s", prog, g_emuDir);
             missing++;
             continue;
         }
-
-        strncpy(e.filename, g_uf2[fidx].filename, sizeof(e.filename) - 1);
-        e.filename[sizeof(e.filename) - 1] = '\0';
-        // The label is the binary's own program_name, kept as the fallback for
-        // rows whose display_name is empty.
-        strncpy(e.label, g_uf2[fidx].prog_name, sizeof(e.label) - 1);
-        e.label[sizeof(e.label) - 1] = '\0';
-        // Adopt the binary's spelling over the index row's. The row matched
-        // case-insensitively, so the two can differ -- and prog_name is then
-        // compared with strcmp against the in-flash name just below, exactly
-        // as it was before the list was built from the index instead of from
-        // the directory.
-        strncpy(e.prog_name, g_uf2[fidx].prog_name, sizeof(e.prog_name) - 1);
-        e.prog_name[sizeof(e.prog_name) - 1] = '\0';
+        const char *filename = g_uf2[fidx].filename;
 
         // PSRAM gate: an application that declares it needs PSRAM cannot run
         // on this board, so it is not offered (nor picked by attract mode,
         // whose candidates come from this list).
         if (g_uf2[fidx].needs_psram && !have_psram) {
-            LOG("  SKIP %s (needs PSRAM)", e.filename);
+            LOG("  SKIP %s (needs PSRAM)", filename);
             g_list_need_psram++;
             continue;
         }
@@ -2341,19 +2409,19 @@ int buildEmuList()
         // flashAndLaunch() remains the backstop for odd files.
         if (g_uf2[fidx].ext_known && g_uf2[fidx].ext_hi > flash_end) {
             LOG("  SKIP %s (image ends 0x%08X, past flash end 0x%08X, %u KB over)",
-                e.filename, (unsigned)g_uf2[fidx].ext_hi, (unsigned)flash_end,
+                filename, (unsigned)g_uf2[fidx].ext_hi, (unsigned)flash_end,
                 (unsigned)((g_uf2[fidx].ext_hi - flash_end + 1023) / 1024));
             skipped++;
             continue;
         }
-        if (e.aux_uf2[0]) {
+        if (aux[0]) {
             char auxFull[AUX_PATH_MAX];
             uint32_t lo, hi;
-            if (resolveAuxPath(e.aux_uf2, auxFull, nullptr) &&
+            if (resolveAuxPath(aux, auxFull, nullptr) &&
                 uf2_extent_from_file_family(auxFull, UF2_FAMILY_RP2350_DATA,
                                             &lo, &hi) && hi > flash_end) {
                 LOG("  SKIP %s (aux %s at 0x%08X-0x%08X exceeds flash end 0x%08X)",
-                    e.filename, e.aux_uf2, (unsigned)lo, (unsigned)hi,
+                    filename, aux, (unsigned)lo, (unsigned)hi,
                     (unsigned)flash_end);
                 skipped++;
                 continue;
@@ -2361,13 +2429,15 @@ int buildEmuList()
         }
 
         if (g_flash_prog_name[0] && g_flash_idx < 0 &&
-            strcmp(e.prog_name, g_flash_prog_name) == 0) {
+            strcmp(g_uf2[fidx].prog_name, g_flash_prog_name) == 0) {
             g_flash_idx = g_emu_count;
         }
 
         LOGV("  [%2d] %-40s  prog_name=\"%s\"  img_key=\"%s\"  display=\"%s\"%s%s",
-            g_emu_count, e.filename, e.prog_name, e.image_key, e.display_name,
-            e.aux_uf2[0] ? "  aux=" : "", e.aux_uf2[0] ? e.aux_uf2 : "");
+            g_emu_count, filename, g_uf2[fidx].prog_name, key, disp,
+            aux[0] ? "  aux=" : "", aux[0] ? aux : "");
+        g_emus[g_emu_count].row_ofs = ofs;
+        g_emus[g_emu_count].uf2 = (uint8_t)fidx;
         g_emu_count++;
     }
 
@@ -2465,14 +2535,14 @@ void attractBuildCandidates()
         for (int i = 0; i < g_emu_count; i++) {
             int u = -1;
             for (int k = 0; k < g_uf2_count; k++) {
-                if (strcmp(g_uf2[k].prog_name, g_emus[i].prog_name) == 0) { u = k; break; }
+                if (strcmp(g_uf2[k].prog_name, emuProg(i)) == 0) { u = k; break; }
             }
             if (u < 0 || !g_uf2[u].attract[0]) continue;
             if (!checked[u]) {
                 checked[u] = true;
                 char auxFull[AUX_PATH_MAX];
                 const char *why = attractUnavailable(g_uf2[u].attract);
-                if (!why && g_emus[i].aux_uf2[0] && !resolveAuxPath(g_emus[i].aux_uf2, auxFull, nullptr))
+                if (!why && emuRow(i).aux_uf2[0] && !resolveAuxPath(emuRow(i).aux_uf2, auxFull, nullptr))
                     why = "nothing on the card";
                 usable[u] = !why;
                 LOG("  attract: %-20s %s (%s)", g_uf2[u].prog_name,
@@ -2727,7 +2797,7 @@ static AuxState computeAuxDrift(int idx, uf2_fingerprint_t *out_fp)
 {
     if (out_fp) *out_fp = {};
     if (idx < 0 || idx >= g_emu_count) return AUX_NO_AUX;
-    const char *aux = g_emus[idx].aux_uf2;
+    const char *aux = emuRow(idx).aux_uf2;
     if (!aux[0]) return AUX_NO_AUX;
     const char *name = auxBaseName(aux);
     const uf2_fingerprint_t &rfp = g_flashrec.row[FLASH_RECORD_AUX].fp;
@@ -2819,14 +2889,14 @@ void launchInFlash()
 
 // Flash paths (emulator .uf2 and optional aux .uf2) into flash and launch the
 // emulator. Either or both flashes can be requested:
-//   flashEmu=true  : write g_emus[idx].filename to the app partition.
-//   flashAux=true  : write g_emus[idx].aux_uf2 at *auxFp's target address.
+//   flashEmu=true  : write emuFile(idx) to the app partition.
+//   flashAux=true  : write emuRow(idx).aux_uf2 at *auxFp's target address.
 // If both are false, callers should use launchInFlash() instead -- but this
 // function still handles that case gracefully by just jumping.
 void flashAndLaunch(int idx, bool flashEmu, bool flashAux, const uf2_fingerprint_t *auxFp)
 {
     char full[FF_MAX_LFN];
-    snprintf(full, sizeof(full), "%s/%s", g_emuDir, g_emus[idx].filename);
+    snprintf(full, sizeof(full), "%s/%s", g_emuDir, emuFile(idx));
     LOG("Flash & launch: [%d] %s  flashEmu=%d flashAux=%d",
         idx, full, (int)flashEmu, (int)flashAux);
 
@@ -2854,7 +2924,7 @@ void flashAndLaunch(int idx, bool flashEmu, bool flashAux, const uf2_fingerprint
                 (unsigned)d.image_base, (unsigned)d.image_end,
                 d.have_extent ? "" : ", unknown", (unsigned)d.family,
                 (unsigned)st.lowest_out_of_range);
-            showUf2ErrorScreen(g_emus[idx].filename, &d, false);
+            showUf2ErrorScreen(emuFile(idx), &d, false);
             return;
         }
     }
@@ -2864,13 +2934,13 @@ void flashAndLaunch(int idx, bool flashEmu, bool flashAux, const uf2_fingerprint
     char auxFull[AUX_PATH_MAX] = {0}, auxDir[AUX_PATH_MAX] = {0};
     uf2_load_stats_t astp = {};
     if (flashAux) {
-        if (!auxFp || !g_emus[idx].aux_uf2[0]) {
+        if (!auxFp || !emuRow(idx).aux_uf2[0]) {
             LOG("BUG: flashAux=true but no aux fingerprint / column");
             return;
         }
         // computeAuxDrift() found it a moment ago; a card pulled since then
         // fails the validation below as unreadable.
-        resolveAuxPath(g_emus[idx].aux_uf2, auxFull, auxDir);
+        resolveAuxPath(emuRow(idx).aux_uf2, auxFull, auxDir);
         LOG("Pre-flight validating aux UF2 %s at [0x%08X..0x%08X)...",
             auxFull, (unsigned)auxFp->image_base,
             (unsigned)(auxFp->image_base + auxFp->image_size));
@@ -2899,8 +2969,7 @@ void flashAndLaunch(int idx, bool flashEmu, bool flashAux, const uf2_fingerprint
     // Prefer display_name so this repaint matches the instant acknowledgment
     // the picker loop already put up at A-press time (no visible text swap).
     const char *line1 = "Flashing";
-    const char *line2 = g_emus[idx].display_name[0] ?
-                        g_emus[idx].display_name : g_emus[idx].label;
+    const char *line2 = emuName(idx);
     const char *line3 = "Do not power off.";
     if (flashAux && !flashEmu) {
         line1 = "Flashing WAD";
@@ -2966,7 +3035,7 @@ void flashAndLaunch(int idx, bool flashEmu, bool flashAux, const uf2_fingerprint
             (unsigned)ast.lowest_addr, (unsigned)ast.highest_addr);
         logPhase("aux flash (erase + write)");
         // Flash now holds the bytes the fingerprint at A-press was taken from.
-        recordInFlash(FLASH_RECORD_AUX, auxDir, auxBaseName(g_emus[idx].aux_uf2), *auxFp);
+        recordInFlash(FLASH_RECORD_AUX, auxDir, auxBaseName(emuRow(idx).aux_uf2), *auxFp);
 #if HSTX
         // Reset the bar to 0% for the next phase so the second flash starts
         // fresh instead of finishing full-on-full.
@@ -2997,7 +3066,7 @@ void flashAndLaunch(int idx, bool flashEmu, bool flashAux, const uf2_fingerprint
         fp.image_base = st.lowest_addr;
         fp.image_size = st.highest_addr - st.lowest_addr;
         if (uf2_fingerprint_from_xip(fp.image_base, fp.image_size, &fp.crc)) {
-            recordInFlash(FLASH_RECORD_EMU, g_emuDir, g_emus[idx].filename, fp);
+            recordInFlash(FLASH_RECORD_EMU, g_emuDir, emuFile(idx), fp);
         }
     }
     saveFlashRecord();
@@ -3008,7 +3077,7 @@ void flashAndLaunch(int idx, bool flashEmu, bool flashAux, const uf2_fingerprint
 #endif
     logAppPartitionState("after flash");
     if (app_launch_present()) {
-        handoffToApp(g_emus[idx].label);
+        handoffToApp(emuProg(idx));
     }
     LOG("ERROR: app_launch_present()=false after flash; rebooting.");
 
@@ -3395,7 +3464,7 @@ int main()
             snprintf(ini.category, sizeof(ini.category), "%s", categories_name(cat_sel));
         }
         if (level == LVL_APPS && sel >= 0 && sel < g_emu_count) {
-            snprintf(ini.app, sizeof(ini.app), "%s", g_emus[sel].prog_name);
+            snprintf(ini.app, sizeof(ini.app), "%s", emuProg(sel));
         }
         pos_dirty = false;
     };
@@ -3427,7 +3496,7 @@ int main()
         sel = -1;
         if (ini.app[0]) {
             for (int i = 0; i < g_emu_count; i++) {
-                if (strcasecmp(g_emus[i].prog_name, ini.app) == 0) { sel = i; break; }
+                if (strcasecmp(emuProg(i), ini.app) == 0) { sel = i; break; }
             }
         }
         if (sel < 0) sel = (g_flash_idx >= 0) ? g_flash_idx : 0;
@@ -3445,7 +3514,7 @@ int main()
             if (idx >= 0 && idx < categories_count()) key = categories_image_key(idx);
         } else {
             gui_set_image_subdir(nullptr);
-            if (idx >= 0 && idx < g_emu_count) key = g_emus[idx].image_key;
+            if (idx >= 0 && idx < g_emu_count) key = emuRow(idx).image_key;
         }
         if (key && key[0]) {
             bool ok = half_res ? gui_load_image_half_res(key, dest)
@@ -3530,6 +3599,7 @@ int main()
             // that parsed to no rows alike, so f_stat to tell the user which it
             // is -- "not found" sent someone looking for a file that is sitting
             // right there with nothing but comments in it.
+            g_emu_count = 0;   // its rows were those of the file before
             FILINFO fi;
             bool present = (f_stat(path, &fi) == FR_OK) && !(fi.fattrib & AM_DIR);
             LOG("  config file %s", present ? "lists nothing" : "missing");
@@ -3597,7 +3667,7 @@ int main()
         }
         if (shown) {
             for (int i = 0; i < g_emu_count; i++) {
-                if (strcmp(g_emus[i].prog_name, g_flash_prog_name) == 0) { sel = i; break; }
+                if (strcmp(emuProg(i), g_flash_prog_name) == 0) { sel = i; break; }
             }
             top = (sel >= visible) ? sel - visible + 1 : 0;
             LOG("Attract mode: back from %s%s%s", g_flash_prog_name,
@@ -3823,7 +3893,7 @@ int main()
                     if (att_steps < 0) {
                         int t = -1;
                         for (int i = 0; i < g_emu_count; i++) {
-                            if (strcmp(g_emus[i].prog_name, target) == 0) { t = i; break; }
+                            if (strcmp(emuProg(i), target) == 0) { t = i; break; }
                         }
                         if (t < 0) {
                             g_att_dead |= 1ull << att_cand;
@@ -3883,7 +3953,7 @@ int main()
                     LOG("%s -> %s=%d (%s)", right ? "RIGHT" : "LEFT",
                         level == LVL_CATEGORIES ? "cat" : "sel", cursor,
                         level == LVL_CATEGORIES ? categories_name(cursor)
-                                                : g_emus[cursor].label);
+                                                : emuProg(cursor));
                     if (moved) {
                         pos_dirty  = true;
                         pos_settle = POS_SETTLE_FRAMES;
@@ -3986,8 +4056,8 @@ int main()
         // A launches the selected entry.
         if ((pushed & Btn::A) && level == LVL_APPS) {
             LOG("A pressed. sel=%d (%s) flashed_idx=%d emu_drift=%d aux=\"%s\"",
-                sel, g_emus[sel].label, g_flash_idx, (int)g_flash_drift,
-                g_emus[sel].aux_uf2);
+                sel, emuProg(sel), g_flash_idx, (int)g_flash_drift,
+                emuRow(sel).aux_uf2);
             bool emuDrift = (sel != g_flash_idx) || g_flash_drift;
 
             // Remember where we are before the launch takes the board away:
@@ -4002,8 +4072,7 @@ int main()
             // menu reads as a hang. emuDrift comes from state cached at scan
             // time, so we already know whether this press flashes or just
             // launches and can show the right message immediately.
-            const char *dispName = g_emus[sel].display_name[0] ?
-                                   g_emus[sel].display_name : g_emus[sel].label;
+            const char *dispName = emuName(sel);
             if (emuDrift) showMessage("Flashing", dispName, "Do not power off.");
             else          showMessage("Starting", dispName, nullptr);
             DrawScreen(-1);
@@ -4017,7 +4086,7 @@ int main()
                 // Nothing flashed yet: say where the file belongs and go
                 // back to the picker.
                 char auxFull[AUX_PATH_MAX];
-                resolveAuxPath(g_emus[sel].aux_uf2, auxFull, nullptr);
+                resolveAuxPath(emuRow(sel).aux_uf2, auxFull, nullptr);
                 uf2_diag_t d = {};
                 d.reason = UF2_DIAG_NOT_FOUND;
                 showUf2ErrorScreen(auxFull, &d, true);
@@ -4027,7 +4096,7 @@ int main()
                 // first (app_display_sync.cpp). Here, after the aux check, so
                 // a refused launch changes nothing. The native ports read
                 // DISPLAY= from /boot.txt, which persist_cfg() just wrote.
-                appDisplaySync(g_emus[sel].prog_name, displayIsDvi(&ini));
+                appDisplaySync(emuProg(sel), displayIsDvi(&ini));
 #endif
                 if (emuDrift || flashAux) {
                     flashAndLaunch(sel, emuDrift, flashAux, flashAux ? &auxFp : nullptr);
