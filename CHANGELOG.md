@@ -98,6 +98,9 @@ rights to them is your responsibility.
 - **Attract mode and games on the card.** For an application with many games,
   such as *System 16*, attract mode now checks every game folder before it
   picks the application; before, it looked only at the first few.
+- **About window.** The options menu has a new *About* entry that shows the
+  version, how the bootloader was built, and the board and memory information
+  that used to appear below the options.
 
 ## v0.12
 

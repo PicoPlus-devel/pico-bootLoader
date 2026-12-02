@@ -924,14 +924,21 @@ with UP / DOWN, confirm with A, and return with B.
 | Attract history | Shows how many files the emulators keep in `/attract` to remember which games [attract mode](#attract-mode) has shown. A deletes them, so every emulator starts new rounds of games. Folders inside `/attract` and read-only files are left in place. The order of the applications is not affected; it starts anew when the board is switched off. |
 | Enter BOOTSEL mode | Restarts the board into the RP2350 ROM bootloader, where it appears on a computer as a drive named `RP2350`. Copy a `.uf2` onto it to update the bootloader itself, or reset the board to return to the menu. |
 | USB drive mode | Presents the SD card to a computer as a USB mass-storage device, so applications, the index file and artwork can be changed without removing the card. |
+| About | Opens the About window described below. |
 
-Below the entries, a **System** section shows the board's `HW_CONFIG` number and
-name, and the total, used and free capacity of the flash memory, the SRAM, the
-PSRAM (only when the board has it) and the SD card, together with the card's
+The **About** window shows the version of the bootloader (a build made locally
+from source reads *development build*), its author, licence and project page,
+and how it was built: the build date, the Pico SDK version, the processor
+(RP2350 ARM or RISC-V) with its clock speed, and the video back-end (HSTX or
+PicoDVI). Below that, a **System** section shows the board's `HW_CONFIG` number
+and name, and the total, used and free capacity of the flash memory, the SRAM,
+the PSRAM (only when the board has it) and the SD card, together with the card's
 file system (FAT32 or exFAT). Used flash is the 512 KB bootloader partition plus
 the size of the application currently installed; data an application stores in
 flash beyond its own image, such as a ROM on a board without PSRAM, is not
-counted. Free SRAM is the memory the bootloader can still allocate.
+counted. Free SRAM is the memory the bootloader can still allocate. A
+**Credits** section closes the window and refers to the [Credits](#credits)
+section of this README. Any button returns to the options menu.
 
 ### USB drive mode
 
