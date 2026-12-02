@@ -1278,11 +1278,11 @@ static void applyDisplayMode(bool dvi)
 // --- Options menu (SELECT) --------------------------------------------------
 //
 // The picker's secondary screen: help, the text/graphical toggle, the display
-// mode (HSTX boards), attract mode and its history of games, BOOTSEL mode and
-// (where it is built in) USB drive mode,
-// with a SYSTEM block below them describing the board, its flash, SRAM, PSRAM
-// and SD card. Same charcell chrome and the same pump as showHelpScreen(); A
-// applies the highlighted entry, B or SELECT returns.
+// mode (HSTX boards), attract mode and its history of games, BOOTSEL mode,
+// (where it is built in) USB drive mode, and the About window, which describes
+// the build and the board, its flash, SRAM, PSRAM and SD card. Same charcell
+// chrome and the same pump as showHelpScreen(); A applies the highlighted
+// entry, B or SELECT returns.
 
 enum OptionsResult {
     OPT_BACK,           // nothing the caller has to act on
@@ -1300,28 +1300,25 @@ enum OptionId {
     OPTID_ATTRACT_HISTORY,
     OPTID_BOOTSEL,
     OPTID_USB_DRIVE,
+    OPTID_ABOUT,
 };
 
 // Help, Menu mode, [Display mode], Attract mode, Attract history, BOOTSEL, USB
-// drive. Everything below the entries is placed from this count: builds without
-// the display-mode row have the hint on row 15 and SYSTEM on 17, HSTX builds
-// move down by one entry (hint 17, SYSTEM 19, save-failed line 27, just above
-// the footer on row 28).
-#define OPT_MAX_ENTRIES (6 + HSTX)
+// drive, About. Everything below the entries is placed from this count: builds
+// without the display-mode row have the hint on row 17 and the save-failed
+// line on 19, HSTX builds move down by one entry (hint 19, save-failed 21).
+#define OPT_MAX_ENTRIES (7 + HSTX)
 
 #define OPT_FIRST_ROW  3    // first entry row; entries are two rows apart
 #define OPT_ROW_STEP   2
 #define OPT_LABEL_COL  6
 #define OPT_VALUE_COL  24
 #define OPT_HINT_ROW   (OPT_FIRST_ROW + OPT_MAX_ENTRIES * OPT_ROW_STEP)   // below the last entry
+#define OPT_SAVEFAIL_ROW (OPT_HINT_ROW + 2)
 
-// SYSTEM block. The three value columns are right-aligned SYS_COL_W cells
-// apart against the right edge; fmtBytes() never exceeds 8 characters, so
-// neighbouring values always keep a space between them.
-#define SYS_HDR_ROW    (OPT_HINT_ROW + 2)
-#define SYS_BOARD_ROW  (SYS_HDR_ROW + 1)
-#define SYS_TABLE_ROW  (SYS_HDR_ROW + 2)   // column headings; Flash, SRAM, PSRAM, SD rows follow
-#define OPT_SAVEFAIL_ROW (SYS_TABLE_ROW + 6)   // one blank row below the SD row (25, or 27 with HSTX)
+// SYSTEM block of the About window. The three value columns are right-aligned
+// SYS_COL_W cells apart against the right edge; fmtBytes() never exceeds 8
+// characters, so neighbouring values always keep a space between them.
 #define SYS_LABEL_COL  3
 #define SYS_BOARD_COL  12
 #define SYS_COL_W      9
@@ -1363,7 +1360,7 @@ struct SysInfo {
     uint64_t    sd_free;
 };
 
-// Collected once when the options screen opens. Every source is cheap: the
+// Collected each time the About window opens. Every source is cheap: the
 // flash size is the cached JEDEC read, the app size comes from binary_info
 // over XIP, and f_getfree() returns the free-cluster count FatFs has kept up
 // to date since initSDCard() first computed it at boot.
@@ -1487,17 +1484,19 @@ static void drawSysRow(int row, const char *label, uint64_t total, uint64_t used
     putTextRight(SCREEN_COLS - 1, row, v, COL_FG, COL_BG);
 }
 
-void drawSysInfo(const SysInfo *si)
+// The SYSTEM heading on hdr_row, the board below it, then the column headings
+// and the Flash, SRAM, [PSRAM] and SD rows: six rows, seven with PSRAM.
+void drawSysInfo(const SysInfo *si, int hdr_row)
 {
     char line[SCREEN_COLS + 1];
 
-    putText(1, SYS_HDR_ROW, "SYSTEM", COL_HELP_HDR, COL_BG);
+    putText(1, hdr_row, "SYSTEM", COL_HELP_HDR, COL_BG);
 
-    putText(SYS_LABEL_COL, SYS_BOARD_ROW, "Board", COL_FG, COL_BG);
+    putText(SYS_LABEL_COL, hdr_row + 1, "Board", COL_FG, COL_BG);
     snprintf(line, sizeof(line), "%d %s", HW_CONFIG, hwConfigName());
-    putText(SYS_BOARD_COL, SYS_BOARD_ROW, line, COL_FG, COL_BG);
+    putText(SYS_BOARD_COL, hdr_row + 1, line, COL_FG, COL_BG);
 
-    int row = SYS_TABLE_ROW;
+    int row = hdr_row + 2;
     putTextRight(SCREEN_COLS - 1 - 2 * SYS_COL_W, row, "Total", COL_FG, COL_BG);
     putTextRight(SCREEN_COLS - 1 - SYS_COL_W,     row, "Used",  COL_FG, COL_BG);
     putTextRight(SCREEN_COLS - 1,                 row, "Free",  COL_FG, COL_BG);
@@ -1515,6 +1514,102 @@ void drawSysInfo(const SysInfo *si)
         drawSysRow(row, line, si->sd_total, si->sd_total - si->sd_free, true);
     } else {
         putText(SYS_LABEL_COL, row, "SD card unavailable", COL_FG, COL_BG);
+    }
+}
+
+// --- About window (options menu) --------------------------------------------
+//
+// What this loader is, how it was built and what it runs on. Pure charcell,
+// like the help page. Rows: program block 2-7, BUILD 9-13, SYSTEM 15-21 (one
+// row less without PSRAM), CREDITS 23-26, footer 28. Every line fits 38
+// columns and has no '_', which putText() shows as a space.
+
+#define ABOUT_BUILD_ROW   9
+#define ABOUT_SYSTEM_ROW  15
+#define ABOUT_CREDITS_ROW 23
+
+void drawAboutScreen(const SysInfo *si)
+{
+    char btn1[2], btn2[2];
+    getButtonLabels(btn1, btn2);
+    char line[SCREEN_COLS + 1];
+
+    ClearScreen(COL_BG);
+    solidBar(0, COL_BAR_FG, COL_BAR_BG);
+    centerText(0, "ABOUT", COL_BAR_FG, COL_BAR_BG);
+
+    // CI writes the release tag into SWVERSION; a local build keeps "VX.X".
+    if (strcmp(SWVERSION, "VX.X") == 0) {
+        centerText(2, "pico-bootLoader (development build)", COL_HELP_HDR, COL_BG);
+    } else {
+        centerText(2, "pico-bootLoader " SWVERSION, COL_HELP_HDR, COL_BG);
+    }
+    centerText(3, "Boot menu for RP2350 boards", COL_FG, COL_BG);
+    centerText(4, "Copyright (c) 2026 Frank Hoedemakers", COL_FG, COL_BG);
+    centerText(5, "Licence: GNU GPL v3", COL_FG, COL_BG);
+    // The whole URL is 41 characters, one more than a row holds.
+    centerText(6, "github.com/PicoPlus-devel/", COL_FG, COL_BG);
+    centerText(7, "pico-bootLoader", COL_FG, COL_BG);
+
+    int row = ABOUT_BUILD_ROW;
+    putText(1, row++, "BUILD", COL_HELP_HDR, COL_BG);
+
+    // __DATE__ pads a one-digit day with a space ("Dec  2 2026"); putText()
+    // collapses the double space.
+    snprintf(line, sizeof(line), "%s %.5s", __DATE__, __TIME__);
+    putText(SYS_LABEL_COL, row, "Built", COL_FG, COL_BG);
+    putText(SYS_BOARD_COL, row++, line, COL_FG, COL_BG);
+
+    putText(SYS_LABEL_COL, row, "SDK", COL_FG, COL_BG);
+    putText(SYS_BOARD_COL, row++, PICO_SDK_VERSION_STRING, COL_FG, COL_BG);
+
+#if defined(__riscv)
+    const char *arch = "RISC-V";
+#else
+    const char *arch = "ARM";
+#endif
+    snprintf(line, sizeof(line), "RP2350 %s at %u MHz", arch,
+             (unsigned)((clock_get_hz(clk_sys) + 500000) / 1000000));
+    putText(SYS_LABEL_COL, row, "CPU", COL_FG, COL_BG);
+    putText(SYS_BOARD_COL, row++, line, COL_FG, COL_BG);
+
+    putText(SYS_LABEL_COL, row, "Video", COL_FG, COL_BG);
+    putText(SYS_BOARD_COL, row, HSTX ? "HSTX" : "PicoDVI", COL_FG, COL_BG);
+
+    drawSysInfo(si, ABOUT_SYSTEM_ROW);
+
+    row = ABOUT_CREDITS_ROW;
+    putText(1, row++, "CREDITS", COL_HELP_HDR, COL_BG);
+    putText(SYS_LABEL_COL, row++, "Developed with the assistance of AI", COL_FG, COL_BG);
+    putText(SYS_LABEL_COL, row++, "(Anthropic Claude / Claude Code).", COL_FG, COL_BG);
+    putText(SYS_LABEL_COL, row,   "Other credits: see the README.", COL_FG, COL_BG);
+
+    solidBar(28, COL_BAR_FG, COL_BAR_BG);
+    snprintf(line, sizeof(line), "Press %s or %s to return", btn1, btn2);
+    centerText(28, line, COL_BAR_FG, COL_BAR_BG);
+}
+
+// Show the About window until the user dismisses it. Same pump as
+// showHelpScreen(): drawn once, pushed every frame.
+void showAboutScreen()
+{
+    using Btn = io::GamePadState::Button;
+
+    SysInfo si;
+    gatherSysInfo(&si);
+    drawAboutScreen(&si);
+
+    // ~0u so the A press that opened this window isn't read as the one
+    // that closes it.
+    uint32_t prev = ~0u;
+    for (;;) {
+        uint32_t btns   = readPads();
+        uint32_t pushed = btns & ~prev;
+        prev = btns;
+
+        DrawScreen(-1);
+
+        if (pushed & (Btn::START | Btn::A | Btn::B | Btn::SELECT)) break;
     }
 }
 
@@ -1551,7 +1646,7 @@ static int attractHistoryFiles(bool remove)
 
 void drawOptionsScreen(const OptionId *ids, int count, int sel,
                        const sd_boot_ini_t *ini, bool cfg_save_failed,
-                       const SysInfo *si, int att_files)
+                       int att_files)
 {
     char btn1[2], btn2[2];
     getButtonLabels(btn1, btn2);
@@ -1594,6 +1689,7 @@ void drawOptionsScreen(const OptionId *ids, int count, int sel,
                                break;
         case OPTID_BOOTSEL:    label = "Enter BOOTSEL mode"; break;
         case OPTID_USB_DRIVE:  label = "USB drive mode";     break;
+        case OPTID_ABOUT:      label = "About";              break;
         }
         putText(OPT_LABEL_COL, row, label,
                 here ? COL_HELP_HDR : COL_FG, COL_BG);
@@ -1611,10 +1707,9 @@ void drawOptionsScreen(const OptionId *ids, int count, int sel,
     case OPTID_ATTRACT_HISTORY: hint = "Forget the games attract mode showed"; break;
     case OPTID_BOOTSEL:   hint = "Restart for flashing over USB"; break;
     case OPTID_USB_DRIVE: hint = "Show the SD card on your computer"; break;
+    case OPTID_ABOUT:     hint = "Version, build, system and credits"; break;
     }
     centerText(OPT_HINT_ROW, hint, COL_FG, COL_BG);
-
-    drawSysInfo(si);
 
     if (cfg_save_failed) {
         centerText(OPT_SAVEFAIL_ROW, "Settings not saved - SD write failed",
@@ -1665,6 +1760,7 @@ OptionsResult showOptionsScreen(sd_boot_ini_t *ini, bool *cfg_save_failed,
 #if FRENS_USB_MSC
     ids[count++] = OPTID_USB_DRIVE;
 #endif
+    ids[count++] = OPTID_ABOUT;
 
     const bool mode_on_entry = ini->gui_graphical;
     // What the help screen reports as the current mode. Starts at what the
@@ -1677,16 +1773,11 @@ OptionsResult showOptionsScreen(sd_boot_ini_t *ini, bool *cfg_save_failed,
     // ~0u so the SELECT press that opened this screen isn't read as input.
     uint32_t prev = ~0u;
 
-    // Once per visit: nothing done from this screen changes flash or PSRAM,
-    // the boot.txt rewrite doesn't move the SD figures visibly, and USB drive
-    // mode reboots whenever the card was written.
-    SysInfo si;
-    gatherSysInfo(&si);
     int att_files = attractHistoryFiles(false);
 
     for (;;) {
         if (dirty) {
-            drawOptionsScreen(ids, count, sel, ini, *cfg_save_failed, &si, att_files);
+            drawOptionsScreen(ids, count, sel, ini, *cfg_save_failed, att_files);
             dirty = false;
         }
 
@@ -1794,6 +1885,13 @@ OptionsResult showOptionsScreen(sd_boot_ini_t *ini, bool *cfg_save_failed,
                 prev  = ~0u;
                 dirty = true;
 #endif
+                break;
+
+            case OPTID_ABOUT:
+                // Returns here, like Help: B walks back one level.
+                showAboutScreen();
+                prev  = ~0u;    // swallow the press that dismissed it
+                dirty = true;
                 break;
             }
         }
