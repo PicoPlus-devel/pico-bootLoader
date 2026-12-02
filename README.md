@@ -193,8 +193,9 @@ Flash `pico-bootLoader_OlimexPicoPC_arm.uf2` and put the applications in
   application partition.
 - **PSRAM.** A standard Pico 2 has no PSRAM. A PSRAM chip can be added with its
   chip-select pin on GPIO 8. Without it, the applications that require PSRAM —
-  the Super Nintendo emulator, *OutRun*, *Duke Nukem 3D* and `doom_tiny_full` —
-  are left out of the menu, and *PCEngine CD* games do not run.
+  the Super Nintendo emulator, *OutRun*, *CPS1*, *Namco System 1*, *Duke Nukem
+  3D* and `doom_tiny_full` — are left out of the menu, and *PCEngine CD* games
+  do not run.
 
 Support for this board was contributed by
 [DnCraptor](https://github.com/DnCraptor).
@@ -222,11 +223,11 @@ applications in `/emu/18/`. The binary for the RP2350-PiZero on its own
   run on it as well.
 - **PSRAM.** The RP2350-PiZero has no PSRAM unless a chip is soldered on, with
   its chip-select pin on GPIO 47. Without it, the applications that require
-  PSRAM — the Super Nintendo emulator, *OutRun*, *Duke Nukem 3D*, *Quake II*,
-  *Diablo* and `doom_tiny_full` — are left out of the menu, and *PCEngine CD*
-  games do not run. A board with PSRAM and a flash chip from a manufacturer other than
-  Winbond, such as Puya, locks up when overclocked until the flash chip has had a
-  one-time fix; see
+  PSRAM — the Super Nintendo emulator, *OutRun*, *CPS1*, *Namco System 1*,
+  *Duke Nukem 3D*, *Quake II*, *Diablo* and `doom_tiny_full` — are left out of
+  the menu, and *PCEngine CD* games do not run. A board with PSRAM and a flash
+  chip from a manufacturer other than Winbond, such as Puya, locks up when
+  overclocked until the flash chip has had a one-time fix; see
   [PSRAM with a non-Winbond flash chip](https://github.com/PicoPlus-devel/pico-infonesPlus#psram-with-a-non-winbond-flash-chip).
 - **Picture at 384 MHz.** On some TVs and monitors, the picture drops out for a
   few seconds at a time in the applications that run the RP2350 at 384 MHz: the
@@ -553,41 +554,42 @@ settings menu returns to it. Missing files are named on screen.
 *Double Dragon* is the eighth **Arcade** entry: an emulation of Technos's
 arcade boards, which plays *Double Dragon* (1987) and *Double Dragon II: The
 Revenge* (1988). It is built for the same seven boards as *Salamander* and runs
-at the same fixed 384 MHz, and it needs **PSRAM**: on a board without PSRAM the
-menu does not show it. The games are copyright Technos Japan and are not
-distributed with the bundle: copy MAME's `ddragon.zip` to
-`/roms/arcade/DDRAGON` and `ddragon2.zip` to `/roms/arcade/DDRAGON2` on the SD
-card, either as they are or unzipped. The World, US and Japanese versions of
-both games are accepted. When both games are on the card, a menu chooses one at
-start-up, and *Quit game* in the settings menu returns to it. Missing files are
-named on screen.
+at the same fixed 384 MHz, and **PSRAM** is optional: see [Arcade games on
+boards without PSRAM](#arcade-games-on-boards-without-psram). The games are
+copyright Technos Japan and are not distributed with the bundle: copy MAME's
+`ddragon.zip` to `/roms/arcade/DDRAGON` and `ddragon2.zip` to
+`/roms/arcade/DDRAGON2` on the SD card, either as they are or unzipped. The
+World, US and Japanese versions of both games are accepted. When both games are
+on the card, a menu chooses one at start-up, and *Quit game* in the settings
+menu returns to it. Missing files are named on screen.
 
 *Contra* is the ninth **Arcade** entry: an emulation of Konami's arcade board
 for *Contra* (1987), known in Europe as *Gryzor*. It is built for the same
-seven boards as *Salamander* and runs at the same fixed 384 MHz, and it needs
-**PSRAM**: on a board without PSRAM the menu does not show it. The game is
-vertical; its *Tate mode* setting chooses between the upright picture and one
-for a monitor turned on its side, as in *1943*. The game is copyright Konami
-and is not distributed with the bundle: copy MAME's `contra.zip` to
-`/roms/arcade/CONTRA` on the SD card, either as it is or unzipped. The US /
-Asia, Japanese and European versions are accepted. Missing files are named on
-screen.
+seven boards as *Salamander* and runs at the same fixed 384 MHz, and **PSRAM**
+is optional: see [Arcade games on boards without
+PSRAM](#arcade-games-on-boards-without-psram). The game is vertical; its *Tate
+mode* setting chooses between the upright picture and one for a monitor turned
+on its side, as in *1943*. The game is copyright Konami and is not distributed
+with the bundle: copy MAME's `contra.zip` to `/roms/arcade/CONTRA` on the SD
+card, either as it is or unzipped. The US / Asia, Japanese and European
+versions are accepted. Missing files are named on screen.
 
 *Rastan* is the tenth **Arcade** entry: an emulation of Taito's arcade board
 for *Rastan* (1987), known in Japan as *Rastan Saga*. It is built for the same
-seven boards as *Salamander* and runs at the same fixed 384 MHz, and it needs
-**PSRAM**: on a board without PSRAM the menu does not show it. The game is
-copyright Taito and is not distributed with the bundle: copy MAME's
-`rastan.zip` to `/roms/arcade/RASTAN` on the SD card, either as it is or
-unzipped. The World, US and Japanese versions are accepted. Missing files are
-named on screen.
+seven boards as *Salamander* and runs at the same fixed 384 MHz, and **PSRAM**
+is optional: see [Arcade games on boards without
+PSRAM](#arcade-games-on-boards-without-psram). The game is copyright Taito and
+is not distributed with the bundle: copy MAME's `rastan.zip` to
+`/roms/arcade/RASTAN` on the SD card, either as it is or unzipped. The World,
+US and Japanese versions are accepted. Missing files are named on screen.
 
 *TMNT/M.I.A.* is the eleventh **Arcade** entry: an emulation of Konami's arcade
 board for *Teenage Mutant Ninja Turtles* and *M.I.A. - Missing in Action*
-(1989). With both games on the card, a menu at start-up offers them; *Quit game*
-in the settings menu returns to it. It is built for the same seven boards as
-*Salamander* and runs at the same fixed 384 MHz, and it needs **PSRAM**: on a
-board without PSRAM the menu does not show it. The games are copyright Konami
+(1989). With both games on the card, a menu at start-up offers them; *Quit
+game* in the settings menu returns to it. It is built for the same seven boards
+as *Salamander* and runs at the same fixed 384 MHz, and **PSRAM** is optional:
+see [Arcade games on boards without
+PSRAM](#arcade-games-on-boards-without-psram). The games are copyright Konami
 and are not distributed with the bundle: copy MAME's `tmnt.zip` to
 `/roms/arcade/TMNT` and `mia.zip` to `/roms/arcade/MIA` on the SD card, either
 as they are or unzipped. The four-player and two-player versions of TMNT are
@@ -600,64 +602,68 @@ arcade board, which plays six of its games: *Golden Axe* (1989), *Aurail*
 *Dynamite Dux* (1988) and *SDI* (1987). With more than one game on the card, a
 menu at start-up offers them; *Quit game* in the settings menu returns to it.
 It is built for the same seven boards as *Salamander* and runs at the same
-fixed 384 MHz, and it needs **PSRAM**: on a board without PSRAM the menu does
-not show it. The games are copyright Sega and are not distributed with the
-bundle: copy MAME's `goldnaxe.zip`, `aurail.zip`, `altbeast.zip`, `wb3.zip`,
-`ddux.zip` and `sdi.zip` to `/roms/arcade/GOLDNAXE`, `/roms/arcade/AURAIL`,
-`/roms/arcade/ALTBEAST`, `/roms/arcade/WB3`, `/roms/arcade/DDUX` and
-`/roms/arcade/SDI` on the SD card, either as they are or unzipped. Two
-versions of Golden Axe, three of Altered Beast and two of SDI are accepted. In
-*SDI*, which has a trackball for its aim, the d-pad moves the ship, and with B
-held it moves the aim instead. Missing files are named on screen.
+fixed 384 MHz, and **PSRAM** is optional: see [Arcade games on boards without
+PSRAM](#arcade-games-on-boards-without-psram). The games are copyright Sega and
+are not distributed with the bundle: copy MAME's `goldnaxe.zip`, `aurail.zip`,
+`altbeast.zip`, `wb3.zip`, `ddux.zip` and `sdi.zip` to `/roms/arcade/GOLDNAXE`,
+`/roms/arcade/AURAIL`, `/roms/arcade/ALTBEAST`, `/roms/arcade/WB3`,
+`/roms/arcade/DDUX` and `/roms/arcade/SDI` on the SD card, either as they are
+or unzipped. Two versions of Golden Axe, three of Altered Beast and two of SDI
+are accepted. In *SDI*, which has a trackball for its aim, the d-pad moves the
+ship, and with B held it moves the aim instead. Missing files are named on
+screen.
 
 *RoboCop* is the thirteenth **Arcade** entry: an emulation of Data East's
 *RoboCop* (1988) arcade board, with the HuC6280 that protects the game. It is
 built for the same seven boards as *Salamander* and runs at the same fixed
-384 MHz, and it needs **PSRAM**: on a board without PSRAM the menu does not
-show it. The game is copyright Data East and is not distributed with the
-bundle: copy MAME's `robocop.zip` to `/roms/arcade/ROBOCOP` on the SD card,
-either as it is or unzipped. Five versions of the game are accepted; MAME's
-bootleg, which runs without the HuC6280, is not. Missing files are named on
-screen.
+384 MHz, and **PSRAM** is optional: see [Arcade games on boards without
+PSRAM](#arcade-games-on-boards-without-psram). The game is copyright Data East
+and is not distributed with the bundle: copy MAME's `robocop.zip` to
+`/roms/arcade/ROBOCOP` on the SD card, either as it is or unzipped. Five
+versions of the game are accepted; MAME's bootleg, which runs without the
+HuC6280, is not. Missing files are named on screen.
 
 *RoboCop 2* is the fourteenth **Arcade** entry: an emulation of Data East's
 *RoboCop 2* (1991) arcade board. It is built for the same seven boards as
 *Salamander* and runs at the same fixed 384 MHz, and it needs **8 MB of
-PSRAM**: on a board without PSRAM the menu does not show it. In its heaviest
+PSRAM**, or 16 MB of flash on a board without PSRAM: see [Arcade games on
+boards without PSRAM](#arcade-games-on-boards-without-psram). In its heaviest
 scenes every other picture is drawn, so the game and its sound keep their
-speed. The game is copyright Data East and is not distributed with the
-bundle: copy MAME's `robocop2.zip` to `/roms/arcade/ROBOCOP2` on the SD card,
-either as it is or unzipped. Four versions of the game are accepted. Missing
-files are named on screen.
+speed. The game is copyright Data East and is not distributed with the bundle:
+copy MAME's `robocop2.zip` to `/roms/arcade/ROBOCOP2` on the SD card, either as
+it is or unzipped. Four versions of the game are accepted. Missing files are
+named on screen.
 
 *Bubble Bobble* is the fifteenth **Arcade** entry: an emulation of Taito's
 *Bubble Bobble* and *Tokio* (1986) arcade board, with the microcontroller of
 each game. With both games on the card, a menu at the start chooses one.
 *Tokio* is a vertical game: it is shown upright, or, with the *Tate mode*
 setting, for a monitor turned on its side. It is built for the same seven
-boards as *Salamander* and runs at the same fixed 384 MHz, and it needs
-**PSRAM**: on a board without PSRAM the menu does not show it. The games are
-copyright Taito and are not distributed with the bundle: copy MAME's
-`bublbobl.zip` to `/roms/arcade/BUBLBOBL` and `tokio.zip` to
-`/roms/arcade/TOKIO` on the SD card, either as they are or unzipped. Four
-versions of Bubble Bobble and three of Tokio are accepted; the bootlegs, which
-run without the microcontroller, are not. Missing files are named on screen.
+boards as *Salamander* and runs at the same fixed 384 MHz, and **PSRAM** is
+optional: see [Arcade games on boards without
+PSRAM](#arcade-games-on-boards-without-psram). The games are copyright Taito
+and are not distributed with the bundle: copy MAME's `bublbobl.zip` to
+`/roms/arcade/BUBLBOBL` and `tokio.zip` to `/roms/arcade/TOKIO` on the SD card,
+either as they are or unzipped. Four versions of Bubble Bobble and three of
+Tokio are accepted; the bootlegs, which run without the microcontroller, are
+not. Missing files are named on screen.
 
 The sixteenth **Arcade** entry is an emulation of Toaplan's first arcade board
 with four of its games: *Zero Wing*, *Hellfire*, *Out Zone* and *Truxton*
 (1988-1990). With more than one game on the card, a menu at the start chooses
 one. *Out Zone* and *Truxton* are vertical games: they are shown upright, or,
 with the *Tate mode* setting, for a monitor turned on its side. It is built for
-the same seven boards as *Salamander* and runs at the same fixed 384 MHz, and it
-needs **PSRAM**: on a board without PSRAM the menu does not show it. *Zero
-Wing* flashes the whole screen red each time an enemy is destroyed, which can
-harm people with photosensitive epilepsy; the emulator leaves the flash out
-unless its *Kill flash* setting is turned on. The games are copyright Toaplan
-and are not distributed with the bundle: copy MAME's `zerowing.zip`,
-`hellfire.zip`, `outzone.zip` and `truxton.zip` to `/roms/arcade/ZEROWING`,
-`HELLFIRE`, `OUTZONE` and `TRUXTON` on the SD card, either as they are or
-unzipped. Three versions of Zero Wing, four of Hellfire, four of Out Zone and
-one of Truxton are accepted. Missing files are named on screen.
+the same seven boards as *Salamander* and runs at the same fixed 384 MHz, and
+**PSRAM** is optional: see [Arcade games on boards without
+PSRAM](#arcade-games-on-boards-without-psram). *Zero Wing* flashes the whole
+screen red each time an enemy is destroyed, which can harm people with
+photosensitive epilepsy; the emulator leaves the flash out unless its *Kill
+flash* setting is turned on. The games are copyright Toaplan and are not
+distributed with the bundle: copy MAME's `zerowing.zip`, `hellfire.zip`,
+`outzone.zip` and `truxton.zip` to `/roms/arcade/ZEROWING`, `HELLFIRE`,
+`OUTZONE` and `TRUXTON` on the SD card, either as they are or unzipped. Three
+versions of Zero Wing, four of Hellfire, four of Out Zone and one of Truxton
+are accepted. Missing files are named on screen.
 
 The seventeenth **Arcade** entry is an emulation of Capcom's CPS1 board,
 with 36 games: *Ghouls'n Ghosts* (1988, *Daimakaimura* in Japan), *Strider*,
@@ -726,12 +732,39 @@ files of the emulators, which it downloads from third-party sources as well. See
 [updateAll/README.md](updateAll/README.md).
 
 *PCEngine CD* needs PSRAM. On a board without PSRAM the menu leaves out the
-Super Nintendo emulator, *OutRun*, `doom_tiny_full`, *Duke Nukem 3D*, *Quake II*
-and *Diablo*, as they cannot run there.
+Super Nintendo emulator, *OutRun*, *CPS1*, *Namco System 1*, `doom_tiny_full`,
+*Duke Nukem 3D*, *Quake II* and *Diablo*, as they cannot run there.
 
 Additional emulators may be added over time.
 
 For board-by-board wiring, supported display modes and more refer to the [pico-infonesPlus documentation](https://github.com/PicoPlus-devel/pico-infonesPlus#setup). The pinouts are the same in both projects, but the loader runs only on the boards listed under [Supported hardware](#supported-hardware).
+
+### Arcade games on boards without PSRAM
+
+*Double Dragon*, *Contra*, *Rastan*, *TMNT/M.I.A.*, *System 16*, *RoboCop*,
+*RoboCop 2*, *Bubble Bobble* and the Toaplan games also run on a board without
+PSRAM, such as a Raspberry Pi Pico 2. A game's data does not fit in the
+RP2350's own memory: the first time a game is started, it is copied into the
+board's flash memory, after the application, with a progress screen, and the
+board restarts into the game. Later starts use the copy. The flash holds one
+game at a time; starting another game of the same application copies that one
+over it, and another application that the loader writes into flash can
+overwrite it, so the copy is made again the next time the game starts. On the
+Adafruit Fruit Jam, with its PSRAM switched off, a copy took from 6 seconds
+(*Bubble Bobble*) to 44 seconds (*RoboCop 2*).
+
+Started from the loader, an application sits 512 KB further into flash than on
+its own, so it has 512 KB less room for the copy. On a board with 4 MB of flash,
+such as the Raspberry Pi Pico 2, every game of these applications fits except
+*Teenage Mutant Ninja Turtles*, *Golden Axe* and *Aurail*, which need 8 MB, and
+*RoboCop 2*, which needs 16 MB. A game that does not fit is not offered in the
+application's carousel; when no game on the card fits, the application shows a
+screen that names each game with the flash it needs. The README of each
+application lists the flash every game needs. Attract mode starts these
+applications on a board without PSRAM as well, and picks only games that fit.
+
+*CPS1* and *Namco System 1* need PSRAM: on a board without PSRAM the menu does
+not show them.
 
 ## How it works
 
@@ -809,7 +842,8 @@ menu remembers.
 
 An application takes part only when it was built with attract-mode support and
 its games are on the card. On a board without PSRAM, *Super Nintendo*, *OutRun*,
-*Doom Full* and *Duke Nukem 3D* do not take part, as they cannot run there.
+*CPS1*, *Namco System 1*, *Doom Full* and *Duke Nukem 3D* do not take part, as
+they cannot run there.
 Where *Doom Full* takes part, *Doom* does not, as both show the same
 demonstration.
 
@@ -824,7 +858,7 @@ demonstration.
 | Philips Videopac / Magnavox Odyssey² | `/roms/O2E` |
 | TI-99/4A | `/roms/TI99` |
 | Commodore 64 | `/roms/C64` |
-| Arcade games | the game's set under `/roms/arcade` (*OutRun*: `/roms/ORUN`). *1943*, *Salamander*, *Double Dragon* and *TMNT/M.I.A.* pick one of their two sets; *Galagino* and *System 16* pick one of their games. |
+| Arcade games | the game's set under `/roms/arcade` (*OutRun*: `/roms/ORUN`). *1943*, *Salamander*, *Double Dragon*, *TMNT/M.I.A.* and *Bubble Bobble* pick one of their two sets; *Galagino*, *System 16*, the Toaplan games, *CPS1* and *Namco System 1* pick one of their games. On a board without PSRAM, only games that fit in its flash are picked. |
 | Doom, Doom Full, Duke Nukem 3D | their game data; the demonstration plays |
 
 An emulator picks from its folder and three levels of folders below it (up to
@@ -868,10 +902,11 @@ which is maintained outside this project, has no attract-mode support.
 
 > **Flash wear.** Every application attract mode starts is flashed into the
 > application partition, unless it is the one already there, and on boards
-> without PSRAM an emulator also writes the game into flash. Flash memory is
-> rated for about 100,000 erase cycles. Running around the clock, attract mode
-> reaches that in well under a year; occasional use is of no concern. On a board
-> that is left switched on unattended, switch attract mode off.
+> without PSRAM an emulator or arcade game also writes the game into flash.
+> Flash memory is rated for about 100,000 erase cycles. Running around the
+> clock, attract mode reaches that in well under a year; occasional use is of no
+> concern. On a board that is left switched on unattended, switch attract mode
+> off.
 
 ## Input devices
 
@@ -1067,8 +1102,9 @@ change what the menu can offer:
   An application that does not fit is **not listed** in the menu rather
   than reported as an error, so on a Pico 2 some entries are missing.
 - **PSRAM.** The entries that require it — the Super Nintendo emulator,
-  *OutRun*, *Duke Nukem 3D*, *Quake II*, *Diablo* and `doom_tiny_full` — are
-  the Pimoroni Pico Plus 2's alone, and so are *PCEngine CD* games; neither
+  *OutRun*, *CPS1*, *Namco System 1*, *Duke Nukem 3D*, *Quake II*, *Diablo* and
+  `doom_tiny_full` — are the Pimoroni Pico Plus 2's alone, and so are
+  *PCEngine CD* games; neither
   Pico 2 has PSRAM, and the menu leaves those entries out there. *Quake II* and
   *Diablo* also need the 16 MB of flash. See
   [Bootable applications](#bootable-applications).

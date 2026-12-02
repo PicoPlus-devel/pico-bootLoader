@@ -11,9 +11,10 @@
 #
 # A repo that changed only for the loader carries a bootloader-only tag,
 # <release tag>_bl (v0.56.1_bl): tagged, never released, and kept from starting
-# its release workflow by a "!v*_bl" tag filter. Nothing here treats it
-# specially: by version order it sorts just above its release tag and below any
-# later release, so the newest tag is the _bl one until the next release.
+# its release workflow by a "!v*_bl" tag filter. latest_tag_of sorts it just
+# above its release tag and below any later release, a patch release included
+# (v0.3 < v0.3_bl < v0.3.1), so the newest tag is the _bl one until the next
+# release.
 #
 # pico_shared is taken from main, NOT from the revision the tag pins, and
 # emu/versions.txt records both refs. The reason is historical: bld.sh only
@@ -415,9 +416,17 @@ default_branch_of() {
 # ships releases only. git cannot tell, so this asks the GitHub API through gh;
 # without gh, or when the API cannot be reached, every tag is a candidate.
 # A bootloader-only <tag>_bl has no release at all, so it is never skipped.
+#
+# The tags are sorted here, not by git: git's version order puts v0.3_bl above
+# v0.3.1 ('_' sorts after '.'), which would build the _bl tag instead of the
+# patch release that followed it. The sort key spells <tag>_bl as <tag>.0.1, which
+# sits just above <tag> and below <tag>.1 and every later release.
 latest_tag_of() {
     local url="$1" out slug pre="" tag
-    out=$(git ls-remote --tags --refs --sort=-v:refname "$url" 2>/dev/null) || return 0
+    out=$(git ls-remote --tags --refs "$url" 2>/dev/null) || return 0
+    out=$(sed -n 's#.*refs/tags/##p' <<<"$out" \
+            | awk '{ k = $0; if (sub(/_bl$/, "", k)) k = k ".0.1"; print k "\t" $0 }' \
+            | sort -t "$(printf '\t')" -k1,1Vr | cut -f2)
     slug="${url#https://github.com/}"
     slug="${slug%.git}"
     if command -v gh >/dev/null 2>&1; then

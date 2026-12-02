@@ -37,74 +37,75 @@
 # unzipped; updateAll installs both. Without PSRAM a game is copied into flash
 # the first time it is started.
 #
-# picoSalamander needs PSRAM and HSTX, so it is built for HW_CONFIG 2, 8, 13, 14,
-# 15, 17 and 18 only: Salamander and Lifeforce, chosen at start when both sets are on
+# picoSalamander needs HSTX, so it is built for HW_CONFIG 2, 8, 13, 14, 15, 17
+# and 18 only, and without PSRAM it copies a game into flash the first time it
+# is started: Salamander and Lifeforce, chosen at start when both sets are on
 # the card. The games are copyright Konami: they read MAME's salamand.zip from
 # /roms/arcade/SALAMAND and lifefrce.zip (a clone of salamand) from
 # /roms/arcade/LIFEFRCE, zipped or unzipped; updateAll installs both, from a
 # merged salamand.zip.
 #
-# picoDDragon needs PSRAM and HSTX, so it is built for HW_CONFIG 2, 8, 13, 14,
-# 15, 17 and 18 only, and the loader hides it on a board without PSRAM: Double
-# Dragon and Double Dragon II: The Revenge, chosen at start when both sets are on
-# the card. The games are copyright Technos Japan: they read MAME's ddragon.zip
-# from /roms/arcade/DDRAGON and ddragon2.zip from /roms/arcade/DDRAGON2, zipped
-# or unzipped; updateAll installs both.
+# picoDDragon needs HSTX, so it is built for HW_CONFIG 2, 8, 13, 14, 15, 17 and
+# 18 only, and without PSRAM it copies a game into flash the first time it is
+# started: Double Dragon and Double Dragon II: The Revenge, chosen at start
+# when both sets are on the card. The games are copyright Technos Japan: they
+# read MAME's ddragon.zip from /roms/arcade/DDRAGON and ddragon2.zip from
+# /roms/arcade/DDRAGON2, zipped or unzipped; updateAll installs both.
 #
-# picoContra needs PSRAM and HSTX, so it is built for HW_CONFIG 2, 8, 13, 14,
-# 15, 17 and 18 only, and the loader hides it on a board without PSRAM: Contra
-# (Gryzor in Europe), a vertical game. It is copyright Konami: it reads MAME's
-# contra.zip from /roms/arcade/CONTRA, zipped or unzipped; updateAll installs
-# it.
+# picoContra needs HSTX, so it is built for HW_CONFIG 2, 8, 13, 14, 15, 17 and
+# 18 only, and without PSRAM it copies a game into flash the first time it is
+# started: Contra (Gryzor in Europe), a vertical game. It is copyright Konami:
+# it reads MAME's contra.zip from /roms/arcade/CONTRA, zipped or unzipped;
+# updateAll installs it.
 #
-# picoRastan needs PSRAM and HSTX, so it is built for HW_CONFIG 2, 8, 13, 14,
-# 15, 17 and 18 only, and the loader hides it on a board without PSRAM:
-# Rastan (Rastan Saga in Japan). It is copyright Taito: it reads MAME's
-# rastan.zip from /roms/arcade/RASTAN, zipped or unzipped; updateAll installs
-# it.
+# picoRastan needs HSTX, so it is built for HW_CONFIG 2, 8, 13, 14, 15, 17 and
+# 18 only, and without PSRAM it copies a game into flash the first time it is
+# started: Rastan (Rastan Saga in Japan). It is copyright Taito: it reads
+# MAME's rastan.zip from /roms/arcade/RASTAN, zipped or unzipped; updateAll
+# installs it.
 #
-# picoTMNT needs PSRAM and HSTX, so it is built for HW_CONFIG 2, 8, 13, 14,
-# 15, 17 and 18 only, and the loader hides it on a board without PSRAM:
-# Teenage Mutant Ninja Turtles and M.I.A. - Missing in Action, chosen at start
-# when both sets are on the card. The games are copyright Konami: they read
-# MAME's tmnt.zip from /roms/arcade/TMNT and mia.zip from /roms/arcade/MIA,
-# zipped or unzipped; updateAll installs both.
+# picoTMNT needs HSTX, so it is built for HW_CONFIG 2, 8, 13, 14, 15, 17 and 18
+# only, and without PSRAM it copies a game into flash the first time it is
+# started: Teenage Mutant Ninja Turtles and M.I.A. - Missing in Action, chosen
+# at start when both sets are on the card. The games are copyright Konami: they
+# read MAME's tmnt.zip from /roms/arcade/TMNT and mia.zip from
+# /roms/arcade/MIA, zipped or unzipped; updateAll installs both.
 #
-# picoSystem16 needs PSRAM and HSTX, so it is built for HW_CONFIG 2, 8, 13,
-# 14, 15, 17 and 18 only, and the loader hides it on a board without PSRAM:
-# six games of Sega's System 16B board, Golden Axe, Aurail, Altered Beast,
-# Wonder Boy III, Dynamite Dux and SDI, chosen at start when more than one is
-# on the card. The games are copyright Sega: they read MAME's goldnaxe.zip,
-# aurail.zip, altbeast.zip, wb3.zip, ddux.zip and sdi.zip from
+# picoSystem16 needs HSTX, so it is built for HW_CONFIG 2, 8, 13, 14, 15, 17
+# and 18 only, and without PSRAM it copies a game into flash the first time it
+# is started: six games of Sega's System 16B board, Golden Axe, Aurail, Altered
+# Beast, Wonder Boy III, Dynamite Dux and SDI, chosen at start when more than
+# one is on the card. The games are copyright Sega: they read MAME's
+# goldnaxe.zip, aurail.zip, altbeast.zip, wb3.zip, ddux.zip and sdi.zip from
 # /roms/arcade/GOLDNAXE, AURAIL, ALTBEAST, WB3, DDUX and SDI, zipped or
 # unzipped; updateAll installs all six.
 #
-# picoRoboCop needs PSRAM and HSTX, so it is built for HW_CONFIG 2, 8, 13,
-# 14, 15, 17 and 18 only, and the loader hides it on a board without PSRAM:
-# RoboCop (Data East, 1988). The game is copyright Data East: it reads MAME's
-# robocop.zip from /roms/arcade/ROBOCOP, zipped or unzipped; updateAll
+# picoRoboCop needs HSTX, so it is built for HW_CONFIG 2, 8, 13, 14, 15, 17 and
+# 18 only, and without PSRAM it copies a game into flash the first time it is
+# started: RoboCop (Data East, 1988). The game is copyright Data East: it reads
+# MAME's robocop.zip from /roms/arcade/ROBOCOP, zipped or unzipped; updateAll
 # installs it.
 #
-# picoRoboCop2 needs PSRAM (8 MB) and HSTX, so it is built for HW_CONFIG 2, 8,
-# 13, 14, 15, 17 and 18 only, and the loader hides it on a board without
-# PSRAM: RoboCop 2 (Data East, 1991). The game is copyright Data East: it
-# reads MAME's robocop2.zip from /roms/arcade/ROBOCOP2, zipped or unzipped;
-# updateAll installs it.
+# picoRoboCop2 needs HSTX, so it is built for HW_CONFIG 2, 8, 13, 14, 15, 17
+# and 18 only. It also needs 8 MB of PSRAM or, without PSRAM, 16 MB of flash,
+# into which it copies the game the first time it is started: RoboCop 2 (Data
+# East, 1991). The game is copyright Data East: it reads MAME's robocop2.zip from
+# /roms/arcade/ROBOCOP2, zipped or unzipped; updateAll installs it.
 #
-# picoBubbleBobble needs PSRAM and HSTX, so it is built for HW_CONFIG 2, 8,
-# 13, 14, 15, 17 and 18 only, and the loader hides it on a board without
-# PSRAM: Bubble Bobble and Tokio (Taito, 1986), chosen at start when both are
-# on the card. The games are copyright Taito: they read MAME's bublbobl.zip
-# from /roms/arcade/BUBLBOBL and tokio.zip from /roms/arcade/TOKIO, zipped or
-# unzipped; updateAll installs both.
+# picoBubbleBobble needs HSTX, so it is built for HW_CONFIG 2, 8, 13, 14, 15,
+# 17 and 18 only, and without PSRAM it copies a game into flash the first time
+# it is started: Bubble Bobble and Tokio (Taito, 1986), chosen at start when
+# both are on the card. The games are copyright Taito: they read MAME's
+# bublbobl.zip from /roms/arcade/BUBLBOBL and tokio.zip from
+# /roms/arcade/TOKIO, zipped or unzipped; updateAll installs both.
 #
-# picoToaplan needs PSRAM and HSTX, so it is built for HW_CONFIG 2, 8, 13, 14,
-# 15, 17 and 18 only, and the loader hides it on a board without PSRAM: Zero
-# Wing, Hellfire, Out Zone and Truxton (Toaplan, 1988-1990), chosen at start
-# when more than one is on the card. The games are copyright Toaplan: they
-# read MAME's zerowing.zip, hellfire.zip, outzone.zip and truxton.zip from
-# /roms/arcade/ZEROWING, HELLFIRE, OUTZONE and TRUXTON, zipped or unzipped;
-# updateAll installs all four.
+# picoToaplan needs HSTX, so it is built for HW_CONFIG 2, 8, 13, 14, 15, 17 and
+# 18 only, and without PSRAM it copies a game into flash the first time it is
+# started: Zero Wing, Hellfire, Out Zone and Truxton (Toaplan, 1988-1990),
+# chosen at start when more than one is on the card. The games are copyright
+# Toaplan: they read MAME's zerowing.zip, hellfire.zip, outzone.zip and
+# truxton.zip from /roms/arcade/ZEROWING, HELLFIRE, OUTZONE and TRUXTON, zipped
+# or unzipped; updateAll installs all four.
 #
 # picoCPS1 needs PSRAM and HSTX, so it is built for HW_CONFIG 2, 8, 13, 14,
 # 15, 17 and 18 only, and the loader hides it on a board without PSRAM:

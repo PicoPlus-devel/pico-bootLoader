@@ -89,12 +89,14 @@ by `_bl`, such as `v0.56.1_bl` after `v0.56.1`, or `v0.5-alpha_bl` after
   its tag filter ends in `"!v*_bl"`. GitHub reads the workflow of the tagged
   commit, so the filter must be in that commit; push the commit before the tag.
   After the push, `gh run list -R PicoPlus-devel/<repo> -L 3` shows no new run.
-- Base the tag on the latest release tag, nothing else. By version order a `_bl`
-  tag sorts just above its base and below any later release, which is all
-  `build_emulators.sh` relies on: it builds the newest tag that has no
-  pre-release, and so the `_bl` tag until the next release. `v0.56_bl` would sort
-  above `v0.56.1` and even a later `v0.56.2`, and `v0.57_bl` above a later
-  `v0.57`.
+- Base the tag on the latest release tag, nothing else. `build_emulators.sh`
+  sorts a `_bl` tag just above its base and below any later release, a patch
+  release included (`v0.3` < `v0.3_bl` < `v0.3.1`), and builds the newest tag
+  that has no pre-release, and so the `_bl` tag until the next release. git's
+  own version order differs: it puts `v0.3_bl` above `v0.3.1`, so
+  `git tag --sort=-v:refname` does not show what the bundle builds. A `_bl` tag
+  on any other base goes wrong: `v0.56_bl` after `v0.56.1` is never built, and
+  `v0.57_bl` before `v0.57` is built in place of that release.
 - The application's `CHANGELOG.md` gets a section headed with the tag, which says
   that the version is built for the loader only.
 - A `_bl` tag has no release page, so the loader's CHANGELOG links to the
