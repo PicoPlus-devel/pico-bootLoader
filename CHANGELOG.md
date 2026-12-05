@@ -20,6 +20,13 @@ lists may be longer, and the options menu has an *About* window.
 > `/updateAll` folders on the card with the ones in the new
 > `pico-bootLoader_sdcard.zip`, or let **updateAll** install it.
 
+**Updated SD-card zip, 5 December 2026.** `pico-bootLoader_sdcard.zip` now holds
+**RoboCop** [v0.1.1](https://github.com/PicoPlus-devel/pico-robocop/releases/tag/v0.1.1)
+and **RoboCop 2** [v0.1.1](https://github.com/PicoPlus-devel/pico-robocop2/releases/tag/v0.1.1):
+in v0.1, neither game started. If you installed v0.13 before that date, replace
+the `/emu` folder on the card with the one in the new zip. **updateAll** does not
+report the new zip, because the release version is the same.
+
 ### New arcade games
 
 - **Double Dragon**: Technos's *Double Dragon* and *Double Dragon II: The
