@@ -1264,7 +1264,7 @@ static bool displayIsDvi(const sd_boot_ini_t *ini)
     return ini->display_set ? ini->display_dvi : (HW_CONFIG == 13);
 }
 
-#if HSTX
+#if FRENS_HDMI
 // Switch the running signal. hstx_init() read the flag at boot; dvi_mode is
 // only a flag the HSTX DMA IRQ checks on every scanline, so changing it while
 // the picture runs is safe (pico_shared's savesettings() does the same).
@@ -1306,8 +1306,9 @@ enum OptionId {
 // Help, Menu mode, [Display mode], Attract mode, Attract history, BOOTSEL, USB
 // drive, About. Everything below the entries is placed from this count: builds
 // without the display-mode row have the hint on row 17 and the save-failed
-// line on 19, HSTX builds move down by one entry (hint 19, save-failed 21).
-#define OPT_MAX_ENTRIES (7 + HSTX)
+// line on 19, HDMI builds move down by one entry (hint 19, save-failed 21).
+// Not on the LCD (HW_CONFIG 19): it has no HDMI or DVI signal to choose.
+#define OPT_MAX_ENTRIES (7 + FRENS_HDMI)
 
 #define OPT_FIRST_ROW  3    // first entry row; entries are two rows apart
 #define OPT_ROW_STEP   2
@@ -1341,6 +1342,7 @@ static const char *hwConfigName()
     case 15: return "Olimex RP2040-PICO-PC";
     case 17: return "Pico Computer 3";
     case 18: return "RP2350-PiZero Liu PCB";
+    case 19: return "Fruit Jam Touch Deck";
     default: return "";
     }
 }
@@ -1574,7 +1576,7 @@ void drawAboutScreen(const SysInfo *si)
     putText(SYS_BOARD_COL, row++, line, COL_FG, COL_BG);
 
     putText(SYS_LABEL_COL, row, "Video", COL_FG, COL_BG);
-    putText(SYS_BOARD_COL, row, HSTX ? "HSTX" : "PicoDVI", COL_FG, COL_BG);
+    putText(SYS_BOARD_COL, row, FRENS_LCD ? "LCD" : HSTX ? "HSTX" : "PicoDVI", COL_FG, COL_BG);
 
     drawSysInfo(si, ABOUT_SYSTEM_ROW);
 
@@ -1722,7 +1724,7 @@ void drawOptionsScreen(const OptionId *ids, int count, int sel,
     centerText(28, foot, COL_BAR_FG, COL_BAR_BG);
 }
 
-#if HSTX
+#if FRENS_HDMI
 // Choose a display mode from the options screen: switch the picture now and
 // write DISPLAY= to /boot.txt. A failed write is non-fatal, exactly like the
 // menu-mode toggle: the mode stays for this session and the screen says it
@@ -1751,7 +1753,7 @@ OptionsResult showOptionsScreen(sd_boot_ini_t *ini, bool *cfg_save_failed,
     int count = 0;
     ids[count++] = OPTID_HELP;
     ids[count++] = OPTID_MENU_MODE;
-#if HSTX
+#if FRENS_HDMI
     ids[count++] = OPTID_DISPLAY_MODE;
 #endif
     ids[count++] = OPTID_ATTRACT;
@@ -1792,7 +1794,7 @@ OptionsResult showOptionsScreen(sd_boot_ini_t *ini, bool *cfg_save_failed,
         if (pushed & Btn::UP)   { if (sel > 0)         { sel--; dirty = true; } }
         if (pushed & Btn::DOWN) { if (sel < count - 1) { sel++; dirty = true; } }
 
-#if HSTX
+#if FRENS_HDMI
         // SELECT + A: back to DVI without having to see the screen, the same
         // combination the emulators' menu uses. SELECT opened this screen on
         // its press and prev swallowed it, so a SELECT still held is in btns
@@ -1837,7 +1839,7 @@ OptionsResult showOptionsScreen(sd_boot_ini_t *ini, bool *cfg_save_failed,
                 break;
 
             case OPTID_DISPLAY_MODE:
-#if HSTX
+#if FRENS_HDMI
                 setDisplayMode(ini, !displayIsDvi(ini), cfg_save_failed);
                 dirty = true;
 #endif
@@ -3222,7 +3224,7 @@ void loadBootIniBeforeVideo()
     g_boot_ini_status = sd_boot_ini_load("/boot.txt", &g_boot_ini,
                                          g_boot_ini_err, sizeof(g_boot_ini_err));
     g_boot_ini_loaded = true;
-#if HSTX
+#if FRENS_HDMI
     // On a parse error the parser has stopped at the bad line: a DISPLAY= above
     // it is still honoured, otherwise the board's default applies. Either way
     // the BOOT.TXT INVALID screen appears in the mode the user most likely has.
@@ -4189,7 +4191,7 @@ int main()
                 d.reason = UF2_DIAG_NOT_FOUND;
                 showUf2ErrorScreen(auxFull, &d, true);
             } else {
-#if HSTX
+#if FRENS_HDMI
                 // An emulator starts in its own display mode: set it to ours
                 // first (app_display_sync.cpp). Here, after the aux check, so
                 // a refused launch changes nothing. The native ports read

@@ -7,7 +7,7 @@ host [a collection of retro-game emulators, arcade games and native ports of *Do
 *Duke Nukem 3D*, *Quake II* and *Diablo*](#bootable-applications) on a single board and to let the user choose which one to run
 from an on-screen menu, without reconnecting the board to a computer.
 
-It runs on twelve board configurations, each with its own ready-made binary — see
+It runs on thirteen board configurations, each with its own ready-made binary — see
 [Supported hardware](#supported-hardware) for the file names:
 
 - [Raspberry Pi Pico 2 / Pico 2 W](https://www.raspberrypi.com/products/raspberry-pi-pico-2/),
@@ -16,6 +16,9 @@ It runs on twelve board configurations, each with its own ready-made binary — 
   [microSD breakout](https://www.adafruit.com/product/4682) — or the
   [PicoNES PCB](#picones-pcb-hw_config-2) that replaces that wiring
 - [Adafruit Fruit Jam](https://www.adafruit.com/product/6200)
+- [Adafruit Fruit Jam](https://www.adafruit.com/product/6200) with the
+  [Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562) display instead of a monitor
+  (see [below](#fruit-jam-touch-deck-hw_config-19))
 - [Adafruit Metro RP2350](https://www.adafruit.com/product/6003)
 - [Adafruit Feather RP2350](https://www.adafruit.com/product/6000) with a
   [TLV320DAC3100](https://www.adafruit.com/product/6309)
@@ -38,12 +41,12 @@ It runs on twelve board configurations, each with its own ready-made binary — 
   on a [Pimoroni Pico DV Demo Base](https://shop.pimoroni.com/products/pimoroni-pico-dv-demo-base).
   The Demo Base is discontinued and may be hard to obtain.
 
-Every one of them outputs video over DVI/HDMI and reads its applications from an
-SD card. RP2040 boards are not supported: the flash layout and the UF2 checks are
-RP2350-specific. The Olimex board is named after the RP2040 Pico it was designed
-for, but takes a Pico 2 in the same socket. The four PCBs are optional
-console-style carriers for boards already in this list — see
-[Custom PCBs](#custom-pcbs).
+Every one of them reads its applications from an SD card, and all but the Fruit
+Jam with the Touch Deck output video over DVI/HDMI. RP2040 boards are not
+supported: the flash layout and the UF2 checks are RP2350-specific. The Olimex
+board is named after the RP2040 Pico it was designed for, but takes a Pico 2 in
+the same socket. The four PCBs are optional console-style carriers for boards
+already in this list — see [Custom PCBs](#custom-pcbs).
 
 It is not limited to emulation, though: any RP2350 application can be made
 bootable and added to the menu — see [Creating a bootable build of your own
@@ -165,9 +168,11 @@ number names the SD-card folder the loader reads applications from
 | 15 | Olimex RP2040-PICO-PC with a Raspberry Pi Pico 2 | `pico-bootLoader_OlimexPicoPC_arm.uf2` |
 | 17 | [Pico Computer 3](#pico-computer-3-hw_config-17) | `pico-bootLoader_PicoComputer3_arm.uf2` |
 | 18 | Waveshare RP2350-PiZero on the [PCB by Liu Szuping](#pcb-for-the-waveshare-rp2350-pizero-hw_config-18) | `pico-bootLoader_WaveShareRP2350PiZeroLiuPCB_arm_piousb.uf2` |
+| 19 | Adafruit Fruit Jam with the [Fruit Jam Touch Deck 2.8"](#fruit-jam-touch-deck-hw_config-19) | `pico-bootLoader_AdafruitFruitJamTouchDeck_arm_piousb.uf2` |
 | 1 | (Discontinued) Pimoroni Pico DV Demo Base (Pico 2 / Pico 2 W, Pimoroni Pico Plus 2) | `pico-bootLoader_PimoroniDVI_pico2_arm.uf2` |
 
-Video output is DVI/HDMI on all boards. Boards whose video connector is wired
+Video output is DVI/HDMI on all boards except HW_CONFIG 19, which uses the
+display of the Touch Deck. Boards whose video connector is wired
 to the RP2350 HSTX pins — HW_CONFIG 2, 5, 8, 13, 14, 15, 17 and 18 — drive it through the
 HSTX peripheral; the others use PicoDVI. A single SD card
 serves both kinds — artwork is cached in both pixel formats (see
@@ -268,6 +273,29 @@ Support for this board in the emulators was contributed by
 [javavi](https://github.com/javavi).
 
 *Doom*, *Duke Nukem 3D*, *Quake II* and *Diablo* have been tested on this board.
+
+### Fruit Jam Touch Deck (HW_CONFIG 19)
+
+The [Adafruit Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562) is a 320x240
+display that plugs onto the Adafruit Fruit Jam and is used instead of a monitor.
+There is no HDMI output. Flash
+`pico-bootLoader_AdafruitFruitJamTouchDeck_arm_piousb.uf2` and put the
+applications in `/emu/19/`.
+
+- **Menu.** The text list and the artwork view work as on a monitor. The options
+  menu does not offer *Display mode*, and the About window names the video
+  back-end *LCD*.
+- **Applications.** The emulators, the arcade games, *Doom*, *Duke Nukem 3D*,
+  *Quake II* and *Diablo* run on it. *ColecoVision* does not run on it yet, so the
+  menu does not list it.
+- **Sound.** Through the speaker or the headphone jack of the Fruit Jam.
+- **Controllers.** As on the Fruit Jam.
+- **Serial console.** The USB-C port of the Fruit Jam appears on a computer as a
+  serial port that carries the log messages. The Fruit Jam's UART is not used:
+  the buttons of the Touch Deck use its pins.
+- **USB drive mode.** Works as on the Fruit Jam. The USB-C port then appears on
+  the computer as a drive as well as a serial port.
+- The touch screen and the buttons of the Touch Deck are not used.
 
 ### Pico 2 W
 
@@ -383,10 +411,11 @@ outside this project. It expects everything in `/coleco/` on the SD
 card: the 8 KB ColecoVision BIOS as `COLECO.BIN`, and the games as `.ROM` files.
 Neither the BIOS nor any game is included; `updateAll` installs the BIOS.
 
-*Doom* runs on seven boards: Adafruit Fruit Jam (HW_CONFIG 8), the Adafruit DVI +
+*Doom* runs on eight boards: Adafruit Fruit Jam (HW_CONFIG 8), the Adafruit DVI +
 MicroSD breakout combination (2), Murmulator M2 (13), Adafruit Feather RP2350
 with a TLV320DAC3100 (14), the Olimex RP2040-PICO-PC with a Pico 2 (15), the
-Waveshare RP2350-PiZero on the PCB by Liu Szuping (18) and the Pico Computer 3 (17). It
+Waveshare RP2350-PiZero on the PCB by Liu Szuping (18), the Pico Computer 3 (17)
+and the Adafruit Fruit Jam with the Touch Deck (19). It
 ships in two variants: `doom_tiny`, the shareware
 episode, whose WAD the loader flashes together with the engine from a data
 image, `/roms/doom/doom1-whx-bootloader.uf2` (see
@@ -399,20 +428,21 @@ from the shareware WAD in the
 installs it in `/roms/doom/`. It is the same file for every board. Without it,
 the menu names the missing file instead of starting the game.
 
-*Duke Nukem 3D* runs on six boards: Adafruit Fruit Jam (HW_CONFIG 8), the
+*Duke Nukem 3D* runs on seven boards: Adafruit Fruit Jam (HW_CONFIG 8), the
 Adafruit DVI + MicroSD breakout combination (2, on a Pimoroni Pico Plus 2),
 Murmulator M2 (13), the Olimex RP2040-PICO-PC with a Pico 2 (15, with a PSRAM
 chip fitted on GPIO 8), the Waveshare RP2350-PiZero on the PCB by Liu Szuping
-(18, with a PSRAM chip soldered on) and the Pico Computer 3 (17). It needs **PSRAM** on all six. There is no
+(18, with a PSRAM chip soldered on), the Pico Computer 3 (17) and the Adafruit
+Fruit Jam with the Touch Deck (19). It needs **PSRAM** on all seven. There is no
 companion data image: `DUKE3D.GRP` — shareware or registered/Atomic — is
 streamed from `/roms/duke3d/` on the SD card, with savegames and `duke3d.cfg`
 written next to it. `updateAll` installs the shareware version 1.3d there. All
 but the Pico Computer 3 have been tested on hardware.
 
-*Quake II* runs on four boards: Adafruit Fruit Jam (HW_CONFIG 8), the Adafruit
+*Quake II* runs on five boards: Adafruit Fruit Jam (HW_CONFIG 8), the Adafruit
 DVI + MicroSD breakout combination (2, on a Pimoroni Pico Plus 2), the
 Waveshare RP2350-PiZero on the PCB by Liu Szuping (18, with a PSRAM chip soldered
-on) and the Pico Computer 3 (17). It needs 8 MB of **PSRAM** and 16 MB of flash. The game data is not included: `updateAll`
+on), the Pico Computer 3 (17) and the Adafruit Fruit Jam with the Touch Deck (19). It needs 8 MB of **PSRAM** and 16 MB of flash. The game data is not included: `updateAll`
 installs the demo, or download `pico-quake2_demo_sdcard.zip` from the
 [pico-quake2 releases](https://github.com/PicoPlus-devel/pico-quake2/releases)
 and unpack it to the root of the card, which puts `pak0.pak` in
@@ -429,10 +459,11 @@ is an early pre-release; its
 lists the known limitations.
 
 *Diablo* is a port of DevilutionX, the open-source engine for Diablo. It runs on
-four boards: Adafruit Fruit Jam (HW_CONFIG 8), the Adafruit DVI + MicroSD
+five boards: Adafruit Fruit Jam (HW_CONFIG 8), the Adafruit DVI + MicroSD
 breakout combination (2, on a Pimoroni Pico Plus 2), the Waveshare
-RP2350-PiZero on the PCB by Liu Szuping (18, with a PSRAM chip soldered on) and
-the Pico Computer 3 (17). It
+RP2350-PiZero on the PCB by Liu Szuping (18, with a PSRAM chip soldered on), the
+Pico Computer 3 (17) and the Adafruit Fruit Jam with the Touch Deck (19), which
+shows the game at half size. It
 needs 8 MB of **PSRAM** and 16 MB of flash. Everything goes in `/roms/devilutionx/`: DevilutionX's own
 assets, from `pico-lutionX_sdcard.zip` on the
 [pico-lutionX releases](https://github.com/PicoPlus-devel/pico-lutionX/releases)
@@ -450,12 +481,13 @@ is disconnected from the power. *Diablo* is an early pre-release; its
 the known limitations.
 
 *OutRun* is a port of the Cannonball engine and the first entry in the
-**Arcade** category. It is built for seven boards: Adafruit Fruit Jam (HW_CONFIG 8),
+**Arcade** category. It is built for eight boards: Adafruit Fruit Jam (HW_CONFIG 8),
 the Adafruit DVI + MicroSD breakout combination (2, on a Pimoroni Pico Plus 2),
 Murmulator M2 (13), Adafruit Feather RP2350 with a TLV320DAC3100 (14), the
 Olimex RP2040-PICO-PC with a Pico 2 (15, with a PSRAM chip fitted on GPIO 8),
 the Waveshare RP2350-PiZero on the PCB by Liu Szuping (18, with a PSRAM chip
-soldered on) and the Pico Computer 3 (17). It needs **PSRAM** on all seven, and an **HSTX** board: on the bit-banged PicoDVI
+soldered on), the Pico Computer 3 (17) and the Adafruit Fruit Jam with the Touch
+Deck (19). It needs **PSRAM** on all eight, and an **HSTX** board or the Touch Deck: on the bit-banged PicoDVI
 configurations the system clock is tied to the pixel clock and the engine is too
 slow, so those boards are not built. There is no companion data image. The
 OutRun ROM set is copyright SEGA and is not distributed with the bundle: copy
@@ -532,12 +564,13 @@ mode* setting as Phoenix.
 
 *Salamander* is the seventh **Arcade** entry: an emulation of Konami's 1986
 arcade board, which plays *Salamander* and *Lifeforce*. Like OutRun, it is built
-for seven boards: Adafruit Fruit Jam (HW_CONFIG 8), the Adafruit DVI + MicroSD
+for eight boards: Adafruit Fruit Jam (HW_CONFIG 8), the Adafruit DVI + MicroSD
 breakout combination (2, on a Pimoroni Pico Plus 2 or a Raspberry Pi Pico 2),
 Murmulator M2 (13), Adafruit Feather RP2350 with a TLV320DAC3100 (14), the
 Olimex RP2040-PICO-PC with a Pico 2 (15), the Waveshare RP2350-PiZero on the
-PCB by Liu Szuping (18) and the Pico Computer 3 (17). It runs at a fixed 384 MHz, which only
-the **HSTX** boards allow. **PSRAM** is optional: on a board without it, the game
+PCB by Liu Szuping (18), the Pico Computer 3 (17) and the Adafruit Fruit Jam with
+the Touch Deck (19). It runs at a fixed 384 MHz, which only the **HSTX** boards
+and the Touch Deck allow. **PSRAM** is optional: on a board without it, the game
 is copied into flash the first time it is started, which takes a few seconds and
 uses 704 KB of flash. An application started from the loader can overwrite that
 copy, which is then made again at the next start. The games are
@@ -553,7 +586,7 @@ settings menu returns to it. Missing files are named on screen.
 
 *Double Dragon* is the eighth **Arcade** entry: an emulation of Technos's
 arcade boards, which plays *Double Dragon* (1987) and *Double Dragon II: The
-Revenge* (1988). It is built for the same seven boards as *Salamander* and runs
+Revenge* (1988). It is built for the same eight boards as *Salamander* and runs
 at the same fixed 384 MHz, and **PSRAM** is optional: see [Arcade games on
 boards without PSRAM](#arcade-games-on-boards-without-psram). The games are
 copyright Technos Japan and are not distributed with the bundle: copy MAME's
@@ -565,7 +598,7 @@ menu returns to it. Missing files are named on screen.
 
 *Contra* is the ninth **Arcade** entry: an emulation of Konami's arcade board
 for *Contra* (1987), known in Europe as *Gryzor*. It is built for the same
-seven boards as *Salamander* and runs at the same fixed 384 MHz, and **PSRAM**
+eight boards as *Salamander* and runs at the same fixed 384 MHz, and **PSRAM**
 is optional: see [Arcade games on boards without
 PSRAM](#arcade-games-on-boards-without-psram). The game is vertical; its *Tate
 mode* setting chooses between the upright picture and one for a monitor turned
@@ -576,7 +609,7 @@ versions are accepted. Missing files are named on screen.
 
 *Rastan* is the tenth **Arcade** entry: an emulation of Taito's arcade board
 for *Rastan* (1987), known in Japan as *Rastan Saga*. It is built for the same
-seven boards as *Salamander* and runs at the same fixed 384 MHz, and **PSRAM**
+eight boards as *Salamander* and runs at the same fixed 384 MHz, and **PSRAM**
 is optional: see [Arcade games on boards without
 PSRAM](#arcade-games-on-boards-without-psram). The game is copyright Taito and
 is not distributed with the bundle: copy MAME's `rastan.zip` to
@@ -586,7 +619,7 @@ US and Japanese versions are accepted. Missing files are named on screen.
 *TMNT/M.I.A.* is the eleventh **Arcade** entry: an emulation of Konami's arcade
 board for *Teenage Mutant Ninja Turtles* and *M.I.A. - Missing in Action*
 (1989). With both games on the card, a menu at start-up offers them; *Quit
-game* in the settings menu returns to it. It is built for the same seven boards
+game* in the settings menu returns to it. It is built for the same eight boards
 as *Salamander* and runs at the same fixed 384 MHz, and **PSRAM** is optional:
 see [Arcade games on boards without
 PSRAM](#arcade-games-on-boards-without-psram). The games are copyright Konami
@@ -601,7 +634,7 @@ arcade board, which plays six of its games: *Golden Axe* (1989), *Aurail*
 (1990), *Altered Beast* (1988), *Wonder Boy III: Monster Lair* (1988),
 *Dynamite Dux* (1988) and *SDI* (1987). With more than one game on the card, a
 menu at start-up offers them; *Quit game* in the settings menu returns to it.
-It is built for the same seven boards as *Salamander* and runs at the same
+It is built for the same eight boards as *Salamander* and runs at the same
 fixed 384 MHz, and **PSRAM** is optional: see [Arcade games on boards without
 PSRAM](#arcade-games-on-boards-without-psram). The games are copyright Sega and
 are not distributed with the bundle: copy MAME's `goldnaxe.zip`, `aurail.zip`,
@@ -615,7 +648,7 @@ screen.
 
 *RoboCop* is the thirteenth **Arcade** entry: an emulation of Data East's
 *RoboCop* (1988) arcade board, with the HuC6280 that protects the game. It is
-built for the same seven boards as *Salamander* and runs at the same fixed
+built for the same eight boards as *Salamander* and runs at the same fixed
 384 MHz, and **PSRAM** is optional: see [Arcade games on boards without
 PSRAM](#arcade-games-on-boards-without-psram). The game is copyright Data East
 and is not distributed with the bundle: copy MAME's `robocop.zip` to
@@ -624,7 +657,7 @@ versions of the game are accepted; MAME's bootleg, which runs without the
 HuC6280, is not. Missing files are named on screen.
 
 *RoboCop 2* is the fourteenth **Arcade** entry: an emulation of Data East's
-*RoboCop 2* (1991) arcade board. It is built for the same seven boards as
+*RoboCop 2* (1991) arcade board. It is built for the same eight boards as
 *Salamander* and runs at the same fixed 384 MHz, and it needs **8 MB of
 PSRAM**, or 16 MB of flash on a board without PSRAM: see [Arcade games on
 boards without PSRAM](#arcade-games-on-boards-without-psram). In its heaviest
@@ -638,7 +671,7 @@ named on screen.
 *Bubble Bobble* and *Tokio* (1986) arcade board, with the microcontroller of
 each game. With both games on the card, a menu at the start chooses one.
 *Tokio* is a vertical game: it is shown upright, or, with the *Tate mode*
-setting, for a monitor turned on its side. It is built for the same seven
+setting, for a monitor turned on its side. It is built for the same eight
 boards as *Salamander* and runs at the same fixed 384 MHz, and **PSRAM** is
 optional: see [Arcade games on boards without
 PSRAM](#arcade-games-on-boards-without-psram). The games are copyright Taito
@@ -653,7 +686,7 @@ with four of its games: *Zero Wing*, *Hellfire*, *Out Zone* and *Truxton*
 (1988-1990). With more than one game on the card, a menu at the start chooses
 one. *Out Zone* and *Truxton* are vertical games: they are shown upright, or,
 with the *Tate mode* setting, for a monitor turned on its side. It is built for
-the same seven boards as *Salamander* and runs at the same fixed 384 MHz, and
+the same eight boards as *Salamander* and runs at the same fixed 384 MHz, and
 **PSRAM** is optional: see [Arcade games on boards without
 PSRAM](#arcade-games-on-boards-without-psram). *Zero Wing* flashes the whole
 screen red each time an enemy is destroyed, which can harm people with
@@ -689,7 +722,7 @@ Fighter Zero*, *Cadillacs and Dinosaurs*, *The Punisher*, *Slam Masters* and
 memory when the game is started for the first time, after which the board
 restarts; those that copy their graphics need 16 MB of flash. The board's picture is 384
 pixels wide; it is stretched to the full width of the screen. It is built for
-the same seven boards as *Salamander* and runs at the same fixed 384 MHz, and
+the same eight boards as *Salamander* and runs at the same fixed 384 MHz, and
 it needs **PSRAM**: on a board without PSRAM the menu does not show it. The
 games are copyright Capcom and are not distributed with the bundle: copy each
 game's MAME zip to a folder named after it in capitals, such as `ffight.zip`
@@ -708,7 +741,7 @@ and settings in the board's EEPROM, which is saved on the SD card, and the
 settings menu opens each game's own test menu. *Dragon Spirit* flashes the
 whole screen with lightning in its opening scene; this can trigger seizures in
 people with photosensitive epilepsy, so the flashes are off unless the
-*Lightning* setting turns them on. It is built for the same seven boards as
+*Lightning* setting turns them on. It is built for the same eight boards as
 *Salamander* and runs at the same fixed 384 MHz, and it needs **PSRAM**: on a
 board without PSRAM the menu does not show it. The games are copyright Namco
 and are not distributed with the bundle: copy each game's MAME zip, such as
@@ -954,7 +987,7 @@ with UP / DOWN, confirm with A, and return with B.
 |---|---|
 | Help | Opens the help screen described under [On-screen help](#on-screen-help). |
 | Menu mode | Switches between the text list and the full-screen artwork view. The choice is written to `/boot.txt` and restored on the next boot. |
-| Display mode | Boards with HSTX video only. Switches the video signal between HDMI, which carries picture and sound, and DVI, which carries the picture only and suits monitors and TVs that do not accept an HDMI signal. The change takes effect at once; the choice is written to `/boot.txt` as `DISPLAY=` and restored on the next boot. Until a mode is chosen, the Murmulator M2 (HW_CONFIG 13) uses DVI and all other boards use HDMI. If the screen stays black, switch to DVI without a picture: in the menu, press SELECT and keep it held, then press A. The order matters: if A is pressed first, the selected application starts instead. Applications started from the menu use the same display mode: before an emulator or arcade game starts, the menu sets the *Display Mode* in that application's own settings file to match (in DVI also its *External Audio*, as DVI carries no sound), and Doom, Duke Nukem 3D, Quake II and Diablo read the mode from `/boot.txt`. A mode changed inside an application applies until the next start from the menu. ColecoVision keeps the mode it was built with. |
+| Display mode | Boards with HSTX video only, not the Fruit Jam Touch Deck. Switches the video signal between HDMI, which carries picture and sound, and DVI, which carries the picture only and suits monitors and TVs that do not accept an HDMI signal. The change takes effect at once; the choice is written to `/boot.txt` as `DISPLAY=` and restored on the next boot. Until a mode is chosen, the Murmulator M2 (HW_CONFIG 13) uses DVI and all other boards use HDMI. If the screen stays black, switch to DVI without a picture: in the menu, press SELECT and keep it held, then press A. The order matters: if A is pressed first, the selected application starts instead. Applications started from the menu use the same display mode: before an emulator or arcade game starts, the menu sets the *Display Mode* in that application's own settings file to match (in DVI also its *External Audio*, as DVI carries no sound), and Doom, Duke Nukem 3D, Quake II and Diablo read the mode from `/boot.txt`. A mode changed inside an application applies until the next start from the menu. ColecoVision keeps the mode it was built with. |
 | Attract mode | Switches [attract mode](#attract-mode) on or off. The choice is written to `/boot.txt` as `ATTRACT=` and restored on the next boot. It is on until switched off. |
 | Attract history | Shows how many files the emulators keep in `/attract` to remember which games [attract mode](#attract-mode) has shown. A deletes them, so every emulator starts new rounds of games. Folders inside `/attract` and read-only files are left in place. The order of the applications is not affected; it starts anew when the board is switched off. |
 | Enter BOOTSEL mode | Restarts the board into the RP2350 ROM bootloader, where it appears on a computer as a drive named `RP2350`. Copy a `.uf2` onto it to update the bootloader itself, or reset the board to return to the menu. |
@@ -964,16 +997,17 @@ with UP / DOWN, confirm with A, and return with B.
 The **About** window shows the version of the bootloader (a build made locally
 from source reads *development build*), its author, licence and project page,
 and how it was built: the build date, the Pico SDK version, the processor
-(RP2350 ARM or RISC-V) with its clock speed, and the video back-end (HSTX or
-PicoDVI). Below that, a **System** section shows the board's `HW_CONFIG` number
-and name, and the total, used and free capacity of the flash memory, the SRAM,
-the PSRAM (only when the board has it) and the SD card, together with the card's
-file system (FAT32 or exFAT). Used flash is the 512 KB bootloader partition plus
-the size of the application currently installed; data an application stores in
-flash beyond its own image, such as a ROM on a board without PSRAM, is not
-counted. Free SRAM is the memory the bootloader can still allocate. A
-**Credits** section closes the window and refers to the [Credits](#credits)
-section of this README. Any button returns to the options menu.
+(RP2350 ARM or RISC-V) with its clock speed, and the video back-end (HSTX,
+PicoDVI, or LCD on the Fruit Jam Touch Deck). Below that, a **System** section
+shows the board's `HW_CONFIG` number and name, and the total, used and free
+capacity of the flash memory, the SRAM, the PSRAM (only when the board has it)
+and the SD card, together with the card's file system (FAT32 or exFAT). Used
+flash is the 512 KB bootloader partition plus the size of the application
+currently installed; data an application stores in flash beyond its own image,
+such as a ROM on a board without PSRAM, is not counted. Free SRAM is the memory
+the bootloader can still allocate. A **Credits** section closes the window and
+refers to the [Credits](#credits) section of this README. Any button returns to
+the options menu.
 
 ### USB drive mode
 
@@ -1766,8 +1800,8 @@ The native ports and *ColecoVision* are the exception to all of the above.
 `pico_shared`, so there is no `SWVERSION` to stamp, and all five build through
 their own per-board `<board>-build-forbootloader.sh` scripts rather than
 `bld.sh`. Each targets only the boards it has a script for — *Doom* 2, 8, 13, 14,
-15, 17 and 18, *Duke Nukem 3D* 2, 8, 13, 15, 17 and 18, *Quake II* and *Diablo* 2, 8,
-17 and 18, *ColecoVision* 8 — and is reported as `SKIP` for every other configuration. The
+15, 17, 18 and 19, *Duke Nukem 3D* 2, 8, 13, 15, 17, 18 and 19, *Quake II* and *Diablo*
+2, 8, 17, 18 and 19, *ColecoVision* 8 — and is reported as `SKIP` for every other configuration. The
 *ColecoVision* build downloads its own dependencies, so it needs network access.
 The *Quake II* and *Diablo* builds produce `quake2.uf2` and `pico_lutionx.uf2`,
 which are installed as `pico-quake2.uf2` and `pico-lutionX.uf2` (the

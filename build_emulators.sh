@@ -316,22 +316,23 @@ declare -A BOARD_TAG=(
     [15]=olimexpicopc    # Olimex RP2040-PICO-PC + Pico 2
     [17]=picocomputer3   # Pico Computer 3 (PC3)
     [18]=pizeroliupcb    # Waveshare RP2350-PiZero on Liu Szuping's PCB
+    [19]=fruitjamtd      # Adafruit Fruit Jam with the Touch Deck 2.8" LCD
 )
 # The HW_CONFIGs each variant has a build script for; any other config is
 # skipped cleanly. Every entry must have a BOARD_TAG.
 declare -A SCRIPTED_HWCONFIGS=(
-    [doom_tiny]="2 8 13 14 15 17 18"
-    [doom_tiny_full]="2 8 13 14 15 17 18"
-    [duke3d_game]="2 8 13 15 17 18"
-    [pico-quake2]="2 8 17 18"
-    [pico-lutionX]="2 8 17 18"
+    [doom_tiny]="2 8 13 14 15 17 18 19"
+    [doom_tiny_full]="2 8 13 14 15 17 18 19"
+    [duke3d_game]="2 8 13 15 17 18 19"
+    [pico-quake2]="2 8 17 18 19"
+    [pico-lutionX]="2 8 17 18 19"
     [colecojam]="8"
 )
 
 # Supported RP2350-ARM hwconfigs + descriptors from pico_shared/bld.sh case
 # statement. Configs 1, 2, 6, 11 are not Pico-2-only at the board level, but
 # we always pass -2 to bld.sh so they build for RP2350.
-HWCONFIGS=(1 2 5 6 7 8 9 13 14 15 17 18)
+HWCONFIGS=(1 2 5 6 7 8 9 13 14 15 17 18 19)
 declare -A HW_DESC=(
     [1]="Pimoroni Pico DV Demo Base"
     [2]="Adafruit DVI + MicroSD breakouts / custom PCB"
@@ -345,33 +346,35 @@ declare -A HW_DESC=(
     [15]="Olimex RP2040-PICO-PC + Pico 2"
     [17]="Pico Computer 3 (PC3)"
     [18]="WaveShare RP2350-PiZero on Liu Szuping's PCB (PIO USB)"
+    [19]="Adafruit Fruit Jam with the Touch Deck 2.8\" LCD (PIO USB)"
 )
 # Hwconfigs that imply PIO USB (mirrors pico_shared/bld.sh).
-PIOUSB_CONFIGS=(7 8 9 14 18)
+PIOUSB_CONFIGS=(7 8 9 14 18 19)
 
 # prog_name -> space-separated HW_CONFIGs it must NOT be built for.
 #
-# picosnesPlus supports only the seven HSTX boards (2, 8, 13, 14, 15, 17, 18): it needs 8 MB
-# of PSRAM and a framebuffer, so on the others the link fails outright —
+# picosnesPlus supports only the seven HSTX boards (2, 8, 13, 14, 15, 17, 18) and the
+# Fruit Jam with the Touch Deck (19), which keeps the HSTX framebuffer API on its LCD: it
+# needs 8 MB of PSRAM and a framebuffer, so on the others the link fails outright —
 # SCRATCH_X overflows and pico_shared's !HSTX screensaver asset
 # (DefaultSS160_444, see pico_shared/DefaultSS.h) is never linked in. Listing
 # them here turns four noisy FAILs into clean SKIPs and keeps an unsupported
 # binary off the card.
 #
-# picoOutRun is restricted to the same seven boards, for its own reasons: the
+# picoOutRun is restricted to the same eight boards, for its own reasons: the
 # engine's buffers come out of PSRAM through Frens::f_malloc, and HSTX is
 # required because the bit-banged PicoDVI path ties the system clock to the
 # pixel clock (capped at 324 MHz, where the engine is too slow) and puts the
 # sound chain back on core0. See pico-outrun/buildAll.sh.
 #
-# picoSalamander is restricted to the same seven boards because it runs at a
+# picoSalamander is restricted to the same eight boards because it runs at a
 # fixed 384 MHz, which the PicoDVI path cannot. PSRAM is optional: without it the
 # machine's data is copied into flash. Its CMake stops on a board without HSTX.
 # See pico-salamander/buildAll.sh.
 #
 # picoDDragon, picoContra, picoRastan, picoTMNT, picoSystem16, picoRoboCop,
 # picoRoboCop2, picoBubbleBobble, picoToaplan, picoCPS1 and picoNamcoS1 are restricted to the same
-# seven boards for the same reason (a fixed 384 MHz); they also need PSRAM,
+# eight boards for the same reason (a fixed 384 MHz); they also need PSRAM,
 # which they check at run time. See their buildAll.sh.
 declare -A EXCLUDE_HWCONFIGS=(
     [picogenesisPlus]="7"

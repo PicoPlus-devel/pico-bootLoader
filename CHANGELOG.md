@@ -10,6 +10,24 @@ A resident .uf2 bootloader / front-end for the RP2350 retro-emulator family (pic
 copyright of their manufacturers and are not part of this project. Holding the
 rights to them is your responsibility.
 
+## Next release
+
+### New board
+
+The **Adafruit Fruit Jam** with the **[Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562)**
+(HW_CONFIG 19), whose display is used instead of a monitor. It has its own
+loader, `pico-bootLoader_AdafruitFruitJamTouchDeck_arm_piousb.uf2`, and its own
+folder on the card, `/emu/19/`, with the emulators, the arcade games, *Doom*,
+*Duke Nukem 3D*, *Quake II* and *Diablo*. *ColecoVision* does not run on it yet.
+Sound comes from the speaker or the headphone jack of the Fruit Jam. See
+[Fruit Jam Touch Deck](https://github.com/PicoPlus-devel/pico-bootLoader#fruit-jam-touch-deck-hw_config-19).
+
+### Changes
+
+- **USB controllers.** A USB controller that briefly stopped responding stayed
+  unresponsive until it was plugged in again. It now recovers by itself, in the
+  menu and in the updated applications.
+
 ## v0.13
 
 Eleven arcade applications join the Arcade category, among them 36 games of
