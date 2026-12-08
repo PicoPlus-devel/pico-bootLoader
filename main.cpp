@@ -620,15 +620,10 @@ void showMessage(const char *l1, const char *l2, const char *l3)
 // layer alone.
 static uint16_t *getActiveFramebuffer()
 {
-#if HSTX
-    return (uint16_t *)hstx_getframebuffer();
+#if FRENS_VIDEO_HAS_FRAMEBUFFER
+    return Frens::Video::fbActive() ? Frens::Video::fbBase() : nullptr;
 #else
-  #if FRAMEBUFFERISPOSSIBLE
-    if (!Frens::isFrameBufferUsed()) return nullptr;
-    return Frens::framebuffer;
-  #else
     return nullptr;
-  #endif
 #endif
 }
 
@@ -829,12 +824,7 @@ uint32_t readPads(bool pace = true)
 #if NES_PIN_CLK != -1
     nespad_read_start();
 #endif
-    auto count =
-#if !HSTX
-    dvi_->getFrameCounter();
-#else
-    hstx_getframecounter();
-#endif
+    auto count = Frens::Video::frameCount();
     auto onOff = hw_divider_s32_quotient_inlined(count, 60) & 1;
     Frens::blinkLed(onOff);
 #if NES_PIN_CLK != -1
