@@ -34,7 +34,7 @@ picoNamcoS1;pico-namcos1;v0.1;ec07745
 pico994A;pico-994A;v0.4_bl;ec07745
 picoC64;pico-c64;v0.3.1;ec07745
 piconesPlus;pico-infonesPlus;v0.56.1_bl;ec07745
-picosnesPlus;pico-snesPlus;v0.11_bl;ec07745
+picosnesPlus;pico-snesPlus;v0.12;ec07745
 picopcePlus;pico-pcePlus;v0.10_bl;ec07745
 picosmsPlus;pico-smsplus;v0.35.1;ec07745
 picogenesisPlus;pico-genesisPlus;v0.21_bl;ec07745
