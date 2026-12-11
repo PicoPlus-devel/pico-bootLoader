@@ -12,10 +12,11 @@ rights to them is your responsibility.
 
 ## v0.13.1
 
-An SD-card update: *Doom Full* and *Duke Nukem 3D* now also run with a Pimoroni
-Pico Plus 2 on the Murmulator M2 and the Olimex RP2040-PICO-PC, and the
-applications on the card support a real-time clock on the Fruit Jam. The loader
-itself is unchanged since v0.13.
+An SD-card update: the applications on the card support a real-time clock on
+the Fruit Jam, which also keeps the game clocks of two Super Nintendo games
+running, and *Doom Full* and *Duke Nukem 3D* now also run with a Pimoroni Pico
+Plus 2 on the Murmulator M2 and the Olimex RP2040-PICO-PC. The loader itself is
+unchanged since v0.13.
 
 > **Do you need to update?** Only the card. Replace the `/emu` folder on it with
 > the one in the new `pico-bootLoader_sdcard.zip`, or let **updateAll** install
@@ -24,6 +25,12 @@ itself is unchanged since v0.13.
 
 ### Updated applications
 
+- **Super Nintendo**
+  [v0.12](https://github.com/PicoPlus-devel/pico-snesPlus/releases/tag/v0.12):
+  with the real-time clock fitted, the in-game clocks of *Far East of Eden Zero*
+  and *Dai Kaijuu Monogatari II* keep running while the board is off, as on the
+  original cartridges. *Dai Kaijuu Monogatari II* now keeps its clock in its
+  battery save on every board.
 - **Doom**
   [v0.7.1](https://github.com/PicoPlus-devel/pico-doom/releases/tag/v0.7.1)
   and **Duke Nukem 3D**
