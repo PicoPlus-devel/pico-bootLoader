@@ -3310,6 +3310,36 @@
       "files": [
         { "name": "1571.rom", "size": 32768, "crc": "5755bae3" }
       ]
+    },
+    {
+      "id": "bios_neogeo_unibios",
+      "name": "Neo Geo BIOS",
+      "set": "Universe BIOS 4.0, from its author's site",
+      "url": "http://unibios.free.fr/download/uni-bios-40.zip",
+      "destination": "/bios",
+      "files": [
+        { "name": "uni-bios.rom", "size": 131072, "crc": "a7aab458", "parts": ["uni-bios.rom"] }
+      ]
+    },
+    {
+      "id": "bios_neogeo_sfix",
+      "name": "Neo Geo BIOS",
+      "set": "MVS fix layer ROM, from the MiSTer BIOS database",
+      "url": "https://archive.org/download/mister_bios_db/NeoGeo.zip/sfix.sfix",
+      "destination": "/bios",
+      "files": [
+        { "name": "sfix.sfix", "size": 131072, "crc": "c2ea0cfd" }
+      ]
+    },
+    {
+      "id": "bios_neogeo_sm1",
+      "name": "Neo Geo BIOS",
+      "set": "MVS sound program, from the MAME set neogeo",
+      "url": "https://raw.githubusercontent.com/Abdess/retrobios/e9ef630b3afde71523b56c902bc79efda3abf4b4/bios/SNK/Neo%20Geo/sm1.sm1",
+      "destination": "/bios",
+      "files": [
+        { "name": "sm1.sm1", "size": 131072, "crc": "94416d67" }
+      ]
     }
   ]
 }
