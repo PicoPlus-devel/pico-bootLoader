@@ -6,6 +6,7 @@ pico-bootLoader is a bootloader for RP2350 boards. Its primary purpose is to
 host [a collection of retro-game emulators, arcade games and native ports of *Doom*,
 *Duke Nukem 3D*, *Quake II* and *Diablo*](#bootable-applications) on a single board and to let the user choose which one to run
 from an on-screen menu, without reconnecting the board to a computer.
+Besides HDMI, LCD screens are supported, starting with the [Fruit Jam Touch Deck](#fruit-jam-touch-deck-hw_config-19) and the [PicoPocket handhelds](#picopocket-and-picopocket-royale-hw_config-20).
 
 It runs on thirteen board configurations, each with its own ready-made binary — see
 [Supported hardware](#supported-hardware) for the file names:
