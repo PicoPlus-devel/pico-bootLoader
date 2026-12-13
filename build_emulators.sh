@@ -332,7 +332,7 @@ declare -A SCRIPTED_HWCONFIGS=(
 # Supported RP2350-ARM hwconfigs + descriptors from pico_shared/bld.sh case
 # statement. Configs 1, 2, 6, 11 are not Pico-2-only at the board level, but
 # we always pass -2 to bld.sh so they build for RP2350.
-HWCONFIGS=(1 2 5 6 7 8 9 13 14 15 17 18 19)
+HWCONFIGS=(1 2 5 6 7 8 9 13 14 15 17 18 19 20)
 declare -A HW_DESC=(
     [1]="Pimoroni Pico DV Demo Base"
     [2]="Adafruit DVI + MicroSD breakouts / custom PCB"
@@ -347,6 +347,7 @@ declare -A HW_DESC=(
     [17]="Pico Computer 3 (PC3)"
     [18]="WaveShare RP2350-PiZero on Liu Szuping's PCB (PIO USB)"
     [19]="Adafruit Fruit Jam with the Touch Deck 2.8\" LCD (PIO USB)"
+    [20]="PicoPocket and PicoPocket Royale handhelds (ST7789 LCD)"
 )
 # Hwconfigs that imply PIO USB (mirrors pico_shared/bld.sh).
 PIOUSB_CONFIGS=(7 8 9 14 18 19)
@@ -376,22 +377,32 @@ PIOUSB_CONFIGS=(7 8 9 14 18 19)
 # picoRoboCop2, picoBubbleBobble, picoToaplan, picoCPS1 and picoNamcoS1 are restricted to the same
 # eight boards for the same reason (a fixed 384 MHz); they also need PSRAM,
 # which they check at run time. See their buildAll.sh.
+#
+# The PicoPocket handhelds (20) have no PSRAM and only their own eight buttons. For now
+# only the emulators that read those buttons are built for them: NES, Genesis, PC Engine,
+# Game Boy, SMS/GG, Videopac, TI-99/4A and C64. Every other application excludes 20,
+# and so must picoNeoGeo when it is added here (it needs PSRAM).
 declare -A EXCLUDE_HWCONFIGS=(
     [picogenesisPlus]="7"
-    [picosnesPlus]="1 5 6 7 9"
-    [picoOutRun]="1 5 6 7 9"
-    [picoSalamander]="1 5 6 7 9"
-    [picoDDragon]="1 5 6 7 9"
-    [picoContra]="1 5 6 7 9"
-    [picoRastan]="1 5 6 7 9"
-    [picoTMNT]="1 5 6 7 9"
-    [picoSystem16]="1 5 6 7 9"
-    [picoRoboCop]="1 5 6 7 9"
-    [picoRoboCop2]="1 5 6 7 9"
-    [picoBubbleBobble]="1 5 6 7 9"
-    [picoToaplan]="1 5 6 7 9"
-    [picoCPS1]="1 5 6 7 9"
-    [picoNamcoS1]="1 5 6 7 9"
+    [picosnesPlus]="1 5 6 7 9 20"
+    [picoOutRun]="1 5 6 7 9 20"
+    [picoPhoenix]="20"
+    [picoMoonCresta]="20"
+    [picoGalagino]="20"
+    [picoDragonsLair]="20"
+    [pico1943]="20"
+    [picoSalamander]="1 5 6 7 9 20"
+    [picoDDragon]="1 5 6 7 9 20"
+    [picoContra]="1 5 6 7 9 20"
+    [picoRastan]="1 5 6 7 9 20"
+    [picoTMNT]="1 5 6 7 9 20"
+    [picoSystem16]="1 5 6 7 9 20"
+    [picoRoboCop]="1 5 6 7 9 20"
+    [picoRoboCop2]="1 5 6 7 9 20"
+    [picoBubbleBobble]="1 5 6 7 9 20"
+    [picoToaplan]="1 5 6 7 9 20"
+    [picoCPS1]="1 5 6 7 9 20"
+    [picoNamcoS1]="1 5 6 7 9 20"
 )
 
 die()  { echo "ERROR: $*" >&2; exit 1; }

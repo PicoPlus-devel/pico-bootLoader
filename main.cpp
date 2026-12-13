@@ -55,6 +55,10 @@
 #include "menu.h"
 #include "settings.h"
 #include "gamepad.h"
+#include "gpio_gamepad.h"
+#if LCD_ST7789
+#include "lcd_video_ext.h"
+#endif
 #include "nespad.h"
 #include "wiipad.h"
 #include "tusb.h"
@@ -841,6 +845,9 @@ uint32_t readPads(bool pace = true)
 #endif
     uint32_t btns = io::getCurrentGamePadState(0).buttons |
                     io::getCurrentGamePadState(1).buttons;
+#if FRENS_GPIO_GAMEPAD
+    btns |= io::readGpioGamePad();
+#endif
     // nespad_states_ext[] and wiipad_read() use their own bit layouts (wire
     // order / Wii nunchuk layout). Translate them into the same
     // io::GamePadState::Button bits the callers check via Btn::*.
@@ -1268,11 +1275,11 @@ static void applyDisplayMode(bool dvi)
 // --- Options menu (SELECT) --------------------------------------------------
 //
 // The picker's secondary screen: help, the text/graphical toggle, the display
-// mode (HSTX boards), attract mode and its history of games, BOOTSEL mode,
-// (where it is built in) USB drive mode, and the About window, which describes
-// the build and the board, its flash, SRAM, PSRAM and SD card. Same charcell
-// chrome and the same pump as showHelpScreen(); A applies the highlighted
-// entry, B or SELECT returns.
+// mode (HSTX boards), Invert colors (ST7789 LCD), attract mode and its history
+// of games, BOOTSEL mode, (where it is built in) USB drive mode, and the About
+// window, which describes the build and the board, its flash, SRAM, PSRAM and
+// SD card. Same charcell chrome and the same pump as showHelpScreen(); A
+// applies the highlighted entry, B or SELECT returns.
 
 enum OptionsResult {
     OPT_BACK,           // nothing the caller has to act on
@@ -1291,6 +1298,9 @@ enum OptionId {
     OPTID_BOOTSEL,
     OPTID_USB_DRIVE,
     OPTID_ABOUT,
+#if LCD_ST7789
+    OPTID_LCD_INVERT,
+#endif
 };
 
 // Help, Menu mode, [Display mode], Attract mode, Attract history, BOOTSEL, USB
@@ -1298,7 +1308,13 @@ enum OptionId {
 // without the display-mode row have the hint on row 17 and the save-failed
 // line on 19, HDMI builds move down by one entry (hint 19, save-failed 21).
 // Not on the LCD (HW_CONFIG 19): it has no HDMI or DVI signal to choose.
-#define OPT_MAX_ENTRIES (7 + FRENS_HDMI)
+// The ST7789 LCD (HW_CONFIG 20) has Invert colors in its place.
+#if LCD_ST7789
+#define OPT_LCD_ENTRIES 1
+#else
+#define OPT_LCD_ENTRIES 0
+#endif
+#define OPT_MAX_ENTRIES (7 + FRENS_HDMI + OPT_LCD_ENTRIES)
 
 #define OPT_FIRST_ROW  3    // first entry row; entries are two rows apart
 #define OPT_ROW_STEP   2
@@ -1333,6 +1349,7 @@ static const char *hwConfigName()
     case 17: return "Pico Computer 3";
     case 18: return "RP2350-PiZero Liu PCB";
     case 19: return "Fruit Jam Touch Deck";
+    case 20: return "PicoPocket";
     default: return "";
     }
 }
@@ -1682,6 +1699,11 @@ void drawOptionsScreen(const OptionId *ids, int count, int sel,
         case OPTID_BOOTSEL:    label = "Enter BOOTSEL mode"; break;
         case OPTID_USB_DRIVE:  label = "USB drive mode";     break;
         case OPTID_ABOUT:      label = "About";              break;
+#if LCD_ST7789
+        case OPTID_LCD_INVERT: label = "Invert colors";
+                               value = lcd_video_get_invert() ? "on" : "off";
+                               break;
+#endif
         }
         putText(OPT_LABEL_COL, row, label,
                 here ? COL_HELP_HDR : COL_FG, COL_BG);
@@ -1700,6 +1722,9 @@ void drawOptionsScreen(const OptionId *ids, int count, int sel,
     case OPTID_BOOTSEL:   hint = "Restart for flashing over USB"; break;
     case OPTID_USB_DRIVE: hint = "Show the SD card on your computer"; break;
     case OPTID_ABOUT:     hint = "Version, build, system and credits"; break;
+#if LCD_ST7789
+    case OPTID_LCD_INVERT: hint = "On when the colors look like a negative"; break;
+#endif
     }
     centerText(OPT_HINT_ROW, hint, COL_FG, COL_BG);
 
@@ -1745,6 +1770,9 @@ OptionsResult showOptionsScreen(sd_boot_ini_t *ini, bool *cfg_save_failed,
     ids[count++] = OPTID_MENU_MODE;
 #if FRENS_HDMI
     ids[count++] = OPTID_DISPLAY_MODE;
+#endif
+#if LCD_ST7789
+    ids[count++] = OPTID_LCD_INVERT;
 #endif
     ids[count++] = OPTID_ATTRACT;
     ids[count++] = OPTID_ATTRACT_HISTORY;
@@ -1885,6 +1913,17 @@ OptionsResult showOptionsScreen(sd_boot_ini_t *ini, bool *cfg_save_failed,
                 prev  = ~0u;    // swallow the press that dismissed it
                 dirty = true;
                 break;
+
+#if LCD_ST7789
+            case OPTID_LCD_INVERT:
+                // At once, and in /lcd.txt, which every emulator reads too. A failed
+                // write is non-fatal, as for the settings in /boot.txt.
+                lcd_video_set_invert(!lcd_video_get_invert());
+                LOG("Options -> invert colors %s", lcd_video_get_invert() ? "on" : "off");
+                *cfg_save_failed = !Frens::saveLcdSettings();
+                dirty = true;
+                break;
+#endif
             }
         }
     }

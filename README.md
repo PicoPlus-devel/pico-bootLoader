@@ -36,13 +36,15 @@ It runs on thirteen board configurations, each with its own ready-made binary �
 - [Waveshare RP2350-PiZero](https://www.waveshare.com/rp2350-pizero.htm) on the
   [PCB by Liu Szuping](#pcb-for-the-waveshare-rp2350-pizero-hw_config-18)
 - [Pico Computer 3](#pico-computer-3-hw_config-17)
+- The [PicoPocket and PicoPocket Royale](#picopocket-and-picopocket-royale-hw_config-20)
+  handhelds (Raspberry Pi Pico 2 versions)
 - [Raspberry Pi Pico 2 / Pico 2 W](https://www.raspberrypi.com/products/raspberry-pi-pico-2/),
   or a [Pimoroni Pico Plus 2](https://shop.pimoroni.com/products/pimoroni-pico-plus-2),
   on a [Pimoroni Pico DV Demo Base](https://shop.pimoroni.com/products/pimoroni-pico-dv-demo-base).
   The Demo Base is discontinued and may be hard to obtain.
 
 Every one of them reads its applications from an SD card, and all but the Fruit
-Jam with the Touch Deck output video over DVI/HDMI. RP2040 boards are not
+Jam with the Touch Deck and the PicoPocket handhelds output video over DVI/HDMI. RP2040 boards are not
 supported: the flash layout and the UF2 checks are RP2350-specific. The Olimex
 board is named after the RP2040 Pico it was designed for, but takes a Pico 2 in
 the same socket. The four PCBs are optional console-style carriers for boards
@@ -169,10 +171,12 @@ number names the SD-card folder the loader reads applications from
 | 17 | [Pico Computer 3](#pico-computer-3-hw_config-17) | `pico-bootLoader_PicoComputer3_arm.uf2` |
 | 18 | Waveshare RP2350-PiZero on the [PCB by Liu Szuping](#pcb-for-the-waveshare-rp2350-pizero-hw_config-18) | `pico-bootLoader_WaveShareRP2350PiZeroLiuPCB_arm_piousb.uf2` |
 | 19 | Adafruit Fruit Jam with the [Fruit Jam Touch Deck 2.8"](#fruit-jam-touch-deck-hw_config-19) | `pico-bootLoader_AdafruitFruitJamTouchDeck_arm_piousb.uf2` |
+| 20 | [PicoPocket and PicoPocket Royale](#picopocket-and-picopocket-royale-hw_config-20) handhelds | `pico-bootLoader_PicoPocket_arm.uf2` |
 | 1 | (Discontinued) Pimoroni Pico DV Demo Base (Pico 2 / Pico 2 W, Pimoroni Pico Plus 2) | `pico-bootLoader_PimoroniDVI_pico2_arm.uf2` |
 
 Video output is DVI/HDMI on all boards except HW_CONFIG 19, which uses the
-display of the Touch Deck. Boards whose video connector is wired
+display of the Touch Deck, and HW_CONFIG 20, which uses the display of the
+handheld. Boards whose video connector is wired
 to the RP2350 HSTX pins — HW_CONFIG 2, 5, 8, 13, 14, 15, 17 and 18 — drive it through the
 HSTX peripheral; the others use PicoDVI. A single SD card
 serves both kinds — artwork is cached in both pixel formats (see
@@ -298,6 +302,35 @@ applications in `/emu/19/`.
 - **USB drive mode.** Works as on the Fruit Jam. The USB-C port then appears on
   the computer as a drive as well as a serial port.
 - The touch screen and the buttons of the Touch Deck are not used.
+
+### PicoPocket and PicoPocket Royale (HW_CONFIG 20)
+
+The [PicoPocket and PicoPocket Royale](https://github.com/Megazoids-Hut/PicoPocket-Royale)
+are handhelds by Megazoid's Hut, built around a Raspberry Pi Pico 2, with a 320x240
+display, a D-pad, four buttons, a speaker and a microSD card slot. Both use
+`pico-bootLoader_PicoPocket_arm.uf2`, with the applications in `/emu/20/`. Only the
+Pico 2 (RP2350) versions of the handhelds are supported.
+
+- **Menu.** The text list and the artwork view work as on a monitor. On the handheld's
+  buttons X is START and Y is SELECT, so Y opens the options menu. The options menu
+  offers *Invert colors* instead of *Display mode*, and the About window names the video
+  back-end *LCD*.
+- **Colors.** The display of the PicoPocket (2 inch) needs its colors inverted, the
+  display of the PicoPocket Royale (2.8 inch) does not. Colors are not inverted by
+  default. *Invert colors* switches them at once and writes `INVERT=1` or `INVERT=0` to
+  `/lcd.txt` on the SD card. The emulators read the same file, and change it with
+  *Invert Colors* in their settings menu.
+- **Applications.** The emulators for the NES, Genesis, PC Engine, Game Boy, Master
+  System and Game Gear, Videopac, TI-99/4A and Commodore 64. The handhelds have no
+  PSRAM. The SNES emulator, the arcade games and the native ports are not built for
+  them, so the menu does not list them.
+- **Sound.** Through the speaker, and on the PicoPocket Royale also through the
+  headphone jack.
+- **Serial console.** The UART on GPIO 0 (TX) and GPIO 1 (RX) of the expansion
+  connector.
+
+Support for these handhelds was contributed by Gavin Knight
+([DynaMight1124](https://github.com/DynaMight1124)).
 
 ### Pico 2 W
 
@@ -989,7 +1022,8 @@ with UP / DOWN, confirm with A, and return with B.
 |---|---|
 | Help | Opens the help screen described under [On-screen help](#on-screen-help). |
 | Menu mode | Switches between the text list and the full-screen artwork view. The choice is written to `/boot.txt` and restored on the next boot. |
-| Display mode | Boards with HSTX video only, not the Fruit Jam Touch Deck. Switches the video signal between HDMI, which carries picture and sound, and DVI, which carries the picture only and suits monitors and TVs that do not accept an HDMI signal. The change takes effect at once; the choice is written to `/boot.txt` as `DISPLAY=` and restored on the next boot. Until a mode is chosen, the Murmulator M2 (HW_CONFIG 13) uses DVI and all other boards use HDMI. If the screen stays black, switch to DVI without a picture: in the menu, press SELECT and keep it held, then press A. The order matters: if A is pressed first, the selected application starts instead. Applications started from the menu use the same display mode: before an emulator or arcade game starts, the menu sets the *Display Mode* in that application's own settings file to match (in DVI also its *External Audio*, as DVI carries no sound), and Doom, Duke Nukem 3D, Quake II and Diablo read the mode from `/boot.txt`. A mode changed inside an application applies until the next start from the menu. ColecoVision keeps the mode it was built with. |
+| Display mode | Boards with HSTX video only, not the Fruit Jam Touch Deck or the PicoPocket handhelds. Switches the video signal between HDMI, which carries picture and sound, and DVI, which carries the picture only and suits monitors and TVs that do not accept an HDMI signal. The change takes effect at once; the choice is written to `/boot.txt` as `DISPLAY=` and restored on the next boot. Until a mode is chosen, the Murmulator M2 (HW_CONFIG 13) uses DVI and all other boards use HDMI. If the screen stays black, switch to DVI without a picture: in the menu, press SELECT and keep it held, then press A. The order matters: if A is pressed first, the selected application starts instead. Applications started from the menu use the same display mode: before an emulator or arcade game starts, the menu sets the *Display Mode* in that application's own settings file to match (in DVI also its *External Audio*, as DVI carries no sound), and Doom, Duke Nukem 3D, Quake II and Diablo read the mode from `/boot.txt`. A mode changed inside an application applies until the next start from the menu. ColecoVision keeps the mode it was built with. |
+| Invert colors | PicoPocket handhelds (HW_CONFIG 20) only, in place of *Display mode*. Inverts the colors of the display at once, for the PicoPocket's 2-inch display. The choice is written to `/lcd.txt` as `INVERT=` and also applies to the emulators. |
 | Attract mode | Switches [attract mode](#attract-mode) on or off. The choice is written to `/boot.txt` as `ATTRACT=` and restored on the next boot. It is on until switched off. |
 | Attract history | Shows how many files the emulators keep in `/attract` to remember which games [attract mode](#attract-mode) has shown. A deletes them, so every emulator starts new rounds of games. Folders inside `/attract` and read-only files are left in place. The order of the applications is not affected; it starts anew when the board is switched off. |
 | Enter BOOTSEL mode | Restarts the board into the RP2350 ROM bootloader, where it appears on a computer as a drive named `RP2350`. Copy a `.uf2` onto it to update the bootloader itself, or reset the board to return to the menu. |

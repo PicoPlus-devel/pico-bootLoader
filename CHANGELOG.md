@@ -12,7 +12,7 @@ rights to them is your responsibility.
 
 ## Next release
 
-### New board
+### New boards
 
 The **Adafruit Fruit Jam** with the **[Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562)**
 (HW_CONFIG 19), whose display is used instead of a monitor. It has its own
@@ -21,6 +21,14 @@ folder on the card, `/emu/19/`, with the emulators, the arcade games, *Doom*,
 *Duke Nukem 3D*, *Quake II* and *Diablo*. *ColecoVision* does not run on it yet.
 Sound comes from the speaker or the headphone jack of the Fruit Jam. See
 [Fruit Jam Touch Deck](https://github.com/PicoPlus-devel/pico-bootLoader#fruit-jam-touch-deck-hw_config-19).
+
+The **PicoPocket** and **PicoPocket Royale** handhelds (HW_CONFIG 20), Raspberry
+Pi Pico 2 versions. They have their own loader, `pico-bootLoader_PicoPocket_arm.uf2`,
+and their own folder on the card, `/emu/20/`, with the emulators for the NES,
+Genesis, PC Engine, Game Boy, Master System and Game Gear, Videopac, TI-99/4A and
+Commodore 64. If the colors look wrong, switch on *Invert colors* in the options
+menu. See
+[PicoPocket and PicoPocket Royale](https://github.com/PicoPlus-devel/pico-bootLoader#picopocket-and-picopocket-royale-hw_config-20).
 
 ### Changes
 
