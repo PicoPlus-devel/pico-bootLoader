@@ -34,7 +34,8 @@
 
 #define WM_APP_LOG      (WM_APP + 1)   /* lParam: malloc'd text */
 #define WM_APP_SET      (WM_APP + 2)   /* wParam: set, lParam: number of sets */
-#define WM_APP_STATUS   (WM_APP + 3)   /* wParam: row, lParam: files current, -1 for no card */
+#define WM_APP_STATUS   (WM_APP + 3)   /* wParam: row, lParam: files current, -1 for no card;
+                                          for a metadata pack, ua_pack_state() */
 #define WM_APP_DONE     (WM_APP + 4)   /* wParam: job kind, lParam: exit status */
 #define WM_APP_CONFIG   (WM_APP + 5)   /* lParam: malloc'd fetched */
 #define WM_APP_BYTES    (WM_APP + 6)   /* wParam: done, lParam: total, -1 when unknown */
@@ -103,16 +104,22 @@ static const struct {
     int id, how;
 } anchors[] = {
     { IDC_SD, GROW_X },          { IDC_SD_BROWSE, MOVE_X },  { IDC_ZIPS, GROW_X },
-    { IDC_ZIPS_BROWSE, MOVE_X }, { IDC_SETS, GROW_X },       { IDC_LOG, GROW_X | GROW_Y },
-    { IDC_FILES, GROW_X | GROW_Y }, { IDC_SHOWLOG, MOVE_X }, { IDC_STATUS, MOVE_Y | GROW_X },
+    { IDC_ZIPS_BROWSE, MOVE_X }, { IDC_SETS, GROW_X | GROW_Y }, { IDC_LOG, GROW_X | MOVE_Y },
+    { IDC_FILES, GROW_X | MOVE_Y }, { IDC_SHOWLOG, MOVE_X | MOVE_Y }, { IDC_STATUS, MOVE_Y | GROW_X },
     { IDC_PROGRESS, MOVE_Y | GROW_X }, { IDOK, MOVE_X | MOVE_Y }, { IDCANCEL, MOVE_X | MOVE_Y },
-    { IDC_NOTICE, GROW_X },
+    { IDC_NOTICE, GROW_X },      { IDC_DOWNLOAD, MOVE_Y },   { IDC_DRYRUN, MOVE_Y },
+    { IDC_VIEW_LABEL, MOVE_Y },
 };
 #define NANCHORS ((int)(sizeof anchors / sizeof anchors[0]))
 
 /* What cannot be changed during a run, or without a configuration. */
-static const int inputs[] = { IDC_SD,         IDC_SD_BROWSE, IDC_ZIPS,     IDC_ZIPS_BROWSE,
-                              IDC_SELECT_ALL, IDC_SETS,      IDC_DOWNLOAD, IDC_DRYRUN };
+static const int inputs[] = { IDC_SD,           IDC_SD_BROWSE,   IDC_ZIPS,        IDC_ZIPS_BROWSE,
+                              IDC_SELECT_ALL,   IDC_SELECT_PACKS, IDC_SELECT_ROMS, IDC_SELECT_BIOS,
+                              IDC_SETS,         IDC_DOWNLOAD,    IDC_DRYRUN };
+
+/* The tick boxes above the list, each for a group of rows; see in_selection(). */
+static const int select_boxes[] = { IDC_SELECT_ALL, IDC_SELECT_PACKS, IDC_SELECT_ROMS, IDC_SELECT_BIOS };
+#define NSELECT ((int)(sizeof select_boxes / sizeof select_boxes[0]))
 
 static struct {
     HWND dlg;
@@ -194,6 +201,28 @@ static int set_needs_rights(int what)
     return what != ROW_ARCHIVE && (app.cfg.cores[what].bios || !app.cfg.cores[what].url);
 }
 
+static int set_is_pack(int what)
+{
+    return what != ROW_ARCHIVE && app.cfg.cores[what].pack;
+}
+
+/* Those and the metadata packs, which are large, are only installed when ticked. */
+static int set_starts_unticked(int what)
+{
+    return set_needs_rights(what) || set_is_pack(what);
+}
+
+/* The group a row is sorted into: the rows that start ticked, BIOS, the metadata
+   packs, then the ROM sets, which are many. */
+enum { GROUP_TICKED, GROUP_BIOS, GROUP_PACKS, GROUP_ROMS };
+
+static int set_group(int what)
+{
+    if (set_needs_rights(what))
+        return app.cfg.cores[what].bios ? GROUP_BIOS : GROUP_ROMS;
+    return set_is_pack(what) ? GROUP_PACKS : GROUP_TICKED;
+}
+
 static const char *set_name(int what)
 {
     return what == ROW_ARCHIVE ? app.cfg.sd_name : app.cfg.cores[what].bios ? "BIOS" : app.cfg.cores[what].name;
@@ -204,13 +233,13 @@ static int compare_rows(const void *pa, const void *pb)
     int a = *(const int *)pa, b = *(const int *)pb;
     if (a == ROW_ARCHIVE || b == ROW_ARCHIVE)
         return (b == ROW_ARCHIVE) - (a == ROW_ARCHIVE);
-    int group = set_needs_rights(a) - set_needs_rights(b);
+    int group = set_group(a) - set_group(b);
     int name = group ? 0 : _stricmp(set_name(a), set_name(b));
     return group ? group : name ? name : a - b;
 }
 
-/* The archive comes first, then the other rows that start ticked, then the rest, the
-   last two groups each sorted by name. app.order gives for each row ROW_ARCHIVE or an
+/* The archive comes first, then the other rows that start ticked, then BIOS, the
+   metadata packs and the ROM sets, the groups each sorted by name. app.order gives for each row ROW_ARCHIVE or an
    index in cfg.cores, the first BIOS file for their row. The order in the configuration
    is the order of installing, which stays. */
 static void sort_rows(void)
@@ -255,6 +284,11 @@ static const char *row_id(int row)
 static int needs_rights(int row)
 {
     return set_needs_rights(app.order[row]);
+}
+
+static int is_pack_row(int row)
+{
+    return set_is_pack(app.order[row]);
 }
 
 /* ------------------------------------------------------------------------- */
@@ -482,7 +516,8 @@ static unsigned __stdcall worker(void *arg)
             int first, n, current = 0;
             row_sets(r, &first, &n);
             for (int i = first; i < first + n && card && !app.cancel; i++)
-                current += ua_count_current(&app.cfg.cores[i], j->sd);
+                current += app.cfg.cores[i].pack ? ua_pack_state(&app.cfg.cores[i], j->sd)
+                                                 : ua_count_current(&app.cfg.cores[i], j->sd);
             PostMessageW(app.dlg, WM_APP_STATUS, r, card ? current : -1);
         }
     } else if (j->kind == JOB_CONFIG) {
@@ -885,17 +920,30 @@ static int checked_sets(void)
     return n;
 }
 
-/* Select all is about the sets: the archive's row has its own default. */
-static int in_select_all(int row)
+/* The rows a tick box above the list ticks and unticks. Select all is about the sets:
+   the archive's row has its own default. The others are about one group each. */
+static int in_selection(int box, int row)
 {
-    return !is_archive_row(row);
+    if (is_archive_row(row))
+        return 0;
+    int group = set_group(app.order[row]);
+    switch (box) {
+    case IDC_SELECT_PACKS:
+        return group == GROUP_PACKS;
+    case IDC_SELECT_ROMS:
+        return group == GROUP_ROMS;
+    case IDC_SELECT_BIOS:
+        return group == GROUP_BIOS;
+    default:
+        return 1;
+    }
 }
 
-static void select_all_counts(int *ticked, int *all)
+static void selection_counts(int box, int *ticked, int *all)
 {
     *ticked = *all = 0;
     for (int r = 0; r < row_count(); r++) {
-        if (in_select_all(r)) {
+        if (in_selection(box, r)) {
             (*all)++;
             *ticked += ListView_GetCheckState(item(IDC_SETS), r) != 0;
         }
@@ -939,12 +987,18 @@ static void update_buttons(void)
                 ticked > 0 &&
                 (GetWindowTextLengthW(item(IDC_ZIPS)) > 0 || may_download());
     EnableWindow(item(IDOK), ready);
-    int selected = 0, all = 0;
-    if (app.cfg_ok)
-        select_all_counts(&selected, &all);
-    CheckDlgButton(app.dlg, IDC_SELECT_ALL, !selected        ? BST_UNCHECKED
-                                            : selected < all ? BST_INDETERMINATE
-                                                             : BST_CHECKED);
+    /* Each tick box shows whether its rows are ticked, all, some or none. One for a
+       group the configuration does not have is disabled. */
+    for (int i = 0; i < NSELECT; i++) {
+        int box = select_boxes[i], selected = 0, all = 0;
+        if (app.cfg_ok)
+            selection_counts(box, &selected, &all);
+        CheckDlgButton(app.dlg, box, !selected        ? BST_UNCHECKED
+                                     : selected < all ? BST_INDETERMINATE
+                                                      : BST_CHECKED);
+        if (box != IDC_SELECT_ALL)
+            EnableWindow(item(box), all > 0 && IsWindowEnabled(item(IDC_SELECT_ALL)));
+    }
 }
 
 static void set_running(int running)
@@ -1043,6 +1097,13 @@ static void set_status(int row, int current)
     int first, n, total = 0;
     if (is_archive_row(row))
         return;
+    if (is_pack_row(row)) {
+        if (current >= 0)
+            wcscpy(text, current == 2 ? L"Up to date" : current == 1 ? L"Update available"
+                                                                     : L"Not installed");
+        ListView_SetItemText(item(IDC_SETS), row, 3, text);
+        return;
+    }
     row_sets(row, &first, &n);
     for (int i = first; i < first + n; i++)
         total += app.cfg.cores[i].nfiles;
@@ -1532,7 +1593,7 @@ static void row_texts(int row, char **name, char **zips, char **dest)
     row_sets(row, &first, &n);
     const ua_core *c = &app.cfg.cores[first];
     if (!c->bios) {
-        size_t len = 1;
+        size_t len = 32;
         for (int z = 0; z < c->nzips; z++)
             len += strlen(c->zips[z]) + 2;
         *zips = calloc(1, len);
@@ -1541,6 +1602,9 @@ static void row_texts(int row, char **name, char **zips, char **dest)
                 strcat(*zips, ", ");
             strcat(*zips, c->zips[z]);
         }
+        /* A pack is large: its size helps to decide. */
+        if (c->pack)
+            snprintf(*zips + strlen(*zips), 32, ", %lld MB", (c->pack_size + 1048575) / 1048576);
         *name = _strdup(c->name);
         *dest = _strdup(c->dest_shown);
         return;
@@ -1575,9 +1639,9 @@ static int in_ids(char **ids, const char *id)
     return 0;
 }
 
-/* One row per set, and one for all BIOS files. BIOS files and ROM sets are only
-   installed when the user ticks them, and no choice is stored, so they start
-   unticked; the archive and game data start ticked. A row in seen was on the screen
+/* One row per set, and one for all BIOS files. BIOS files, ROM sets and metadata
+   packs are only installed when the user ticks them, and no choice is stored, so
+   they start unticked; the archive and game data start ticked. A row in seen was on the screen
    before the configuration changed, and stays as it was: ticked, if it is in ticked. */
 static void fill_sets(char **ticked, char **seen)
 {
@@ -1593,7 +1657,7 @@ static void fill_sets(char **ticked, char **seen)
         ListView_InsertItem(lv, &it);
         ListView_SetItemText(lv, r, 1, wzips);
         ListView_SetItemText(lv, r, 2, wdest);
-        int tick = in_ids(seen, row_id(r)) ? in_ids(ticked, row_id(r)) : !needs_rights(r);
+        int tick = in_ids(seen, row_id(r)) ? in_ids(ticked, row_id(r)) : !set_starts_unticked(app.order[r]);
         if (is_archive_row(r) && !app.archive_touched)
             tick = 1;
         ListView_SetCheckState(lv, r, tick);
@@ -1723,6 +1787,31 @@ static void layout(void)
     size_file_columns();
 }
 
+/* The window starts at its smallest size, which fits small screens. When the screen
+   has room, it is made taller, by at most GROW_LIST dialog units and to at most nine
+   tenths of the work area; the list takes the height and shows more rows. */
+#define GROW_LIST 112
+
+static void grow_to_screen(void)
+{
+    RECT want = { 0, 0, 0, GROW_LIST }, wr;
+    MONITORINFO mi;
+    memset(&mi, 0, sizeof mi);
+    mi.cbSize = sizeof mi;
+    MapDialogRect(app.dlg, &want);
+    GetWindowRect(app.dlg, &wr);
+    if (!GetMonitorInfoW(MonitorFromWindow(app.dlg, MONITOR_DEFAULTTONEAREST), &mi))
+        return;
+    int work = mi.rcWork.bottom - mi.rcWork.top, h = wr.bottom - wr.top;
+    int grow = work * 9 / 10 - h;
+    if (grow > want.bottom)
+        grow = want.bottom;
+    if (grow <= 0)
+        return;
+    SetWindowPos(app.dlg, NULL, wr.left, mi.rcWork.top + (work - h - grow) / 2, wr.right - wr.left,
+                 h + grow, SWP_NOZORDER | SWP_NOACTIVATE);
+}
+
 static void init_dialog(HWND dlg)
 {
     app.dlg = dlg;
@@ -1788,6 +1877,7 @@ static void init_dialog(HWND dlg)
     update_buttons();
     check_card();
     app.ready = 1;
+    grow_to_screen();
 }
 
 static INT_PTR CALLBACK dlg_proc(HWND dlg, UINT msg, WPARAM wp, LPARAM lp)
@@ -1824,11 +1914,15 @@ static INT_PTR CALLBACK dlg_proc(HWND dlg, UINT msg, WPARAM wp, LPARAM lp)
             update_buttons();
             return TRUE;
         case IDC_SELECT_ALL:
+        case IDC_SELECT_PACKS:
+        case IDC_SELECT_ROMS:
+        case IDC_SELECT_BIOS:
+            /* Ticks the rows of the box when not all of them are, else unticks them. */
             if (HIWORD(wp) == BN_CLICKED) {
-                int selected, all;
-                select_all_counts(&selected, &all);
+                int box = LOWORD(wp), selected, all;
+                selection_counts(box, &selected, &all);
                 for (int r = 0; r < row_count(); r++)
-                    if (in_select_all(r))
+                    if (in_selection(box, r))
                         ListView_SetCheckState(item(IDC_SETS), r, selected < all);
             }
             return TRUE;

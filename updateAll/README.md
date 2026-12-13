@@ -1,6 +1,6 @@
 # updateAll
 
-`updateAll` installs arcade ROM sets on the SD card of a pico-bootLoader console or of a standalone arcade application. It takes MAME ROM zips from a folder, downloads the zips that are not in it from the configured databases, and extracts each set into the folder on the SD card where its application looks for it. It also installs the freely distributed shareware and demo data of the ported games *Doom*, *Duke Nukem 3D*, *Quake II* and *Diablo*, and the assets of the DevilutionX engine that *Diablo* runs on, see [Game data](#game-data), and the BIOS files that the emulators need, see [BIOS files](#bios-files). On a pico-bootLoader card it also reports a newer SD-card archive and installs it, see [SD-card archive](#sd-card-archive).
+`updateAll` installs arcade ROM sets on the SD card of a pico-bootLoader console or of a standalone arcade application. It takes MAME ROM zips from a folder, downloads the zips that are not in it from the configured databases, and extracts each set into the folder on the SD card where its application looks for it. It also installs the freely distributed shareware and demo data of the ported games *Doom*, *Duke Nukem 3D*, *Quake II* and *Diablo*, and the assets of the DevilutionX engine that *Diablo* runs on, see [Game data](#game-data), and the BIOS files that the emulators need, see [BIOS files](#bios-files), and the box art and game information that the file browsers of the emulators show, see [Metadata packs](#metadata-packs). On a pico-bootLoader card it also reports a newer SD-card archive and installs it, see [SD-card archive](#sd-card-archive).
 
 The ROM sets are copyright of their manufacturers and are not included. The shipped `updateAll.json` configures one download database, [ArcadeROMsDB_MiSTer](https://github.com/zakk4223/ArcadeROMsDB_MiSTer), a third-party database that is not part of this project, so zips that are not in the zip folder are downloaded from it by default. The user is responsible for holding the rights to the ROM sets, whether they are supplied as zips or downloaded. The same holds for the BIOS files, which are copyright of their manufacturers as well and are downloaded from the third-party sources listed under [BIOS files](#bios-files). They are installed only when **BIOS** is ticked in the Windows program, when the question of the script is answered with yes, or with `--core bios` or `--all` (Python), or `-Core bios` or `-All` (PowerShell). To use only zips you supply, untick **Download missing files** in the Windows program, pass `--no-download` (Python) or `-NoDownload` (PowerShell), or set `"databases": []` in `updateAll.json` and remove its `config_url`; see [Download databases](#download-databases).
 
@@ -198,6 +198,24 @@ The BIOS files are listed under `bios` in `updateAll.json`, one entry for each d
 
 The files are installed under the names the applications look for. The Videopac, PC Engine CD and Genesis emulators recognise a BIOS by its contents rather than by its name, so a BIOS already in `/bios` under another name is used as well. pico-c64 also finds its ROMs in `/roms/C64/bios`, `/bios/c64` and `/roms/bios`; a copy in either of the first two is used before the one in `/bios`.
 
+## Metadata packs
+
+| ID | System | Download | SD card folder |
+| --- | --- | --- | --- |
+| `metadata_gb` | Game Boy | `GBMetadata.zip` from the [pico-peanutGB](https://github.com/PicoPlus-devel/pico-peanutGB/releases/tag/v0.17.1) release v0.17.1, 263 MB, 16,778 files | `/Metadata/GB` |
+| `metadata_md` | Genesis / Mega Drive | `GenesisPlusMetadata.zip` from the [pico-genesisPlus](https://github.com/PicoPlus-devel/pico-genesisPlus/releases/tag/v0.21) release v0.21, 180 MB, 8,312 files | `/Metadata/MD` |
+| `metadata_nes` | NES | `PicoNesMetadata.zip` from the [pico-infonesPlus](https://github.com/PicoPlus-devel/pico-infonesPlus/releases/tag/v0.56.1) release v0.56.1, 94 MB, 7,972 files | `/Metadata/NES` |
+| `metadata_o2e` | Videopac | `O2EMetadata.zip` from the [pico-pacPlus](https://github.com/PicoPlus-devel/pico-pacPlus/releases/tag/v0.7) release v0.7, 23 MB, 148 files | `/Metadata/O2E` |
+| `metadata_pce` | PC Engine | `PCEMetadata.zip` from the [pico-pcePlus](https://github.com/PicoPlus-devel/pico-pcePlus/releases/tag/v0.10) release v0.10, 34 MB, 1,327 files | `/Metadata/PCE` |
+| `metadata_sms` | Master System and Game Gear | `SMSPlusMetadata.zip` from the [pico-smsplus](https://github.com/PicoPlus-devel/pico-smsplus/releases/tag/v0.35.1) release v0.35.1, 85 MB, 5,406 files | `/Metadata/SMS` |
+| `metadata_snes` | SNES | `SNESMetadata.zip` from the [pico-snesPlus](https://github.com/PicoPlus-devel/pico-snesPlus/releases/tag/v0.12) release v0.12, 64 MB, 9,739 files | `/Metadata/SNES` |
+
+The packs hold the box art and game information that the file browsers of the emulators show when **START** is pressed, and the box art of the screensaver; see the pico-bootLoader README. Each pack is the metadata zip that an emulator attaches to its releases, downloaded from the release that its entry names.
+
+A pack is installed as a whole, like the SD-card archive: its files are found in the zip itself, and the pack writes nowhere but in its folder. A zip that holds a file outside that folder, or a name that could lead outside the card, is rejected as a whole. Files with the correct size and CRC32 are left as they are, others are replaced, and files that are not part of the pack, such as box art of your own under another name, are not changed. A download, and a zip of that name already in the zip folder, must have the size and the SHA-256 that the entry gives; a zip in the zip folder that does not is downloaded again. `pack.txt` in the folder of the pack, for example `/Metadata/GB/pack.txt`, names the zip that was installed and its SHA-256, and is written last, once the whole pack was installed. A pack whose `pack.txt` names the zip and the SHA-256 of the configuration is up to date, and is not downloaded again. The zips keep their names from one release of an emulator to the next, so a newer one is told apart by its SHA-256. To install a pack again, delete its `pack.txt`.
+
+The packs are large, so they are installed only when ticked in the Windows program, when the question of the script is answered with yes, or with `--core` or `--all`. `--core metadata` or `-Core metadata` selects all of them.
+
 ## Windows program
 
 `updateAll.exe` is a single file of about 300 KB. It needs no installation and no runtime, and runs on Windows 10 and 11. The SD-card archive of pico-bootLoader holds it in the `updateAll` folder, next to `emu`.
@@ -205,7 +223,7 @@ The files are installed under the names the applications look for. The Videopac,
 1. Start `updateAll.exe`. The SD card is selected for you: the card the program was started from, or else the first removable drive that holds a pico-bootLoader card (an `emu` folder), or else the first removable drive.
 2. Under **SD card**, choose another card if needed. Any existing folder can be chosen instead.
 3. Under **Zip folder**, choose the folder with the MAME zips you already have, if any. When **Download missing files** is ticked, which it is by default, zips that are not in the folder are downloaded from the configured databases, and game data from its own address; without a zip folder they are downloaded into a temporary folder that is removed afterwards.
-4. Tick the sets to install. At every start, **SD card files** and the game data of the ported games are ticked, and the ROM sets and **BIOS** are not, as the program stores no choices. **SD card files** is the first row, followed by the game data and then the ROM sets and **BIOS**, each of these two groups sorted by name. **Select all** ticks or unticks all sets at once, apart from **SD card files**, and shows a mixed state when only some are ticked. The BIOS files of all emulators are one row, **BIOS**. The row **SD card files** is the SD-card archive. The **Status** column shows which sets are already complete on the card. A line above the list reports a newer SD-card archive, see [SD-card archive](#sd-card-archive).
+4. Tick the sets to install. At every start, **SD card files** and the game data of the ported games are ticked, and the ROM sets, the metadata packs and **BIOS** are not, as the program stores no choices. **SD card files** is the first row, followed by the game data, **BIOS**, the metadata packs and the ROM sets, each group sorted by name. The **Zip** column of a metadata pack gives its size. **Select all** ticks or unticks all sets at once, apart from **SD card files**, and shows a mixed state when only some are ticked. **Select metadata**, **Select arcade** and **Select BIOS** do the same for the metadata packs, the ROM sets and the **BIOS** row. The list is made taller when the screen has room, and takes the extra height when the window is resized. The BIOS files of all emulators are one row, **BIOS**. The row **SD card files** is the SD-card archive. The **Status** column shows which sets are already complete on the card, and for a metadata pack whether the card holds this pack, an older one or none. A line above the list reports a newer SD-card archive, see [SD-card archive](#sd-card-archive).
 5. Select **Install**. When BIOS files or ROM sets are ticked, the program first warns that they are copyright of their manufacturers and that holding the rights to them is your responsibility, and asks whether to continue, with **No** as the default. Game data does not lead to this warning. The list of files shows each file that is downloaded or installed, with its own progress bar and its result; a set that is already complete on the card is not listed. The bar at the bottom shows the progress of the whole run. Each set has an equal share of it, so a large download moves it slowly. **Show log** switches between the list and the log, which holds the same report as the scripts. **Dry run** reports what would be downloaded and written without doing it. **Cancel** stops a run: a download in progress is abandoned, and files already written stay on the card.
 
 The program reads the latest configuration from this repository when it starts; until it has, **Install** is unavailable. When it cannot be read, the program uses an `updateAll.json` that is next to it, and its built-in copy otherwise. The line `Configuration:` in the log shows which one is used. Apart from the sets and the SD-card archive on the card, downloaded files in the zip folder and its temporary folder, and a new version of itself, it writes nothing: no settings, no registry entries.
@@ -240,7 +258,7 @@ Windows PowerShell 5.1 or PowerShell 7:
 
 `--sd` is the root of the SD card. The sets are written below it, for example to `E:\roms\ORUN`. Any existing folder can be given instead of a card, for example `C:\temp\test` to inspect the result first.
 
-Without `--core` or `--all`, the script asks whether to install the BIOS files, the arcade ROM sets and the game data, one question for each. The default is no for the BIOS files and the ROM sets, and yes for the game data when the script runs at a terminal. It states first that the ROM sets and BIOS files are copyright of their manufacturers, and that holding the rights to them is your responsibility. The answers are not stored. On a card without an `emu` folder it first asks whether to install the SD-card archive, with yes as the default, or no when the folder holds other files, about which it warns. Without a terminal, every default is no, so a run that nobody attends only installs a newer archive on a card with an `emu` folder; answers on its standard input still count. `--core` and `--all` ask nothing.
+Without `--core` or `--all`, the script asks whether to install the BIOS files, the arcade ROM sets, the game data and the metadata packs, one question for each. The default is no for the BIOS files, the ROM sets and the metadata packs, and yes for the game data when the script runs at a terminal. It states first that the ROM sets and BIOS files are copyright of their manufacturers, and that holding the rights to them is your responsibility. The answers are not stored. On a card without an `emu` folder it first asks whether to install the SD-card archive, with yes as the default, or no when the folder holds other files, about which it warns. Without a terminal, every default is no, so a run that nobody attends only installs a newer archive on a card with an `emu` folder; answers on its standard input still count. `--core` and `--all` ask nothing.
 
 If Windows refuses to run the script because it is not signed, start it with `powershell -ExecutionPolicy Bypass -File .\updateAll.ps1 -Zips D:\MAME\roms -Sd E:\`.
 
@@ -248,7 +266,7 @@ If Windows refuses to run the script because it is not signed, start it with `po
 | --- | --- | --- |
 | `--sd DIR` | `-Sd DIR` | Root of the SD card. Required. |
 | `--zips DIR` | `-Zips DIR` | Folder with MAME zips you already have. Downloaded zips and game data are kept here as well; it is created if necessary. Without it, they are downloaded into a temporary folder that is removed after the run. Required when nothing is to be downloaded. |
-| `--core ID[,ID]` | `-Core ID[,ID]` | Install only these sets, without asking; `bios` stands for all BIOS files, and `sdcard` for the SD-card archive. Without this or `--all`, the script asks, and installs the archive on a card with an `emu` folder. |
+| `--core ID[,ID]` | `-Core ID[,ID]` | Install only these sets, without asking; `bios` stands for all BIOS files, `metadata` for all metadata packs, and `sdcard` for the SD-card archive. Without this or `--all`, the script asks, and installs the archive on a card with an `emu` folder. |
 | `--all` | `-All` | Install all configured sets without asking, and the archive on a card with an `emu` folder. |
 | `--db SRC[,SRC]` | `-Database SRC[,SRC]` | Download databases to use in addition to those in the configuration: URLs or files. |
 | `--no-download` | `-NoDownload` | Use only the files already in the zip folder. |
@@ -433,6 +451,8 @@ The fields are those of a set, except:
 | `uf2` | Optional. `{ "address": "0x10200000", "family": "0xe48bff58" }`: the download is one binary file, installed as a UF2 image of it at that flash address with that family ID, as `picotool uf2 convert -t bin -o <address> --family <family>` writes it. The `files` entry gives the name, size and CRC32 of the image. |
 | `files` | As for a set, but a name may include subfolders of `destination`, separated with `/`, such as `baseq2/pak0.pak`. |
 
+`tools/updateall_data_entry.py` makes such an entry from the zip it installs, with the size and CRC32 of every file, and puts it into `updateAll.json`, in place of an entry of the same id; its first lines describe its use.
+
 ## Adding BIOS files
 
 BIOS files are added to `bios`, a list next to `data`. Copies of updateAll older than the list skip it. Its entries have the fields of game data, see [Adding game data](#adding-game-data), and two more fields of a file build it from the download instead of taking it as it is:
@@ -459,6 +479,41 @@ BIOS files are added to `bios`, a list next to `data`. Copies of updateAll older
 | `parts` | Optional. Names of entries of the zip, for example `["fdc_dsr.u26", "fdc_dsr.u27"]`: the file is these entries joined in this order. Each is looked up by name, ignoring case, at the root of the zip first and then in its subfolders. |
 
 An entry uses `offset` or `parts`, not both, and neither together with `uf2`. In `cores` and `data` both fields are ignored. The id `bios` is reserved for the set of all BIOS files.
+
+## Adding metadata packs
+
+Metadata packs are added to `packs`, a list next to `data`. Copies of updateAll older than the list skip it.
+
+```json
+"packs": [
+  {
+    "id": "metadata_gb",
+    "name": "Game Boy metadata",
+    "set": "box art and game information, pico-peanutGB v0.17.1",
+    "url": "https://github.com/PicoPlus-devel/pico-peanutGB/releases/download/v0.17.1/GBMetadata.zip",
+    "size": 275367470,
+    "sha256": "c9c3f86350646693ec21692ba78d92ca26a86a140aa2df82c9bd6c57d361bc8d",
+    "folder": "/Metadata/GB"
+  }
+]
+```
+
+| Field | Meaning |
+| --- | --- |
+| `id`, `name`, `set` | As for a set. The id `metadata` is reserved for the set of all packs. |
+| `url` | Where the zip is downloaded from. The last part of the URL is the name of the zip in the zip folder and in `pack.txt`. |
+| `size` | The size of the zip in bytes, which a download must have. |
+| `sha256` | The SHA-256 of the zip, which a download must have, and which `pack.txt` records. |
+| `folder` | The folder on the card that the pack writes into. The zip holds the files under that path, for example `Metadata/GB/Images/...`. |
+
+The entries are not written by hand. `tools/metadata_packs.py` takes, for each emulator, the newest release that holds its metadata zip, and writes the URL of the zip in that release, its size and the SHA-256 that GitHub gives for it into the list:
+
+```sh
+python3 tools/metadata_packs.py --config updateAll/updateAll.json
+python3 tools/metadata_packs.py --check <folder with the zips>
+```
+
+An entry names one release, so a newer metadata zip reaches updateAll only when the script is run again after that release. `--check` compares the zips in a folder, such as the upload folder of the build server, with the releases, and checks that every file of a zip lies in its folder on the card, with a name that updateAll accepts.
 
 ## Building the Windows program
 

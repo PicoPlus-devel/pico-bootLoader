@@ -3119,6 +3119,71 @@
       ]
     }
   ],
+  "packs": [
+    {
+      "id": "metadata_gb",
+      "name": "Game Boy metadata",
+      "set": "box art and game information, pico-peanutGB v0.17.1",
+      "url": "https://github.com/PicoPlus-devel/pico-peanutGB/releases/download/v0.17.1/GBMetadata.zip",
+      "size": 275367470,
+      "sha256": "c9c3f86350646693ec21692ba78d92ca26a86a140aa2df82c9bd6c57d361bc8d",
+      "folder": "/Metadata/GB"
+    },
+    {
+      "id": "metadata_md",
+      "name": "Genesis metadata",
+      "set": "box art and game information, pico-genesisPlus v0.21",
+      "url": "https://github.com/PicoPlus-devel/pico-genesisPlus/releases/download/v0.21/GenesisPlusMetadata.zip",
+      "size": 188072645,
+      "sha256": "95ae528c5a0ca61f86d9f8a544136fd443492a09de05883a3b9e8cb793786bb8",
+      "folder": "/Metadata/MD"
+    },
+    {
+      "id": "metadata_nes",
+      "name": "NES metadata",
+      "set": "box art and game information, pico-infonesPlus v0.56.1",
+      "url": "https://github.com/PicoPlus-devel/pico-infonesPlus/releases/download/v0.56.1/PicoNesMetadata.zip",
+      "size": 98492220,
+      "sha256": "ded7500fca08debc76b02bbfdb14e0d651708dfd715de38906b8ae6b6fb7ce6b",
+      "folder": "/Metadata/NES"
+    },
+    {
+      "id": "metadata_o2e",
+      "name": "Videopac metadata",
+      "set": "box art and game information, pico-pacPlus v0.7",
+      "url": "https://github.com/PicoPlus-devel/pico-pacPlus/releases/download/v0.7/O2EMetadata.zip",
+      "size": 23349474,
+      "sha256": "affda3095fb3b3ee72c769fbef365c89ede0d98351b6261ea61e4dc749789c2f",
+      "folder": "/Metadata/O2E"
+    },
+    {
+      "id": "metadata_pce",
+      "name": "PC Engine metadata",
+      "set": "box art and game information, pico-pcePlus v0.10",
+      "url": "https://github.com/PicoPlus-devel/pico-pcePlus/releases/download/v0.10/PCEMetadata.zip",
+      "size": 34926672,
+      "sha256": "ec94335532195f06387806f958c6a0a43610e7b1a7cbcdf789a3dd6addee1213",
+      "folder": "/Metadata/PCE"
+    },
+    {
+      "id": "metadata_sms",
+      "name": "Master System metadata",
+      "set": "box art and game information, pico-smsplus v0.35.1",
+      "url": "https://github.com/PicoPlus-devel/pico-smsplus/releases/download/v0.35.1/SMSPlusMetadata.zip",
+      "size": 88547179,
+      "sha256": "3d47d3dd14b9c9306ba9484e61c938179237309d76e2a305b78056f1b5626ac3",
+      "folder": "/Metadata/SMS"
+    },
+    {
+      "id": "metadata_snes",
+      "name": "SNES metadata",
+      "set": "box art and game information, pico-snesPlus v0.12",
+      "url": "https://github.com/PicoPlus-devel/pico-snesPlus/releases/download/v0.12/SNESMetadata.zip",
+      "size": 66982973,
+      "sha256": "8797f45bae3153d309bac0394715fcf303aa672d1dc098c6f85e46bbf8c9e5d4",
+      "folder": "/Metadata/SNES"
+    }
+  ],
   "bios": [
     {
       "id": "bios_videopac",

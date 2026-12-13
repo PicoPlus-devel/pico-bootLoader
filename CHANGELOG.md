@@ -35,6 +35,13 @@ menu. See
 - **USB controllers.** A USB controller that briefly stopped responding stayed
   unresponsive until it was plugged in again. It now recovers by itself, in the
   menu and in the updated applications.
+- **Metadata.** **updateAll** v1.1.0 installs the box art and game information
+  of the emulators, from the metadata zip on each emulator's release page: tick
+  the metadata packs of the systems you want, or answer yes to the question of
+  the scripts. A pack that is already on the card is not downloaded again. The
+  full metadata pack on OneDrive is no longer needed. The Windows program gets
+  tick boxes to select all metadata packs, all arcade games or the BIOS files at
+  once, and shows more rows.
 
 ## v0.13.1
 
@@ -995,6 +1002,6 @@ For board-by-board wiring, supported display modes and more refer to the [pico-i
 <a name="downloads___"></a>
 
 ## Metadata
-Download the full metadata pack [here](https://1drv.ms/u/c/db8991463e5b8b0c/IQD1kFD0-j94QoCW3Tw447AaAVq2XdkmUH4T40Bcmtf9ZL0?e=8eNkSe) and extract it to the root of the SD card. This should create a `/metadata` folder on the card.
+Let **updateAll** install the metadata packs, or download the metadata zip of each emulator, such as `PicoNesMetadata.zip`, from the Releases page of that emulator and extract it to the root of the SD card. This creates a `/metadata` folder on the card.
 
 

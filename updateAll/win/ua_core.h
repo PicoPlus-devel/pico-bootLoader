@@ -30,6 +30,10 @@ typedef struct {
     char *card;         /* the release the card holds, or NULL when not known */
     int newer;          /* the archive is newer than what the card holds */
     int firmware;       /* and comes with other bootloader firmware */
+    char *marker;       /* where the card records it: NULL for emu/release.txt; a
+                           metadata pack's own, such as Metadata/GB/pack.txt */
+    char *sha256;       /* a metadata pack's: what its download and a kept zip must
+                           have, and the second line of its marker */
 } ua_release;
 
 typedef struct {
@@ -51,6 +55,11 @@ typedef struct {
     int bios;           /* from "bios": selected together as the set "bios" */
     int sliced;         /* a file has an offset: the download is one file */
     const ua_release *release;  /* the SD-card archive: its files come from the zip */
+    int pack;           /* from "packs": a metadata pack, unpacked as a whole into
+                           its folder like the archive; selected together as "metadata" */
+    char **pack_parts;  /* NULL-terminated: that folder, the only one it writes into */
+    long long pack_size;  /* of its zip */
+    char *pack_sha256;  /* of its zip, 64 lower-case hex digits */
 } ua_core;
 
 typedef struct {
@@ -150,6 +159,9 @@ int ua_program_download(const ua_release *rel, const char *name, const char *des
 
 /* Number of a set's files that are on the card with the right contents. */
 int ua_count_current(const ua_core *core, const char *sd_root);
+/* A metadata pack on the card, by its marker: 0 not there, 1 another zip
+   installed (or another SHA-256), 2 this one. */
+int ua_pack_state(const ua_core *core, const char *sd_root);
 
 int ua_is_url(const char *s);
 
@@ -162,5 +174,15 @@ typedef struct {
 void ua_md5_init(ua_md5 *m);
 void ua_md5_update(ua_md5 *m, const void *data, size_t len);
 void ua_md5_hex(ua_md5 *m, char out[33]);
+
+/* SHA-256 of a buffer, as 64 lower-case hex digits. */
+typedef struct {
+    uint32_t h[8];
+    uint64_t len;
+    unsigned char buf[64];
+} ua_sha256;
+void ua_sha256_init(ua_sha256 *s);
+void ua_sha256_update(ua_sha256 *s, const void *data, size_t len);
+void ua_sha256_hex(ua_sha256 *s, char out[65]);
 
 #endif

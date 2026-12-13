@@ -122,10 +122,12 @@ they are **not** emulated.
    The BIOS files and the folders of *ColecoVision*, *Doom*, *Duke Nukem 3D*,
    *Quake II*, *Diablo* and the arcade games are given under
    [Bootable applications](#bootable-applications).
-4. **Add the metadata (optional).** Download the
-   [metadata pack](https://1drv.ms/u/c/db8991463e5b8b0c/IQD1kFD0-j94QoCW3Tw447AaAVq2XdkmUH4T40Bcmtf9ZL0?e=8eNkSe)
-   and unpack it at the root of the card, which creates a `/metadata` folder. It
-   holds box art and game information for many games. With it, an emulator's file
+4. **Add the metadata (optional).** Tick the metadata packs of the systems you
+   want in `updateAll`, which leaves them unticked by default, or answer yes to
+   its question about them. Alternatively, download the metadata zip of each
+   emulator, such as `PicoNesMetadata.zip`, from the Releases page of that
+   emulator and unpack it at the root of the card. Either way creates a
+   `/metadata` folder. It holds box art and game information for many games. With it, an emulator's file
    browser can show the box art and information of the selected game when
    **START** is pressed, and the screensaver shows box art.
 5. **Run it.** Insert the card and power on the board. The menu appears.
