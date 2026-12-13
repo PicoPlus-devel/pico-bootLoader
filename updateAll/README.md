@@ -186,8 +186,13 @@ The *Doom!* data file is flashed by the loader together with the game; `/roms/do
 | Genesis (`picogenesisPlus`), for Sega CD discs | `Sega CD 2 (USA) (v2.00).md`, `Mega-CD 2 (Europe) (v2.00).md` and `Mega-CD 2 (Japan) (v2.00C).md` | `/bios` | MiSTer BIOS database |
 | Commodore 64 (`picoC64`) | `c64basic.rom`, `c64kernal.rom`, `c64chargen.rom` and `1541.rom` | `/bios` | [zimmers.net](https://www.zimmers.net/anonftp/pub/cbm/firmware/) |
 | Commodore 128 (`picoC64`) | `c128basic.rom`, `c128kernal.rom`, `c128chargen.rom`, `c128c64.rom` and `1571.rom` | `/bios` | zimmers.net |
+| Neo Geo (`picoNeoGeo`) | `uni-bios.rom`, the Universe BIOS 4.0 | `/bios` | The author's site, [unibios.free.fr](http://unibios.free.fr/): taken out of `uni-bios-40.zip` |
+| | `sfix.sfix`, the fix layer ROM of the MVS | `/bios` | MiSTer BIOS database |
+| | `sm1.sm1`, the sound program of the MVS | `/bios` | retrobios: MAME's `neogeo` set |
 
 The MiSTer BIOS database is [BiosDB_MiSTer](https://github.com/ajgowans/BiosDB_MiSTer), the database that the BIOS option of MiSTer's Update All uses; its files are held by the Internet Archive. None of the sources is part of this project, and each file is checked against the size and CRC32 in the configuration before it is written.
+
+The Universe BIOS is downloaded from its author's site, as MiSTer's Update All does. Its terms of use, on that site and in the `readme.txt` of the zip, allow it for personal use only, by owners of an original Neo Geo system, and do not allow it to be passed on; only `uni-bios.rom` is written to the card.
 
 The BIOS files are listed under `bios` in `updateAll.json`, one entry for each download, with an id that starts with `bios_`. Together they form the set `bios`: the Windows program shows them as one row, **BIOS**, and `--core bios` or `-Core bios` selects all of them.
 

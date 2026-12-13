@@ -64,10 +64,8 @@ namespace {
 // with a stride of SCREENWIDTH, which is what the in-place mode relies on.
 static uint16_t *display_framebuffer(void)
 {
-#if HSTX
-    return hstx_getlineFromFramebuffer(0);
-#elif FRAMEBUFFERISPOSSIBLE
-    return Frens::isFrameBufferUsed() ? &Frens::framebuffer[0] : nullptr;
+#if FRENS_VIDEO_HAS_FRAMEBUFFER
+    return Frens::Video::fbActive() ? Frens::Video::fbLine(0) : nullptr;
 #else
     return nullptr;
 #endif
@@ -609,21 +607,9 @@ void gui_draw_frame(const uint16_t *a, const uint16_t *b,
     }
 
     for (int y = 0; y < SCREENHEIGHT; y++) {
-        uint16_t *dst;
-#if !HSTX
-        dvi::DVI::LineBuffer *lb = nullptr;
-#if FRAMEBUFFERISPOSSIBLE
-        if (Frens::isFrameBufferUsed()) {
-            dst = &Frens::framebuffer[y * SCREENWIDTH];
-        } else
-#endif
-        {
-            lb  = dvi_->getLineBuffer();
-            dst = lb->data();
-        }
-#else
-        dst = hstx_getlineFromFramebuffer(y);
-#endif
+        Frens::Video::Line ln;
+        Frens::Video::lineBegin(ln, y);
+        uint16_t *dst = ln.px;
 
         compose_row(dst, y, a, b, slide_px, direction, b_half_res);
 
@@ -633,12 +619,7 @@ void gui_draw_frame(const uint16_t *a, const uint16_t *b,
             overlay_footer_row(dst, y, s_footer);
         }
 
-#if !HSTX
-#if FRAMEBUFFERISPOSSIBLE
-        if (!Frens::isFrameBufferUsed())
-#endif
-            dvi_->setLineBuffer(y, lb);
-#endif
+        Frens::Video::lineEnd(ln, y);
     }
 }
 

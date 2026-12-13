@@ -336,21 +336,9 @@ void blocks_resolve_pair(Sprite &a, Sprite &b)
 void blocks_draw()
 {
     for (int y = 0; y < SCREENHEIGHT; y++) {
-        uint16_t *dst;
-#if !HSTX
-        dvi::DVI::LineBuffer *lb = nullptr;
-#if FRAMEBUFFERISPOSSIBLE
-        if (Frens::isFrameBufferUsed()) {
-            dst = &Frens::framebuffer[y * SCREENWIDTH];
-        } else
-#endif
-        {
-            lb  = dvi_->getLineBuffer();
-            dst = lb->data();
-        }
-#else
-        dst = hstx_getlineFromFramebuffer(y);
-#endif
+        Frens::Video::Line ln;
+        Frens::Video::lineBegin(ln, y);
+        uint16_t *dst = ln.px;
 
         memset(dst, 0, SCREENWIDTH * sizeof(uint16_t));
 
@@ -369,12 +357,7 @@ void blocks_draw()
             memcpy(dst + dst_x, row, (size_t)copy_w * sizeof(uint16_t));
         }
 
-#if !HSTX
-#if FRAMEBUFFERISPOSSIBLE
-        if (!Frens::isFrameBufferUsed())
-#endif
-            dvi_->setLineBuffer(y, lb);
-#endif
+        Frens::Video::lineEnd(ln, y);
     }
 }
 
@@ -475,21 +458,9 @@ void star_draw()
     }
 
     for (int y = 0; y < SCREENHEIGHT; y++) {
-        uint16_t *dst;
-#if !HSTX
-        dvi::DVI::LineBuffer *lb = nullptr;
-#if FRAMEBUFFERISPOSSIBLE
-        if (Frens::isFrameBufferUsed()) {
-            dst = &Frens::framebuffer[y * SCREENWIDTH];
-        } else
-#endif
-        {
-            lb  = dvi_->getLineBuffer();
-            dst = lb->data();
-        }
-#else
-        dst = hstx_getlineFromFramebuffer(y);
-#endif
+        Frens::Video::Line ln;
+        Frens::Video::lineBegin(ln, y);
+        uint16_t *dst = ln.px;
 
         memset(dst, 0, SCREENWIDTH * sizeof(uint16_t));
 
@@ -523,12 +494,7 @@ void star_draw()
             }
         }
 
-#if !HSTX
-#if FRAMEBUFFERISPOSSIBLE
-        if (!Frens::isFrameBufferUsed())
-#endif
-            dvi_->setLineBuffer(y, lb);
-#endif
+        Frens::Video::lineEnd(ln, y);
     }
 }
 

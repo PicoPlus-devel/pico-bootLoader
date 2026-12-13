@@ -776,12 +776,9 @@ ConvStatus convert_jpg(const char *src_path, const char *dir, const char *base,
 // ---------------------------------------------------------------------------
 uint16_t *ic_progress_fb()
 {
-#if HSTX
-    return (uint16_t *)hstx_getframebuffer();
+#if FRENS_VIDEO_HAS_FRAMEBUFFER
+    return Frens::Video::fbActive() ? Frens::Video::fbBase() : nullptr;
 #else
-  #if FRAMEBUFFERISPOSSIBLE
-    if (Frens::isFrameBufferUsed()) return Frens::framebuffer;
-  #endif
     return nullptr;
 #endif
 }

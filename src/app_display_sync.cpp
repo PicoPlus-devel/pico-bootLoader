@@ -44,7 +44,8 @@
 
 #include "app_display_sync.h"
 
-#if HSTX
+// HDMI boards only: the LCD (HW_CONFIG 19) has no HDMI or DVI signal to choose.
+#if FRENS_HDMI
 
 #define LOG(fmt, ...) printf("[bootLoader] " fmt "\n", ##__VA_ARGS__)
 
@@ -241,4 +242,4 @@ void appDisplaySync(const char *prog_name, bool dvi)
     (void)dvi;
 }
 
-#endif // HSTX
+#endif // FRENS_HDMI
