@@ -17,3 +17,6 @@
 #define IDC_STATUS          1013
 #define IDC_VIEW_LABEL      1014
 #define IDC_NOTICE          1015
+#define IDC_SELECT_PACKS    1016
+#define IDC_SELECT_ROMS     1017
+#define IDC_SELECT_BIOS     1018

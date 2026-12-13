@@ -87,6 +87,22 @@ int main(int argc, char **argv)
             /* What the Windows program compares itself with: running, newest. */
             puts(ua_version_older(v, argv[i + 2]) ? "older" : "not older");
             return 0;
+        } else if (!strcmp(a, "--sha256") && v) {
+            /* The SHA-256 of a file, which a metadata pack is checked with. */
+            FILE *f = fopen(v, "rb");
+            if (!f)
+                return 1;
+            ua_sha256 s;
+            ua_sha256_init(&s);
+            unsigned char buf[4093];   /* odd, so that blocks straddle reads */
+            size_t n;
+            while ((n = fread(buf, 1, sizeof buf, f)) > 0)
+                ua_sha256_update(&s, buf, n);
+            fclose(f);
+            char hex[65];
+            ua_sha256_hex(&s, hex);
+            puts(hex);
+            return 0;
         } else if (!strcmp(a, "--program")) {
             /* What the Windows program finds about itself, and downloads with --to. */
             program = 1;

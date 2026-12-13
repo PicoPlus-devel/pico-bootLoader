@@ -7,6 +7,7 @@
 #include "ua_core.h"
 #include "ua_plat.h"
 
+#include <ctype.h>
 #include <errno.h>
 #include <inttypes.h>
 #include <stdarg.h>
@@ -22,6 +23,7 @@
 #define CONFIG_TIMEOUT 15
 #define PROGRAM_TIMEOUT 15   /* short, as Cancel waits for a stalled read */
 #define RELEASE_MARKER "emu/release.txt"
+#define PACK_MARKER "pack.txt"  /* in a metadata pack's folder: the name of the zip installed */
 #define OWN_CONFIG "updateAll/updateAll.json"
 
 /* ------------------------------------------------------------------------- */
@@ -444,7 +446,7 @@ static int parse_core(const cJSON *d, int kind, ua_core *c, strv *ids, const cha
                 "strings, 'zips' and 'files' lists", path, cid);
         return -1;
     }
-    if (ieq(cid, "bios") || ieq(cid, "sdcard")) {
+    if (ieq(cid, "bios") || ieq(cid, "sdcard") || ieq(cid, "metadata")) {
         set_err(err, errlen, "%s: core '%s' has a reserved id", path, cid);
         return -1;
     }
@@ -635,6 +637,118 @@ static int parse_core(const cJSON *d, int kind, ua_core *c, strv *ids, const cha
     return 0;
 }
 
+/* _parse_packs() of updateAll.py, for one entry of "packs": a zip from one URL,
+   unpacked as a whole into its folder; its files are found in the zip. */
+static int parse_pack(const cJSON *d, ua_core *c, strv *ids, const char *path, char *err,
+                      size_t errlen)
+{
+    if (!cJSON_IsObject(d)) {
+        set_err(err, errlen, "%s: 'packs' must be a list of objects", path);
+        return -1;
+    }
+    const char *cid = str_field(d, "id");
+    if (!cid)
+        cid = "?";
+    const char *const keys[] = { "id", "name", "url", "size", "sha256", "folder" };
+    for (int k = 0; k < 6; k++) {
+        if (!cJSON_GetObjectItemCaseSensitive(d, keys[k])) {
+            set_err(err, errlen, "%s: pack '%s' has no '%s'", path, cid, keys[k]);
+            return -1;
+        }
+    }
+    if (!str_field(d, "id") || bad_name(cid) || ieq(cid, "bios") || ieq(cid, "sdcard") ||
+        ieq(cid, "metadata")) {
+        set_err(err, errlen, "%s: pack '%s' has a reserved or invalid id", path, cid);
+        return -1;
+    }
+    for (int i = 0; i < ids->n; i++) {
+        if (ieq(ids->v[i], cid)) {
+            set_err(err, errlen, "%s: pack '%s' is defined twice", path, cid);
+            return -1;
+        }
+    }
+    const char *name = str_field(d, "name"), *url = str_field(d, "url");
+    if (!name) {
+        set_err(err, errlen, "%s: pack '%s': 'name' must be a string", path, cid);
+        return -1;
+    }
+    char *zname = url && ua_is_url(url) ? url_file_name(url) : xstrdup("");
+    if (bad_name(zname) || !iends_with(zname, ".zip")) {
+        set_err(err, errlen, "%s: pack '%s' has an invalid url '%s'", path, cid, url ? url : "");
+        free(zname);
+        return -1;
+    }
+    const cJSON *size = cJSON_GetObjectItemCaseSensitive(d, "size");
+    if (!cJSON_IsNumber(size) || size->valuedouble < 1 || size->valuedouble > 1099511627776.0 ||
+        size->valuedouble != (double)(long long)size->valuedouble) {
+        set_err(err, errlen, "%s: pack '%s' needs a positive 'size'", path, cid);
+        free(zname);
+        return -1;
+    }
+    const char *sha = str_field(d, "sha256");
+    int sha_ok = sha && strlen(sha) == 64;
+    for (int i = 0; sha_ok && i < 64; i++)
+        sha_ok = strchr("0123456789abcdefABCDEF", sha[i]) != NULL;
+    if (!sha_ok) {
+        set_err(err, errlen, "%s: pack '%s' needs the SHA-256 of its zip as 'sha256'", path, cid);
+        free(zname);
+        return -1;
+    }
+    /* folder.replace("\\", "/").strip("/").split("/") */
+    const char *folder = str_field(d, "folder");
+    char *f = xstrdup(folder ? folder : "");
+    for (char *p = f; *p; p++)
+        if (*p == '\\')
+            *p = '/';
+    char *s = f;
+    while (*s == '/')
+        s++;
+    size_t n = strlen(s);
+    while (n && s[n - 1] == '/')
+        s[--n] = 0;
+    strv parts = { 0 };
+    int bad = !*s;
+    for (char *p = s; !bad;) {
+        char *slash = strchr(p, '/');
+        char *part = slash ? fmt("%.*s", (int)(slash - p), p) : xstrdup(p);
+        bad = bad_name(part);
+        strv_push(&parts, part);
+        if (!slash)
+            break;
+        p = slash + 1;
+    }
+    if (bad) {
+        set_err(err, errlen, "%s: pack '%s' has an invalid folder '%s'", path, cid,
+                folder ? folder : "");
+        strv_free(&parts);
+        free(zname);
+        free(f);
+        return -1;
+    }
+    strv_push(ids, xstrdup(cid));
+    c->id = xstrdup(cid);
+    c->name = xstrdup(name);
+    c->set = xstrdup(str_field(d, "set") ? str_field(d, "set") : "");
+    c->zips = xmalloc(2 * sizeof *c->zips);
+    c->zips[0] = zname;
+    c->zips[1] = NULL;
+    c->nzips = 1;
+    c->dest_parts = xmalloc(sizeof *c->dest_parts);    /* the files name their folder */
+    c->dest_parts[0] = NULL;
+    c->dest_shown = fmt("/%s", s);
+    c->url = xstrdup(url);
+    c->archives = xmalloc(sizeof *c->archives);
+    c->archives[0] = NULL;
+    c->pack = 1;
+    c->pack_parts = parts.v;
+    c->pack_size = (long long)size->valuedouble;
+    c->pack_sha256 = xstrdup(sha);
+    for (char *p = c->pack_sha256; *p; p++)
+        *p = (char)lower((unsigned char)*p);
+    free(f);
+    return 0;
+}
+
 int ua_config_parse(const char *text, size_t len, const char *path, const char *config_dir,
                     ua_config *cfg, char *err, size_t errlen)
 {
@@ -668,8 +782,11 @@ int ua_config_parse(const char *text, size_t len, const char *path, const char *
         set_err(err, errlen, "%s: 'bios' must be a list", path);
         goto done;
     }
+    /* The metadata packs; a key of its own for the same reason. */
+    const cJSON *packs = cJSON_GetObjectItemCaseSensitive(root, "packs");
     cfg->cores = xmalloc((size_t)(cJSON_GetArraySize(cores) + cJSON_GetArraySize(data) +
-                                  cJSON_GetArraySize(bios)) * sizeof *cfg->cores);
+                                  cJSON_GetArraySize(bios) + cJSON_GetArraySize(packs) + 1) *
+                         sizeof *cfg->cores);
     for (int kind = KIND_CORES; kind <= KIND_BIOS; kind++) {
         const cJSON *list = kind == KIND_BIOS ? bios : kind == KIND_DATA ? data : cores, *d;
         cJSON_ArrayForEach(d, list) {
@@ -677,6 +794,26 @@ int ua_config_parse(const char *text, size_t len, const char *path, const char *
             memset(c, 0, sizeof *c);
             if (parse_core(d, kind, c, &ids, path, err, errlen))
                 goto done;
+        }
+    }
+    if (packs && !cJSON_IsArray(packs)) {
+        set_err(err, errlen, "%s: 'packs' must be a list", path);
+        goto done;
+    }
+    {
+        /* The packs go before the BIOS files, which come last: the Windows
+           program gives those one row. */
+        int nbios = cJSON_GetArraySize(bios), at = cfg->ncores - nbios, npacks = 0;
+        const cJSON *d;
+        cJSON_ArrayForEach(d, packs) {
+            ua_core c;
+            memset(&c, 0, sizeof c);
+            if (parse_pack(d, &c, &ids, path, err, errlen))
+                goto done;
+            memmove(&cfg->cores[at + npacks + 1], &cfg->cores[at + npacks],
+                    (size_t)nbios * sizeof *cfg->cores);
+            cfg->cores[at + npacks++] = c;
+            cfg->ncores++;
         }
     }
 
@@ -797,6 +934,8 @@ void ua_config_free(ua_config *cfg)
         free(c->set);
         free_list(c->zips);
         free_list(c->dest_parts);
+        free_list(c->pack_parts);
+        free(c->pack_sha256);
         free(c->dest_shown);
         for (int k = 0; k < c->nfiles; k++) {
             free(c->files[k].name);
@@ -891,6 +1030,104 @@ void ua_md5_hex(ua_md5 *m, char out[33])
     uint32_t v[4] = { m->a, m->b, m->c, m->d };
     for (int i = 0; i < 16; i++)
         sprintf(out + 2 * i, "%02x", (v[i / 4] >> (8 * (i % 4))) & 0xff);
+}
+
+/* FIPS 180-4. */
+static const uint32_t sha256_k[64] = {
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+};
+
+static uint32_t ror32(uint32_t x, int n)
+{
+    return (x >> n) | (x << (32 - n));
+}
+
+static void sha256_block(ua_sha256 *s, const unsigned char *p)
+{
+    uint32_t w[64], v[8];
+    for (int i = 0; i < 16; i++)
+        w[i] = (uint32_t)p[4 * i] << 24 | (uint32_t)p[4 * i + 1] << 16 | (uint32_t)p[4 * i + 2] << 8 |
+               p[4 * i + 3];
+    for (int i = 16; i < 64; i++) {
+        uint32_t s0 = ror32(w[i - 15], 7) ^ ror32(w[i - 15], 18) ^ (w[i - 15] >> 3);
+        uint32_t s1 = ror32(w[i - 2], 17) ^ ror32(w[i - 2], 19) ^ (w[i - 2] >> 10);
+        w[i] = w[i - 16] + s0 + w[i - 7] + s1;
+    }
+    memcpy(v, s->h, sizeof v);
+    for (int i = 0; i < 64; i++) {
+        uint32_t t1 = v[7] + (ror32(v[4], 6) ^ ror32(v[4], 11) ^ ror32(v[4], 25)) +
+                      ((v[4] & v[5]) ^ (~v[4] & v[6])) + sha256_k[i] + w[i];
+        uint32_t t2 = (ror32(v[0], 2) ^ ror32(v[0], 13) ^ ror32(v[0], 22)) +
+                      ((v[0] & v[1]) ^ (v[0] & v[2]) ^ (v[1] & v[2]));
+        memmove(v + 1, v, 7 * sizeof *v);
+        v[4] += t1;
+        v[0] = t1 + t2;
+    }
+    for (int i = 0; i < 8; i++)
+        s->h[i] += v[i];
+}
+
+void ua_sha256_init(ua_sha256 *s)
+{
+    static const uint32_t h0[8] = { 0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+                                    0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19 };
+    memcpy(s->h, h0, sizeof h0);
+    s->len = 0;
+}
+
+void ua_sha256_update(ua_sha256 *s, const void *data, size_t len)
+{
+    const unsigned char *p = data;
+    while (len) {
+        size_t have = (size_t)(s->len & 63), take = 64 - have < len ? 64 - have : len;
+        memcpy(s->buf + have, p, take);
+        s->len += take;
+        p += take;
+        len -= take;
+        if (!(s->len & 63))
+            sha256_block(s, s->buf);
+    }
+}
+
+void ua_sha256_hex(ua_sha256 *s, char out[65])
+{
+    uint64_t bits = s->len * 8;
+    unsigned char pad[72] = { 0x80 };
+    size_t padlen = ((s->len & 63) < 56 ? 56 : 120) - (s->len & 63);
+    ua_sha256_update(s, pad, padlen);
+    for (int i = 0; i < 8; i++)
+        pad[i] = (unsigned char)(bits >> (56 - 8 * i));
+    ua_sha256_update(s, pad, 8);
+    for (int i = 0; i < 32; i++)
+        sprintf(out + 2 * i, "%02x", (s->h[i / 4] >> (24 - 8 * (i % 4))) & 0xff);
+}
+
+/* The SHA-256 of a file, or -1. */
+static int file_sha256(const char *path, char out[65])
+{
+    FILE *f = ua_fopen(path, "rb");
+    if (!f)
+        return -1;
+    ua_sha256 s;
+    ua_sha256_init(&s);
+    unsigned char *buf = xmalloc(1 << 20);
+    size_t n;
+    while ((n = fread(buf, 1, 1 << 20, f)) > 0)
+        ua_sha256_update(&s, buf, n);
+    int bad = ferror(f);
+    fclose(f);
+    free(buf);
+    if (bad)
+        return -1;
+    ua_sha256_hex(&s, out);
+    return 0;
 }
 
 /* ------------------------------------------------------------------------- */
@@ -1047,6 +1284,7 @@ typedef struct {
     const char *size_source;  /* who gives it, when not the database */
     int timeout;         /* seconds, when not the usual */
     char *md5;
+    const char *sha256;  /* a metadata pack's */
     const database *db;
 } db_hit;
 
@@ -1182,6 +1420,8 @@ static void databases_free(databases *d)
 typedef struct {
     FILE *out;
     ua_md5 md5;
+    ua_sha256 sha256;
+    int want_sha256;
     long long got;
     long long size;     /* the database's size, for a server that announces none */
     int write_errno;
@@ -1197,6 +1437,8 @@ static int dl_sink(void *ctx, const void *data, size_t len, long long total)
         return 1;
     }
     ua_md5_update(&s->md5, data, len);
+    if (s->want_sha256)
+        ua_sha256_update(&s->sha256, data, len);
     s->got += (long long)len;
     if (s->h->on_bytes)
         s->h->on_bytes(s->h->ctx, s->got, total >= 0 ? total : s->size);
@@ -1250,6 +1492,8 @@ static long long download(const db_hit *hit, const char *dest, int need_zip, con
         s.h = h;
         s.size = hit->has_size ? hit->size : -1;
         ua_md5_init(&s.md5);
+        ua_sha256_init(&s.sha256);
+        s.want_sha256 = hit->sha256 != NULL;
         int stop = 0;
         char err[512] = "";
         s.out = ua_fopen(tmp, "wb");
@@ -1275,13 +1519,17 @@ static long long download(const db_hit *hit, const char *dest, int need_zip, con
                 why = xstrdup(err);
                 stop = status >= 400 && status < 500;   /* retrying will not help */
             } else {
-                char md5[33];
+                char md5[33], sha256[65] = "";
                 ua_md5_hex(&s.md5, md5);
+                if (s.want_sha256)
+                    ua_sha256_hex(&s.sha256, sha256);
                 if (hit->has_size && s.got != hit->size)
                     why = fmt("received %" PRId64 " bytes, %s says %s", (int64_t)s.got,
                               hit->size_source ? hit->size_source : "the database", hit->size_text);
                 else if (hit->md5 && !ieq(md5, hit->md5))
                     why = xstrdup("the MD5 does not match the database");
+                else if (hit->sha256 && strcmp(sha256, hit->sha256))
+                    why = xstrdup("the SHA-256 does not match the configuration");
                 else if (need_zip && !is_zip_file(tmp))
                     why = xstrdup("the file received is not a zip");
                 else if (ua_replace(tmp, dest))
@@ -1333,6 +1581,7 @@ static int fetch_missing_zips(const ua_core *core, const char *zip_dir, strv *li
                 hit.has_size = 1;
                 hit.size = core->release->size;
                 hit.size_text = fmt("%lld", core->release->size);
+                hit.sha256 = core->release->sha256;
             }
             source = url_host(core->url);
         } else {
@@ -1433,6 +1682,72 @@ static char *file_target(const char *dest, const char *name)
         if (*p == '/')
             *p = UA_SEP;
     return t;
+}
+
+/* A pack's folder on the card, as in its config: "Metadata/GB". malloc'd. */
+static char *pack_folder(const ua_core *core)
+{
+    int n = 0;
+    while (core->pack_parts[n])
+        n++;
+    return strv_join(core->pack_parts, n, "/");
+}
+
+/* Line `line` (0 or 1) of the first 256 bytes, stripped, malloc'd; NULL when
+   it is empty or not there. */
+static char *marker_line(const char *data, size_t len, int line)
+{
+    size_t n = len < 256 ? len : 256, a = 0;
+    for (; line > 0; line--) {
+        const char *nl = memchr(data + a, '\n', n - a);
+        if (!nl)
+            return NULL;
+        a = (size_t)(nl - data) + 1;
+    }
+    const char *nl = memchr(data + a, '\n', n - a);
+    if (nl)
+        n = (size_t)(nl - data);
+    while (a < n && isspace((unsigned char)data[a]))
+        a++;
+    while (n > a && isspace((unsigned char)data[n - 1]))
+        n--;
+    return n > a ? fmt("%.*s", (int)(n - a), data + a) : NULL;
+}
+
+/* What a pack's marker on the card records: the name of the zip and, on the
+   second line, its SHA-256 in lower case; each malloc'd, or NULL. */
+static void pack_card(const ua_core *core, const char *sd_root, char **name, char **sha256)
+{
+    char *folder = pack_folder(core);
+    char *marker = fmt("%s/%s", folder, PACK_MARKER), *path = file_target(sd_root, marker);
+    char *data = NULL, *why = NULL;
+    size_t len;
+    *name = *sha256 = NULL;
+    if (!read_file(path, &data, &len, &why)) {
+        *name = marker_line(data, len, 0);
+        *sha256 = marker_line(data, len, 1);
+        for (char *p = *sha256; p && *p; p++)
+            *p = (char)lower((unsigned char)*p);
+    } else {
+        free(why);
+    }
+    free(data);
+    free(path);
+    free(marker);
+    free(folder);
+}
+
+int ua_pack_state(const ua_core *core, const char *sd_root)
+{
+    if (!core->pack)
+        return 0;
+    char *name, *sha256;
+    pack_card(core, sd_root, &name, &sha256);
+    int state = !name ? 0 : strcmp(name, core->zips[0]) || !sha256 ||
+                            strcmp(sha256, core->pack_sha256) ? 1 : 2;
+    free(name);
+    free(sha256);
+    return state;
 }
 
 int ua_count_current(const ua_core *core, const char *sd_root)
@@ -1807,6 +2122,8 @@ void ua_release_free(ua_release *rel)
     free(rel->page);
     free(rel->url);
     free(rel->card);
+    free(rel->marker);
+    free(rel->sha256);
     memset(rel, 0, sizeof *rel);
 }
 
@@ -1891,7 +2208,11 @@ static void forget_stale_zip(const ua_core *core, const char *zip_dir, strv *lis
             continue;
         char *path = path_join(zip_dir, listing->v[i]);
         long long size;
-        if (ua_file_size(path, &size) || size != core->release->size) {
+        char sha256[65];
+        /* A metadata pack keeps the name of its zip, so its SHA-256 counts too. */
+        if (ua_file_size(path, &size) || size != core->release->size ||
+            (core->release->sha256 &&
+             (file_sha256(path, sha256) || strcmp(sha256, core->release->sha256)))) {
             free(listing->v[i]);
             memmove(listing->v + i, listing->v + i + 1,
                     (size_t)(listing->n - i) * sizeof *listing->v);
@@ -1949,7 +2270,10 @@ static void free_files(ua_core *core)
 /* fill_release_files(): one unsafe name means that nothing is installed. */
 static void fill_release_files(ua_core *core, const archive *a, const char *sd_root, result *res)
 {
-    int keep_config = keeps_own_config(sd_root);
+    int keep_config = !core->pack && keeps_own_config(sd_root);
+    char *folder = core->pack ? pack_folder(core) : NULL;
+    char *marker = folder ? fmt("%s/%s", folder, PACK_MARKER) : NULL;
+    size_t flen = folder ? strlen(folder) : 0;
     mz_zip_archive *za = (mz_zip_archive *)&a->za;
     mz_uint n = mz_zip_reader_get_num_files(za);
     core->files = xmalloc((size_t)n * sizeof *core->files);
@@ -1969,18 +2293,33 @@ static void fill_release_files(ua_core *core, const archive *a, const char *sd_r
             strv_push(&res->errors, fmt("%s holds an unsafe file name, so nothing was "
                                         "installed from it", a->label));
             free_files(core);
-            return;
+            break;
+        }
+        /* A pack writes into its own folder only. */
+        if (folder) {
+            int inside = len > flen + 1 && name[flen] == '/';
+            for (size_t i = 0; i < flen && inside; i++)
+                inside = lower((unsigned char)name[i]) == lower((unsigned char)folder[i]);
+            if (!inside) {
+                strv_push(&res->errors, fmt("%s holds %s, outside %s, so nothing was installed "
+                                            "from it", a->label, name, core->dest_shown));
+                free_files(core);
+                break;
+            }
         }
         /* The marker is written last, by run(), once the install is complete. */
-        if (ieq(name, RELEASE_MARKER) || (ieq(name, OWN_CONFIG) && keep_config))
+        if ((folder ? ieq(name, marker) : ieq(name, RELEASE_MARKER)) ||
+            (ieq(name, OWN_CONFIG) && keep_config))
             continue;
         ua_file *uf = &core->files[core->nfiles++];
         memset(uf, 0, sizeof *uf);
         uf->name = xstrdup(name);
         uf->size = (long long)st.m_uncomp_size;
         uf->crc = st.m_crc32;
-        uf->backup = is_list_to_save(name);
+        uf->backup = !folder && is_list_to_save(name);
     }
+    free(marker);
+    free(folder);
 }
 
 /* backup_name(): malloc'd; NULL when there is nothing to save, or a backup
@@ -2032,9 +2371,9 @@ static int save_backup(const ua_file *f, const char *target, result *res, char *
     return rc;
 }
 
-static int write_marker(const char *sd_root, const char *tag, char **why)
+static int write_marker(const char *sd_root, const char *marker, const char *tag, char **why)
 {
-    char *path = file_target(sd_root, RELEASE_MARKER), *line = fmt("%s\n", tag);
+    char *path = file_target(sd_root, marker), *line = fmt("%s\n", tag);
     int rc = write_file(path, line, strlen(line), why);
     free(line);
     free(path);
@@ -2421,8 +2760,13 @@ static int run(const ua_core **cores, int ncores, int requested, int dry_run,
         int finished = !res.skipped && !res.missing.n && !res.errors.n && !is_cancelled(h);
         if (release && finished && !dry_run) {
             char *why = NULL;
-            if (write_marker(sd, release->tag, &why)) {
-                strv_push(&res.errors, fmt("cannot write %s: %s", RELEASE_MARKER, why));
+            const char *marker = release->marker ? release->marker : RELEASE_MARKER;
+            char *text = release->sha256 ? fmt("%s\n%s", release->tag, release->sha256)
+                                         : xstrdup(release->tag);
+            int failed_marker = write_marker(sd, marker, text, &why);
+            free(text);
+            if (failed_marker) {
+                strv_push(&res.errors, fmt("cannot write %s: %s", marker, why));
                 free(why);
                 finished = 0;
             }
@@ -2544,6 +2888,9 @@ int ua_run(const ua_config *cfg, const ua_options *opt, const ua_hooks *h)
     int ncores = 0, rc = 1, requested = 0;
     char *temp_dir = NULL, *archive_zip = NULL;
     ua_release release = { 0 };
+    ua_core *packs = NULL;
+    ua_release *pack_releases = NULL;
+    int npacks = 0;
 
     if (!opt->sd || !ua_is_dir(opt->sd)) {
         out_err(h, "ERROR: SD card root not found: %s", opt->sd ? opt->sd : "");
@@ -2568,12 +2915,15 @@ int ua_run(const ua_config *cfg, const ua_options *opt, const ua_hooks *h)
 
     if (opt->core_ids && opt->core_ids[0]) {
         requested = 1;
-        int any_bios = 0;
-        for (int i = 0; i < cfg->ncores; i++)
+        int any_bios = 0, any_pack = 0;
+        for (int i = 0; i < cfg->ncores; i++) {
             any_bios |= cfg->cores[i].bios;
+            any_pack |= cfg->cores[i].pack;
+        }
         strv unknown = { 0 };
         for (const char **id = opt->core_ids; *id; id++) {
             int known = (any_bios && ieq(*id, "bios")) ||  /* every BIOS file */
+                        (any_pack && ieq(*id, "metadata")) ||  /* every metadata pack */
                         (cfg->sd_asset && ieq(*id, "sdcard"));  /* the SD-card archive */
             for (int i = 0; i < cfg->ncores && !known; i++)
                 known = ieq(cfg->cores[i].id, *id);
@@ -2598,13 +2948,41 @@ int ua_run(const ua_config *cfg, const ua_options *opt, const ua_hooks *h)
         }
         for (int i = 0; i < cfg->ncores; i++)
             for (const char **id = opt->core_ids; *id; id++)
-                if (ieq(cfg->cores[i].id, *id) || (cfg->cores[i].bios && ieq(*id, "bios"))) {
+                if (ieq(cfg->cores[i].id, *id) || (cfg->cores[i].bios && ieq(*id, "bios")) ||
+                    (cfg->cores[i].pack && ieq(*id, "metadata"))) {
                     cores[ncores++] = &cfg->cores[i];
                     break;
                 }
     } else {
         for (int i = 0; i < cfg->ncores; i++)
             cores[ncores++] = &cfg->cores[i];
+    }
+
+    /* A metadata pack is installed like the archive, with a release of its own:
+       the zip of the configuration against what its marker on the card says. */
+    packs = xmalloc((size_t)(ncores + 1) * sizeof *packs);
+    pack_releases = xmalloc((size_t)(ncores + 1) * sizeof *pack_releases);
+    for (int i = 0; i < ncores; i++) {
+        if (!cores[i]->pack)
+            continue;
+        ua_release *r = &pack_releases[npacks];
+        memset(r, 0, sizeof *r);
+        r->tag = xstrdup(cores[i]->zips[0]);
+        r->page = xstrdup(cores[i]->url);
+        r->url = xstrdup(cores[i]->url);
+        r->size = cores[i]->pack_size;
+        r->sha256 = xstrdup(cores[i]->pack_sha256);
+        char *card_sha256;
+        pack_card(cores[i], opt->sd, &r->card, &card_sha256);
+        r->newer = !r->card || strcmp(r->card, r->tag) || !card_sha256 ||
+                   strcmp(card_sha256, r->sha256);
+        free(card_sha256);
+        char *folder = pack_folder(cores[i]);
+        r->marker = fmt("%s/%s", folder, PACK_MARKER);
+        free(folder);
+        packs[npacks] = *cores[i];
+        packs[npacks].release = r;
+        cores[i] = &packs[npacks++];
     }
 
     /* The check is separate from installing: a newer archive is reported on a
@@ -2698,6 +3076,10 @@ done:
     }
     free(archive_zip);
     ua_release_free(&release);
+    for (int i = 0; i < npacks; i++)
+        ua_release_free(&pack_releases[i]);
+    free(pack_releases);
+    free(packs);
     free(cores);
     strv_free(&sources);
     return rc;

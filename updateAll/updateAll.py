@@ -19,6 +19,13 @@ them together. A BIOS file may be built from its download rather than taken
 from it as is: "offset" cuts it out of a download that is one file, and
 "parts" joins entries of a zip.
 
+The "packs" list adds the metadata packs: box art and game information for
+the file browsers, a zip for each system, from the release of its emulator. A
+pack is unpacked as a whole into its folder, such as Metadata/GB, and writes
+nowhere else; its files are found in the zip itself. pack.txt in the folder
+names the zip installed and its SHA-256, so a pack that is up to date is not
+downloaded again. --core metadata selects all of them.
+
 A zip that is not in the folder is downloaded into it first, from the
 databases listed in updateAll.json or given with --db; without --zips, into a
 temporary folder that is removed afterwards. A database uses the format of the
@@ -37,8 +44,9 @@ emu/release.txt records is reported, and its archive is installed like a set;
 on any other card this asks, and --core sdcard selects it. The files of the archive
 are found in the archive itself. A list in emu that changes is first saved as .bak.
 
-Without --core or --all, this asks what else to install: the BIOS files and the
-arcade ROM sets, no by default, and the game data, yes by default at a terminal.
+Without --core or --all, this asks what else to install: the BIOS files, the
+arcade ROM sets and the metadata packs, no by default, and the game data, yes by
+default at a terminal.
 The answers are not stored, and a run that nobody attends installs none of them.
 
 Only the files listed for a set are extracted. They are found by size and
@@ -82,6 +90,8 @@ DOWNLOAD_ATTEMPTS = 3
 TIMEOUT = 60
 CONFIG_TIMEOUT = 15
 RELEASE_MARKER = "emu/release.txt"
+PACK_MARKER = "pack.txt"        # in a metadata pack's folder: the name of the zip installed
+RESERVED_IDS = ("bios", "sdcard", "metadata")   # set groups, see --core
 OWN_CONFIG = "updateAll/updateAll.json"
 TAG_PATTERN = re.compile(r"v[0-9]{1,9}(\.[0-9]{1,9}){1,2}")
 
@@ -171,7 +181,7 @@ def parse_config(text, path, config_dir):
         for key in ("id", "name", "url" if is_data else "zips", "destination", "files"):
             if key not in core:
                 raise ConfigError(f"{path}: core '{cid}' has no '{key}'")
-        if cid.lower() in ("bios", "sdcard"):
+        if cid.lower() in RESERVED_IDS:
             raise ConfigError(f"{path}: core '{cid}' has a reserved id")
         if cid.lower() in ids:
             raise ConfigError(f"{path}: core '{cid}' is defined twice")
@@ -256,6 +266,8 @@ def parse_config(text, path, config_dir):
         if core["_sliced"] + joined + (core["_uf2"] is not None) > 1:
             raise ConfigError(f"{path}: core '{cid}' cannot combine 'offset', 'parts' and 'uf2'")
 
+    packs = _parse_packs(cfg, path, ids)
+
     databases = cfg.get("databases", [])
     if not isinstance(databases, list) or not all(isinstance(d, str) for d in databases):
         raise ConfigError(f"{path}: 'databases' must be a list of URLs or paths")
@@ -267,7 +279,57 @@ def parse_config(text, path, config_dir):
         config_url = None
     elif not (isinstance(config_url, str) and _is_url(config_url)):
         raise ConfigError(f"{path}: 'config_url' must be an http or https URL")
-    return cores + data + bios, databases, config_url, _parse_sdcard(cfg, path)
+    # The BIOS files come last, as the Windows program gives them one row.
+    return cores + data + packs + bios, databases, config_url, _parse_sdcard(cfg, path)
+
+
+def _parse_packs(cfg, path, ids):
+    """The metadata packs: a zip each, from one URL, that is unpacked as a whole
+    into its folder of the card, like the SD-card archive. Its files are not
+    listed: the marker PACK_MARKER in the folder names the zip installed. A key
+    of its own, as copies of updateAll that predate it skip keys they do not know."""
+    packs = cfg.get("packs", [])
+    if not isinstance(packs, list):
+        raise ConfigError(f"{path}: 'packs' must be a list")
+    out = []
+    for p in packs:
+        if not isinstance(p, dict):
+            raise ConfigError(f"{path}: 'packs' must be a list of objects")
+        cid = p["id"] if isinstance(p.get("id"), str) else "?"
+        for key in ("id", "name", "url", "size", "sha256", "folder"):
+            if key not in p:
+                raise ConfigError(f"{path}: pack '{cid}' has no '{key}'")
+        if not isinstance(p["id"], str) or _bad_name(cid) or cid.lower() in RESERVED_IDS:
+            raise ConfigError(f"{path}: pack '{cid}' has a reserved or invalid id")
+        if cid.lower() in ids:
+            raise ConfigError(f"{path}: pack '{cid}' is defined twice")
+        if not isinstance(p["name"], str):
+            raise ConfigError(f"{path}: pack '{cid}': 'name' must be a string")
+        url = p["url"] if isinstance(p["url"], str) else ""
+        zname = ""
+        if _is_url(url):
+            zname = urllib.parse.unquote(urllib.parse.urlsplit(url).path.rsplit("/", 1)[-1])
+        if _bad_name(zname) or not zname.lower().endswith(".zip"):
+            raise ConfigError(f"{path}: pack '{cid}' has an invalid url '{url}'")
+        size = p["size"]
+        if (isinstance(size, bool) or not isinstance(size, (int, float)) or
+                not 1 <= size <= 1 << 40 or size != int(size)):
+            raise ConfigError(f"{path}: pack '{cid}' needs a positive 'size'")
+        sha256 = p["sha256"]
+        if not isinstance(sha256, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", sha256):
+            raise ConfigError(f"{path}: pack '{cid}' needs the SHA-256 of its zip as 'sha256'")
+        shown = p["folder"] if isinstance(p["folder"], str) else ""
+        folder = shown.replace("\\", "/").strip("/")
+        parts = folder.split("/")
+        if not folder or any(_bad_name(x) for x in parts):
+            raise ConfigError(f"{path}: pack '{cid}' has an invalid folder '{shown}'")
+        ids.add(cid.lower())
+        out.append({"id": cid, "name": p["name"], "set": p["set"] if isinstance(p.get("set"), str) else "",
+                    "url": url, "zips": [zname], "files": [], "_kind": "packs", "_bios": False,
+                    "_release": None, "_url": url, "_archives": [], "_uf2": None, "_sliced": False,
+                    "_dest_parts": [], "_dest_shown": "/" + folder,
+                    "_pack": {"parts": parts, "size": int(size), "sha256": sha256.lower()}})
+    return out
 
 
 def fetch_config(url, config_dir):
@@ -362,7 +424,7 @@ class Databases:
         return None
 
 
-def download(url, dest, size=None, md5=None, need_zip=True):
+def download(url, dest, size=None, md5=None, need_zip=True, sha256=None):
     """Downloads to dest via a .part file; returns the number of bytes."""
     tmp = dest + ".part"
     reason = "no attempt made"
@@ -371,16 +433,21 @@ def download(url, dest, size=None, md5=None, need_zip=True):
             time.sleep(2 * attempt)
         try:
             digest = hashlib.md5()
+            sha = hashlib.sha256() if sha256 else None
             got = 0
             with _open_url(url) as r, open(tmp, "wb") as out:
                 for chunk in iter(lambda: r.read(65536), b""):
                     out.write(chunk)
                     digest.update(chunk)
+                    if sha:
+                        sha.update(chunk)
                     got += len(chunk)
             if size is not None and got != int(size):
                 raise DownloadError(f"received {got} bytes, the database says {size}")
             if md5 and digest.hexdigest().lower() != str(md5).lower():
                 raise DownloadError("the MD5 does not match the database")
+            if sha and sha.hexdigest() != sha256:
+                raise DownloadError("the SHA-256 does not match the configuration")
             if need_zip and not zipfile.is_zipfile(tmp):
                 raise DownloadError("the file received is not a zip")
             os.replace(tmp, dest)
@@ -413,12 +480,14 @@ def fetch_missing_zips(core, zip_dir, zip_listing, databases, dry_run, url_downl
             if not url_downloads:
                 continue
             url, size, md5 = core["_url"], core["_release"] and core["_release"]["size"], None
+            sha256 = core["_release"] and core["_release"].get("sha256")
             source = urllib.parse.urlsplit(url).hostname or url
         else:
             hit = databases.find(zname)
             if not hit:
                 continue
             db, url, size, md5 = hit
+            sha256 = None
             source = db.id
         if dry_run:
             notes.append(f"would download {zname} from {source}")
@@ -429,7 +498,7 @@ def fetch_missing_zips(core, zip_dir, zip_listing, databases, dry_run, url_downl
         try:
             os.makedirs(zip_dir, exist_ok=True)
             got = download(url, os.path.join(zip_dir, zname), size, md5,
-                           need_zip=not core["_url"] or bool(core["_release"]))
+                           need_zip=not core["_url"] or bool(core["_release"]), sha256=sha256)
         except (DownloadError, OSError) as e:
             errors.append(f"download of {zname} from {source} failed: {e}")
             continue
@@ -509,6 +578,25 @@ def fetch_release(sdcard, sd_root):
     return best
 
 
+def pack_release(core, sd_root):
+    """A metadata pack as the SD-card archive's release: what its marker on the
+    card says, the name of the zip and its SHA-256 on two lines, against the zip
+    of the configuration. The name alone would not do: it stays the same from one
+    release of an emulator to the next."""
+    marker = core["_pack"]["parts"] + [PACK_MARKER]
+    try:
+        with open(os.path.join(sd_root, *marker), "rb") as f:
+            lines = f.read(256).split(b"\n")
+    except OSError:
+        lines = []
+    card = (lines[0].strip().decode("latin-1") or None) if lines else None
+    card_sha = lines[1].strip().decode("latin-1").lower() if len(lines) > 1 else ""
+    tag, sha256 = core["zips"][0], core["_pack"]["sha256"]
+    return {"tag": tag, "page": core["_url"], "url": core["_url"], "size": core["_pack"]["size"],
+            "sha256": sha256, "card": card, "newer": card != tag or card_sha != sha256,
+            "firmware": False, "marker": "/".join(marker), "marker_text": f"{tag}\n{sha256}"}
+
+
 def release_core(sdcard, release):
     """The archive as a set. Its files are not known before it is downloaded;
     the name holds the tag, as a kept zip is otherwise never downloaded again."""
@@ -520,14 +608,25 @@ def release_core(sdcard, release):
 
 def forget_stale_zip(core, zip_dir, zip_listing):
     """A release can be cut again, so a kept archive of the wrong size is
-    taken from the listing, which downloads it again."""
+    taken from the listing, which downloads it again. A metadata pack keeps the
+    name of its zip, so there the SHA-256 is compared as well."""
+    sha256 = core["_release"].get("sha256")
     for entry in list(zip_listing):
         if entry.lower() == core["zips"][0].lower():
             try:
-                if os.path.getsize(os.path.join(zip_dir, entry)) != core["_release"]["size"]:
+                path = os.path.join(zip_dir, entry)
+                if os.path.getsize(path) != core["_release"]["size"] or (sha256 and _sha256_of(path) != sha256):
                     zip_listing.remove(entry)
             except OSError:
                 zip_listing.remove(entry)
+
+
+def _sha256_of(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def keeps_own_config(sd_root):
@@ -555,7 +654,8 @@ def is_list_to_save(parts):
 def fill_release_files(core, archive, sd_root, res):
     """Makes the files of the archive the files of its set. One unsafe name
     means that nothing is installed: it could write outside the card."""
-    keep_config = keeps_own_config(sd_root)
+    pack = core.get("_pack")
+    keep_config = not pack and keeps_own_config(sd_root)
     files = []
     for info in archive.infolist():
         name = info.filename
@@ -566,6 +666,18 @@ def fill_release_files(core, archive, sd_root, res):
             res.errors.append(f"{archive.label} holds an unsafe file name, "
                               "so nothing was installed from it")
             return
+        if pack:
+            # A pack writes into its own folder only; its marker is written last.
+            folder = [x.lower() for x in pack["parts"]]
+            if [x.lower() for x in parts[:len(folder)]] != folder or len(parts) == len(folder):
+                res.errors.append(f"{archive.label} holds {name}, outside {core['_dest_shown']}, "
+                                  "so nothing was installed from it")
+                return
+            if [x.lower() for x in parts] == folder + [PACK_MARKER]:
+                continue
+            files.append({"name": name, "_parts": parts, "_size": info.file_size, "_crc": info.CRC,
+                          "_offset": None, "_join": [], "_backup": False})
+            continue
         # The marker is written last, by run(), once the install is complete.
         if (name.lower() == RELEASE_MARKER.lower() or
                 (name.lower() == OWN_CONFIG.lower() and keep_config)):
@@ -597,8 +709,8 @@ def backup_name(target):
         n += 1
 
 
-def write_marker(sd_root, tag):
-    path = os.path.join(sd_root, *RELEASE_MARKER.split("/"))
+def write_marker(sd_root, tag, marker=RELEASE_MARKER):
+    path = os.path.join(sd_root, *marker.split("/"))
     os.makedirs(os.path.dirname(path), exist_ok=True)
     tmp = path + ".tmp"
     with open(tmp, "wb") as f:
@@ -871,8 +983,10 @@ def install_core(core, zip_dir, zip_listing, sd_root, dry_run):
 def list_cores(cores, databases, sets_from, sdcard):
     print(f"{'ID':<12} {'Name':<14} {'Zip':<14} {'SD card folder':<26} Set")
     for c in cores:
+        what = (f"{(c['_pack']['size'] + 1048575) // 1048576} MB zip" if c["_kind"] == "packs"
+                else f"{len(c['files'])} files")
         print(f"{c['id']:<12} {c['name']:<14} {', '.join(c['zips']):<14} "
-              f"{c['_dest_shown']:<26} {c.get('set', '')}, {len(c['files'])} files")
+              f"{c['_dest_shown']:<26} {c.get('set', '')}, {what}")
     if sdcard:
         print(f"{'sdcard':<12} {sdcard['name']:<14} {sdcard['asset']:<14} {'/':<26} newest release")
     print()
@@ -901,7 +1015,8 @@ def main(argv=None):
                          "any existing folder will do")
     ap.add_argument("--core", metavar="ID", action="append",
                     help="install only this core; repeat or separate with commas; "
-                         "bios selects every BIOS file and sdcard the SD-card archive "
+                         "bios selects every BIOS file, metadata every metadata pack and "
+                         "sdcard the SD-card archive "
                          "(default: ask, as without this option; a card with an emu "
                          "folder also gets a newer archive)")
     ap.add_argument("--all", action="store_true",
@@ -969,13 +1084,16 @@ def main(argv=None):
             known.add("bios")       # every BIOS file
         if sdcard:
             known.add("sdcard")     # the SD-card archive
+        if any(c["_kind"] == "packs" for c in cores):
+            known.add("metadata")   # every metadata pack
         unknown = [cid for cid in requested if cid not in known]
         if unknown:
             print(f"ERROR: unknown core: {', '.join(unknown)}. Configured: "
                   f"{', '.join(c['id'] for c in cores)}", file=sys.stderr)
             return 1
         cores = [c for c in cores
-                 if c["id"].lower() in requested or (c["_bios"] and "bios" in requested)]
+                 if c["id"].lower() in requested or (c["_bios"] and "bios" in requested) or
+                 (c["_kind"] == "packs" and "metadata" in requested)]
     elif not args.all:
         archive_chosen = (bool(sdcard) and not has_emu and not args.no_download and
                           choose_archive(args.sd, sdcard))
@@ -1016,6 +1134,9 @@ def main(argv=None):
 
     # Without --zips, downloads go to a temporary folder that is removed again.
     temp_dir = None if args.zips else tempfile.mkdtemp(prefix="updateAll-")
+    for c in cores:
+        if c["_kind"] == "packs":
+            c["_release"] = pack_release(c, args.sd)
     if install_archive:
         cores = [release_core(sdcard, release)] + cores
     try:
@@ -1071,10 +1192,12 @@ def choose_sets(cores, no_download):
     data unless someone at a terminal says no. The answers are not stored."""
     verb = "Install" if no_download else "Download and install"
     print("The ROM sets and BIOS files are copyright of their manufacturers and are not part of this project. Holding the rights to them is your responsibility.")
+    packs_mb = (sum(c["_pack"]["size"] for c in cores if c["_kind"] == "packs") + 1048575) // 1048576
     wanted = [kind for kind, what, default in (
                   ("bios", "the BIOS files of the emulators", False),
                   ("cores", "the arcade ROM sets", False),
-                  ("data", "the shareware and demo data of the ported games", sys.stdin.isatty()))
+                  ("data", "the shareware and demo data of the ported games", sys.stdin.isatty()),
+                  ("packs", f"the metadata packs, box art and game information ({packs_mb} MB)", False))
               if any(c["_kind"] == kind for c in cores) and ask_yes(f"{verb} {what}?", default)]
     return [c for c in cores if c["_kind"] in wanted]
 
@@ -1108,10 +1231,11 @@ def run(args, cores, requested, zip_dir, databases, url_downloads):
         res, used = install_core(core, zip_dir, zip_listing, args.sd, args.dry_run)
         res.errors[:0] = dl_errors
         if release and res.complete and not args.dry_run:
+            marker = release.get("marker", RELEASE_MARKER)
             try:
-                write_marker(args.sd, release["tag"])
+                write_marker(args.sd, release.get("marker_text", release["tag"]), marker)
             except OSError as e:
-                res.errors.append(f"cannot write {RELEASE_MARKER}: {e}")
+                res.errors.append(f"cannot write {marker}: {e}")
         if release and release["firmware"] and (res.complete or pending):
             firmware = release
 

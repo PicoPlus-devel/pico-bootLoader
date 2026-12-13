@@ -709,3 +709,138 @@ rel_cfg("prog_gone", [with_program("prog_gone", "v0.10", url=f"{URL}/rel/nothing
 rel_cfg("prog_sep_ok", [with_program("prog_sep_ok", "v0.10", version="v1.5")], program=PROGRAM)
 rel_cfg("prog_sep_title", [with_program("prog_sep_title", "v0.10", fake_exe("updateAll v0.10"), version="v1.5")],
         program=PROGRAM)
+
+
+# ---------------------------------------------------------------------------
+# Metadata packs
+# ---------------------------------------------------------------------------
+
+PK_IMG, PK_TXT, PK_MD = blob(700), b"Some game\n", blob(500)
+PK_GB = [("Metadata/GB/Images/a.444", PK_IMG), ("Metadata/GB/Descr/a.txt", PK_TXT)]
+# Folder entries, as zip -r writes them, and a marker that must not be installed.
+PK_GB_ZIP = zip_bytes([("Metadata/", b""), ("Metadata/GB/", b""), ("Metadata/GB/pack.txt", b"old\n")] + PK_GB)
+PK_MD_ZIP = zip_bytes([("Metadata/MD/Images/b.555", PK_MD)])
+
+
+def sha256(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def pack(scenario, pid, folder, data, url=None, size=None, sha=None):
+    """A pack of cfg_pack_<scenario>.json, with its zip on the server."""
+    name = f"meta-v1-{pid}.zip"
+    if url is None:
+        url = serve(f"packs/{scenario}/{name}", data)
+    return {"id": pid, "name": f"{pid.upper()} metadata", "set": "box art, meta-v1", "url": url,
+            "size": len(data) if size is None else size, "sha256": sha or sha256(data).upper(),
+            "folder": folder}
+
+
+def pack_cfg(scenario, packs):
+    write(f"cfg_pack_{scenario}.json", json.dumps({
+        "cores": local[:1], "databases": [], "packs": packs}).encode())
+
+
+def pack_one(scenario, entries=None, data=None, **keys):
+    data = zip_bytes(entries) if data is None else data
+    pack_cfg(scenario, [pack(scenario, "gb", "/Metadata/GB", data, **keys)])
+
+
+# The folder in either form, with slashes around it or backslashes.
+pack_cfg("main", [pack("main", "gb", "/Metadata/GB", PK_GB_ZIP),
+                  pack("main", "md", "Metadata\\MD\\", PK_MD_ZIP)])
+# A pack writes nowhere but in its folder; the folder's name in the zip may differ in case.
+pack_one("outside", PK_GB + [("Metadata/MD/x.txt", b"x")])
+pack_one("folderfile", PK_GB + [("Metadata/GB", b"x")])
+pack_one("sibling", PK_GB + [("Metadata/GBX/x.txt", b"x")])
+pack_one("unsafe", PK_GB + [("Metadata/GB/../x.txt", b"x")])
+pack_one("case", [("metadata/gb/Images/a.444", PK_IMG)])
+pack_one("badsize", data=PK_GB_ZIP, size=len(PK_GB_ZIP) + 1)
+pack_one("badsha", data=PK_GB_ZIP, sha="0" * 64)
+pack_one("notzip", data=b"this is no zip at all")
+pack_one("gone", data=PK_GB_ZIP, url=f"{URL}/packs/missing/meta-v1-gb.zip")
+pk_damaged = make_zip("pack_damaged.zip", PK_GB, zipfile.ZIP_STORED)
+corrupt_entry(pk_damaged, "Metadata/GB/Images/a.444")
+with open(pk_damaged, "rb") as f:
+    pack_one("damaged", data=f.read())
+# In the zip folder already: nothing to download. For every other pack "gb" it
+# has the wrong size, as from a pack that was cut again, so it is downloaded again.
+pk_kept = make_zip("zips/meta-v1-gb.zip", PK_GB)
+with open(pk_kept, "rb") as f:
+    pack_one("kept", data=f.read(), url=f"{URL}/packs/missing/meta-v1-gb.zip")
+# A kept zip of the right size but other contents: the name of a pack's zip stays
+# the same from release to release, so it is downloaded again.
+make_zip("zips/meta-v1-ss.zip", [("Metadata/SS/a.txt", b"the old text\n")], zipfile.ZIP_STORED)
+pk_ss = make_zip("pack_ss.zip", [("Metadata/SS/a.txt", b"the new text\n")], zipfile.ZIP_STORED)
+with open(pk_ss, "rb") as f:
+    pk_ss = f.read()
+with open(os.path.join(OUT, "zips/meta-v1-ss.zip"), "rb") as f:
+    assert len(f.read()) == len(pk_ss)
+pack_cfg("samesize", [pack("samesize", "ss", "/Metadata/SS", pk_ss)])
+# The packs arrive with the configuration at config_url.
+pk_remote = serve("cfg_pack_remote.json", json.dumps({
+    "cores": local[:1], "databases": [],
+    "packs": [pack("remote", "gb", "/Metadata/GB", PK_GB_ZIP)]}).encode())
+write("cfg_pack_fetch.json", json.dumps({"config_url": pk_remote, "cores": local[:1]}).encode())
+
+
+GB_SHA, MD_SHA = sha256(PK_GB_ZIP).encode(), sha256(PK_MD_ZIP).encode()
+
+
+def pack_card(name, gb=b"meta-v1-gb.zip\n" + GB_SHA + b"\n", md=b"meta-v1-md.zip\n" + MD_SHA + b"\n",
+              files=()):
+    if gb is not None:
+        write(f"{name}/Metadata/GB/pack.txt", gb)
+    if md is not None:
+        write(f"{name}/Metadata/MD/pack.txt", md)
+    write(f"{name}/Metadata/GB/Images/own.444", b"the user's own")
+    for path, data in files:
+        write(f"{name}/{path}", data)
+
+
+# The markers say so: nothing is checked or downloaded, even with files missing.
+pack_card("card_pack_current")
+pack_card("card_pack_crlf", gb=b"  meta-v1-gb.zip \r\n " + GB_SHA.upper() + b" \r\nanything else\n", md=None)
+pack_card("card_pack_upper", gb=b"META-V1-GB.ZIP\n" + GB_SHA + b"\n", md=None)
+# The same name, but no SHA-256 or another one: another zip of that name.
+pack_card("card_pack_nosha", gb=b"meta-v1-gb.zip\n", md=None)
+pack_card("card_pack_othersha", gb=b"meta-v1-gb.zip\n" + b"0" * 64 + b"\n", md=None)
+pack_card("card_pack_empty_marker", gb=b"\n", md=None)
+# An older pack: what is the same stays, the rest is replaced.
+pack_card("card_pack_old", gb=b"meta-v0-gb.zip\n" + GB_SHA + b"\n", md=None,
+          files=[("Metadata/GB/Images/a.444", PK_IMG), ("Metadata/GB/Descr/a.txt", b"old text\n")])
+# Everything the pack holds is there, but no marker.
+pack_card("card_pack_nomarker", gb=None, md=None, files=PK_GB)
+
+good_pack = {"id": "p", "name": "P", "url": "http://x/p.zip", "size": 5, "sha256": "ab" * 32,
+             "folder": "/Metadata/P"}
+bad("packs_type", {"cores": [good], "packs": {"p": good_pack}})
+bad("packs_null", {"cores": [good], "packs": None})
+bad("packs_item", {"cores": [good], "packs": [5]})
+bad("packs_noid", {"cores": [good], "packs": [{k: v for k, v in good_pack.items() if k != "id"}]})
+bad("packs_nosize", {"cores": [good], "packs": [{k: v for k, v in good_pack.items() if k != "size"}]})
+bad("packs_nofolder", {"cores": [good], "packs": [{k: v for k, v in good_pack.items() if k != "folder"}]})
+bad("packs_id_type", {"cores": [good], "packs": [dict(good_pack, id=5)]})
+bad("packs_id_name", {"cores": [good], "packs": [dict(good_pack, id="a/b")]})
+bad("packs_reserved", {"cores": [good], "packs": [dict(good_pack, id="Metadata")]})
+bad("packs_reserved_core", {"cores": [dict(good, id="metadata")]})
+bad("packs_reserved_data", {"cores": [good], "data": [dict(good_data, id="METADATA")]})
+bad("packs_dup", {"cores": [good], "packs": [dict(good_pack, id="OK")]})
+bad("packs_dup_pack", {"cores": [good], "packs": [good_pack, dict(good_pack, id="P")]})
+bad("packs_name_type", {"cores": [good], "packs": [dict(good_pack, name=["P"])]})
+bad("packs_url", {"cores": [good], "packs": [dict(good_pack, url="http://x/p.tar")]})
+bad("packs_url_scheme", {"cores": [good], "packs": [dict(good_pack, url="ftp://x/p.zip")]})
+bad("packs_url_type", {"cores": [good], "packs": [dict(good_pack, url=5)]})
+bad("packs_size_zero", {"cores": [good], "packs": [dict(good_pack, size=0)]})
+bad("packs_size_str", {"cores": [good], "packs": [dict(good_pack, size="5")]})
+bad("packs_size_bool", {"cores": [good], "packs": [dict(good_pack, size=True)]})
+bad("packs_size_frac", {"cores": [good], "packs": [dict(good_pack, size=5.5)]})
+bad("packs_size_huge", {"cores": [good], "packs": [dict(good_pack, size=1 << 41)]})
+bad("packs_folder", {"cores": [good], "packs": [dict(good_pack, folder="Metadata/../x")]})
+bad("packs_folder_empty", {"cores": [good], "packs": [dict(good_pack, folder="//")]})
+bad("packs_folder_type", {"cores": [good], "packs": [dict(good_pack, folder=["Metadata"])]})
+bad("packs_folder_drive", {"cores": [good], "packs": [dict(good_pack, folder="c:/Metadata")]})
+bad("packs_nosha", {"cores": [good], "packs": [{k: v for k, v in good_pack.items() if k != "sha256"}]})
+bad("packs_sha_short", {"cores": [good], "packs": [dict(good_pack, sha256="ab" * 31)]})
+bad("packs_sha_hex", {"cores": [good], "packs": [dict(good_pack, sha256="xy" * 32)]})
+bad("packs_sha_type", {"cores": [good], "packs": [dict(good_pack, sha256=["ab" * 32])]})

@@ -13,8 +13,10 @@ Usage: build.sh && compare.py [-k NAME] [-v]
 import argparse
 import difflib
 import hashlib
+import json
 import os
 import pty
+import random
 import re
 import shutil
 import socket
@@ -97,7 +99,15 @@ CASES += [(f"bad-config-{n}", f"--config bad_{n}.json --zips {{zips}} --sd {{car
                     "bios_parts_empty", "bios_parts_name", "bios_parts_item",
                     "bios_offset_parts", "bios_offset_uf2", "bios_parts_uf2", "bios_slash",
                     "sdcard_type", "sdcard_name", "sdcard_url", "sdcard_asset",
-                    "sdcard_asset_zip", "sdcard_reserved", "sdcard_reserved_data")]
+                    "sdcard_asset_zip", "sdcard_reserved", "sdcard_reserved_data",
+                    "packs_type", "packs_null", "packs_item", "packs_noid", "packs_nosize",
+                    "packs_nofolder", "packs_id_type", "packs_id_name", "packs_reserved",
+                    "packs_reserved_core", "packs_reserved_data", "packs_dup", "packs_dup_pack",
+                    "packs_name_type", "packs_url", "packs_url_scheme", "packs_url_type",
+                    "packs_size_zero", "packs_size_str", "packs_size_bool", "packs_size_frac",
+                    "packs_size_huge", "packs_folder", "packs_folder_empty", "packs_folder_type",
+                    "packs_folder_drive", "packs_nosha", "packs_sha_short", "packs_sha_hex",
+                    "packs_sha_type")]
 
 
 def rel(scenario, card, args=""):
@@ -163,6 +173,47 @@ REL_CASES = {
     "rel-program-bad": rel("prog_badname", "card_rel_v09"),
 }
 CASES += [(name, args, card) for name, (args, card) in REL_CASES.items()]
+
+
+def pk(scenario, card, args="--core metadata"):
+    return (f"--config cfg_pack_{scenario}.json --zips {{zips}} --sd {{card}} {args}".strip(), card)
+
+
+# The metadata packs. Each has an entry in EXPECT.
+PACK_CASES = {
+    "pack-new": pk("main", None),
+    "pack-one": pk("main", None, "--core GB"),
+    "pack-all": pk("main", None, ""),
+    "pack-and-set": pk("main", None, "--core alpha,METADATA"),
+    "pack-current": pk("main", "card_pack_current"),
+    "pack-crlf": pk("main", "card_pack_crlf", "--core gb"),
+    "pack-upper": pk("main", "card_pack_upper", "--core gb"),
+    "pack-nosha": pk("main", "card_pack_nosha", "--core gb"),
+    "pack-othersha": pk("main", "card_pack_othersha", "--core gb"),
+    "pack-badsha": pk("badsha", None),
+    "pack-samesize": pk("samesize", None),
+    "pack-empty-marker": pk("main", "card_pack_empty_marker", "--core gb"),
+    "pack-older": pk("main", "card_pack_old", "--core gb"),
+    "pack-nomarker": pk("main", "card_pack_nomarker", "--core gb"),
+    "pack-dry-run": pk("main", None, "--core metadata --dry-run"),
+    "pack-dry-kept": pk("kept", "card_pack_old", "--core gb --dry-run"),
+    "pack-no-download": pk("main", None, "--core metadata --no-download"),
+    "pack-current-no-download": pk("main", "card_pack_current", "--core metadata --no-download"),
+    "pack-temp-folder": ("--config cfg_pack_main.json --sd {card} --core metadata", None),
+    "pack-outside": pk("outside", None),
+    "pack-folder-file": pk("folderfile", None),
+    "pack-sibling": pk("sibling", None),
+    "pack-unsafe": pk("unsafe", None),
+    "pack-case": pk("case", None),
+    "pack-badsize": pk("badsize", None),
+    "pack-notzip": pk("notzip", None),
+    "pack-gone": pk("gone", None),
+    "pack-damaged": pk("damaged", None),
+    "pack-kept": pk("kept", None),
+    "pack-fetch": ("--config cfg_pack_fetch.json --zips {zips} --sd {card} --core metadata", None),
+    "pack-unconfigured": ("--config cfg_local.json --zips {zips} --sd {card} --core metadata", None),
+}
+CASES += [(name, args, card) for name, (args, card) in PACK_CASES.items()]
 
 NOTICE = "New archive:  pico-bootLoader_sdcard.zip v0.10 is available (card: {card}): {url}/rel/tag/v0.10"
 FLASH = "Firmware:     flash the board with the bootloader of v0.10 as well; " \
@@ -288,6 +339,82 @@ EXPECT = {
                         "files": {MARKER: b"v0.10\n"}},
 }
 
+GB_MARK, MD_MARK, GB_TXT = "card/Metadata/GB/pack.txt", "card/Metadata/MD/pack.txt", "card/Metadata/GB/Descr/a.txt"
+
+
+class Marker(bytes):
+    """The marker a pack leaves, the name of its zip and its SHA-256, which is
+    known once the fixtures exist; see main()."""
+    def __new__(cls, scenario, pid):
+        obj = super().__new__(cls, b"")
+        obj.scenario, obj.pid = scenario, pid
+        return obj
+
+
+GB_NEW_MARK, MD_NEW_MARK = Marker("main", "gb"), Marker("main", "md")
+GB_NEW = "GB metadata: meta-v1-gb.zip -> /Metadata/GB"
+OWN = {"card/Metadata/GB/Images/own.444": b"the user's own"}
+PACK_INSTALLED = dict(OWN, **{GB_MARK: GB_NEW_MARK, GB_TXT: b"Some game\n"})
+PACK_REFUSED = dict(OWN, **{GB_MARK: None, GB_TXT: None})
+EXPECT.update({
+    "pack-new": {"rc": 0, "has": [GB_NEW, "MD metadata: meta-v1-md.zip -> /Metadata/MD",
+                                  "downloaded meta-v1-gb.zip", "2 written", "1 written", "2 complete"],
+                 "files": {GB_MARK: GB_NEW_MARK, MD_MARK: MD_NEW_MARK,
+                           GB_TXT: b"Some game\n"}},
+    "pack-one": {"rc": 0, "has": [GB_NEW], "not": ["MD metadata"],
+                 "files": {GB_MARK: GB_NEW_MARK, MD_MARK: None}},
+    "pack-all": {"rc": 0, "has": ["Alpha: ", GB_NEW, "MD metadata: meta-v1-md.zip", "3 complete"]},
+    "pack-and-set": {"rc": 0, "has": ["Alpha: ", GB_NEW, "MD metadata: meta-v1-md.zip"]},
+    "pack-current": {"rc": 0, "has": ["GB metadata: /Metadata/GB\n  meta-v1-gb.zip up to date",
+                                      "MD metadata: /Metadata/MD\n  meta-v1-md.zip up to date",
+                                      "2 complete"],
+                     "not": ["downloaded", "written"],
+                     "files": dict(OWN, **{"card/Metadata/GB/Images/a.444": None})},
+    "pack-crlf": {"rc": 0, "has": ["  meta-v1-gb.zip up to date"], "not": ["downloaded", "written"]},
+    "pack-upper": {"rc": 0, "has": [GB_NEW, "2 written"], "files": PACK_INSTALLED},
+    "pack-empty-marker": {"rc": 0, "has": [GB_NEW, "2 written"], "files": PACK_INSTALLED},
+    "pack-nosha": {"rc": 0, "has": [GB_NEW, "2 written"], "files": PACK_INSTALLED},
+    "pack-othersha": {"rc": 0, "has": [GB_NEW, "2 written"], "files": PACK_INSTALLED},
+    "pack-badsha": {"rc": 1, "has": ["failed: the SHA-256 does not match the configuration"],
+                    "files": {GB_MARK: None, GB_TXT: None}},
+    "pack-samesize": {"rc": 0, "has": ["downloaded meta-v1-ss.zip", "1 written"],
+                      "files": {"card/Metadata/SS/a.txt": b"the new text\n",
+                                "card/Metadata/SS/pack.txt": Marker("samesize", "ss")}},
+    "pack-older": {"rc": 0, "has": [GB_NEW, "1 written, 1 up to date"], "files": PACK_INSTALLED},
+    "pack-nomarker": {"rc": 0, "has": ["downloaded meta-v1-gb.zip", "  2 up to date"],
+                      "not": ["written"], "files": PACK_INSTALLED},
+    "pack-dry-run": {"rc": 0, "has": ["Dry run:", "would download meta-v1-gb.zip from 127.0.0.1",
+                                      "would download meta-v1-md.zip from 127.0.0.1", "2 to download"],
+                     "files": {GB_MARK: None, MD_MARK: None}},
+    "pack-dry-kept": {"rc": 0, "has": ["1 to write, 1 up to date"], "not": ["would download"],
+                      "files": dict(OWN, **{GB_TXT: b"old text\n"})},
+    "pack-no-download": {"rc": 1, "has": ["GB metadata: skipped, meta-v1-gb.zip not found",
+                                          "MD metadata: skipped, meta-v1-md.zip not found"],
+                         "files": {GB_MARK: None}},
+    "pack-current-no-download": {"rc": 0, "has": ["meta-v1-gb.zip up to date", "meta-v1-md.zip up to date"]},
+    "pack-temp-folder": {"rc": 0, "has": ["Zips from:    downloads only", "2 complete"],
+                         "files": {GB_MARK: GB_NEW_MARK, MD_MARK: MD_NEW_MARK}},
+    "pack-outside": {"rc": 1, "has": ["holds Metadata/MD/x.txt, outside /Metadata/GB, so nothing "
+                                      "was installed from it"],
+                     "files": {GB_MARK: None, GB_TXT: None, "card/Metadata/MD/x.txt": None}},
+    "pack-folder-file": {"rc": 1, "has": ["holds Metadata/GB, outside /Metadata/GB"],
+                         "files": {GB_MARK: None, GB_TXT: None}},
+    "pack-sibling": {"rc": 1, "has": ["holds Metadata/GBX/x.txt, outside /Metadata/GB"],
+                     "files": {GB_MARK: None, GB_TXT: None, "card/Metadata/GBX/x.txt": None}},
+    "pack-unsafe": {"rc": 1, "has": ["holds an unsafe file name, so nothing was installed from it"],
+                    "files": {GB_MARK: None, GB_TXT: None, "card/Metadata/x.txt": None}},
+    "pack-case": {"rc": 0, "has": ["1 written"], "files": {GB_MARK: Marker("case", "gb")}},
+    "pack-badsize": {"rc": 1, "has": ["ERROR: download of meta-v1-gb.zip from 127.0.0.1 failed: received"],
+                     "files": {GB_MARK: None}},
+    "pack-notzip": {"rc": 1, "has": ["the file received is not a zip"], "files": {GB_MARK: None}},
+    "pack-gone": {"rc": 1, "has": ["failed: HTTP 404"], "files": {GB_MARK: None}},
+    "pack-damaged": {"rc": 1, "has": ["Bad CRC-32"], "files": {GB_MARK: None, GB_TXT: b"Some game\n"}},
+    "pack-kept": {"rc": 0, "has": [GB_NEW, "2 written"], "not": ["downloaded"],
+                  "files": {GB_MARK: Marker("kept", "gb"), GB_TXT: b"Some game\n"}},
+    "pack-fetch": {"rc": 0, "has": ["Sets from:", GB_NEW], "files": {GB_MARK: GB_NEW_MARK}},
+    "pack-unconfigured": {"rc": 1, "has": ["ERROR: unknown core: metadata."]},
+})
+
 # ua_host only: how updateAll.exe compares its version with the newest one found.
 VERSION_CASES = [
     ("v0.9", "v0.10", "older"), ("v0.10", "v0.9", "not older"), ("v0.9", "v0.9", "not older"),
@@ -371,6 +498,8 @@ S_BIOS, S_SETS, S_DATA, S_NONE = "Test BIOS: ", "Alpha: ", "Rho data: ", "Nothin
 Q_ARCHIVE, Q_ARCHIVE_AT_TERMINAL = ("Download and install the SD card files? [y/N]",
                                     "Download and install the SD card files? [Y/n]")
 RELMAIN = "--config cfg_rel_main.json --zips {zips} --sd {card}"
+PACKMAIN = "--config cfg_pack_main.json --zips {zips} --sd {card}"
+Q_PACKS = "Download and install the metadata packs, box art and game information (1 MB)? [y/N]"
 OTHER_FILES = "Warning:      this does not look like a pico-bootLoader card: it holds files, but no emu folder. The archive adds its folders to it, such as emu and updateAll, and overwrites files there under the same names."
 RIGHTS = "The ROM sets and BIOS files are copyright of their manufacturers and are not part of this project. Holding the rights to them is your responsibility."
 ASK_CASES = [
@@ -413,6 +542,12 @@ ASK_CASES = [
       "files": {MARKER: b"v0.10\n", "card/photo.jpg": b"mine\n"}}),
     ("ask-new-card", RELMAIN, "card_rel_newcard", "y\nn\n",
      {"rc": 0, "has": ["SD card files: pico"], "not": [OTHER_FILES], "files": {MARKER: b"v0.10\n"}}),
+    # The packs are large, so no by default as well.
+    ("ask-pack-nobody", PACKMAIN, None, "", {"rc": 0, "has": [Q_SETS, Q_PACKS, S_NONE],
+                                            "not": [S_SETS, "GB metadata:"], "files": {GB_MARK: None}}),
+    ("ask-pack-yes", PACKMAIN, None, "n\ny\n",
+     {"rc": 0, "has": [Q_PACKS, GB_NEW, "MD metadata: meta"], "not": [S_SETS, S_NONE],
+      "files": {GB_MARK: GB_NEW_MARK}}),
 ]
 # The same with someone at a terminal, where Enter takes the default.
 TERMINAL_CASES = [
@@ -427,6 +562,8 @@ TERMINAL_CASES = [
      {"rc": 0, "has": [Q_ARCHIVE_AT_TERMINAL, S_NONE], "not": ["SD card files:"], "files": {MARKER: None}}),
     ("terminal-other-enter", RELMAIN, "card_rel_other", "\n\n",
      {"rc": 0, "has": [OTHER_FILES, Q_ARCHIVE, S_NONE], "not": ["SD card files:"], "files": {MARKER: None}}),
+    ("terminal-pack-enter", PACKMAIN, None, "\n\n",
+     {"rc": 0, "has": [Q_PACKS, S_NONE], "not": ["GB metadata:"], "files": {GB_MARK: None}}),
     ("terminal-new-card-enter", RELMAIN, "card_rel_newcard", "\n\n",
      {"rc": 0, "has": [Q_ARCHIVE_AT_TERMINAL, "SD card files: pico"], "not": [OTHER_FILES],
       "files": {MARKER: b"v0.10\n"}}),
@@ -439,6 +576,8 @@ CANCEL_CASES = [
     ("cancel-install", "--config cfg_local.json --zips {zips} --sd {card} --core alpha", 1, "Installing"),
     ("cancel-rel-download", "--config cfg_rel_main.json --zips {zips} --sd {card} --core sdcard", 1, "Downloading"),
     ("cancel-rel-install", "--config cfg_rel_kept.json --zips {zips} --sd {card} --core sdcard", 1, "Installing"),
+    ("cancel-pack-download", "--config cfg_pack_main.json --zips {zips} --sd {card} --core gb", 1, "Downloading"),
+    ("cancel-pack-install", "--config cfg_pack_kept.json --zips {zips} --sd {card} --core gb", 1, "Installing"),
 ]
 # The Windows program's download of itself, which has no report of sets: the same
 # call count, and nothing may be left of the file.
@@ -587,6 +726,14 @@ def main():
     port = free_port()
     url = f"http://127.0.0.1:{port}"
     subprocess.run([sys.executable, os.path.join(HERE, "make_fixtures.py"), fx, str(port)], check=True)
+    # A pack's marker holds the SHA-256 of its zip, which changes with every run of make_fixtures.
+    for want in list(EXPECT.values()) + [c[4] for c in ASK_CASES + TERMINAL_CASES]:
+        for path, data in list(want.get("files", {}).items()):
+            if isinstance(data, Marker):
+                with open(os.path.join(fx, f"cfg_pack_{data.scenario}.json"), encoding="utf-8") as f:
+                    p = next(p for p in json.load(f)["packs"] if p["id"] == data.pid)
+                zname = p["url"].rsplit("/", 1)[1]
+                want["files"][path] = f"{zname}\n{p['sha256'].lower()}\n".encode()
 
     env = {k: v for k, v in os.environ.items() if "proxy" not in k.lower()}
     env["no_proxy"] = env["NO_PROXY"] = "*"
@@ -664,7 +811,7 @@ def main():
             c = run_case([HOST], argline, card, {"UA_EVENTS": events})
             rows = read_rows(events)
             diffs = [f"rows: {p}" for p in check_rows(rows, py["out"])]
-            if name in REL_CASES:
+            if name in EXPECT:
                 diffs += [f"expected: {p}" for p in check_expected(EXPECT[name], py, url)]
             for key in ("rc", "out", "err", "tree"):
                 if py[key] != c[key]:
@@ -712,7 +859,7 @@ def main():
                 problems.append(f"exit {c['rc']}, stdout {c['out']!r}, stderr {c['err']!r}")
             if not any(r["states"][-1] == CANCELLED and doing in r["details"] for r in rows):
                 problems.append("no row was cancelled while " + doing)
-            if MARKER in c["tree"]:
+            if MARKER in c["tree"] or GB_MARK in c["tree"]:
                 problems.append("a cancelled run wrote the marker")
             failures += bool(problems)
             print(f"{'FAIL' if problems else 'ok':4} {name:22} exit {c['rc']}")
@@ -721,6 +868,23 @@ def main():
             if args.v or problems:
                 for r in rows:
                     print(f"     {r['set']}/{r['file']}: {r['details']} {r['states']}")
+
+        if not args.k or args.k in "sha256":
+            total += 1
+            wrong = []
+            rnd = random.Random(7)
+            for n in (0, 1, 3, 55, 56, 57, 63, 64, 65, 119, 120, 127, 128, 4093, 100000, 1 << 20):
+                data = bytes(rnd.getrandbits(8) for _ in range(n)) if n < 5000 else os.urandom(n)
+                path = os.path.join(work, "sha.bin")
+                with open(path, "wb") as f:
+                    f.write(data)
+                p = subprocess.run([HOST, "--sha256", path], capture_output=True, text=True)
+                if p.stdout.strip() != hashlib.sha256(data).hexdigest():
+                    wrong.append(f"{n} bytes: {p.stdout.strip()!r}")
+            failures += bool(wrong)
+            print(f"{'FAIL' if wrong else 'ok':4} {'sha256':22} 16 sizes")
+            for w in wrong:
+                print("     " + w)
 
         if not args.k or args.k in "version-older":
             total += 1

@@ -41,6 +41,13 @@
     of the archive are found in the archive itself. A list in emu that changes
     is first saved as .bak.
 
+    The "packs" list adds the metadata packs: box art and game information for
+    the file browsers, a zip for each system, from the release of its emulator.
+    A pack is unpacked as a whole into its folder, such as Metadata/GB, and
+    writes nowhere else; its files are found in the zip itself. pack.txt in the
+    folder names the zip installed and its SHA-256, so a pack that is up to
+    date is not downloaded again. -Core metadata selects all of them.
+
     Only the files listed for a set are extracted. They are found by size and
     CRC32 rather than by name, as the applications themselves do, so merged,
     split and non-merged sets all work, and they are written under the names
@@ -60,9 +67,10 @@
 
 .PARAMETER Core
     Install only these cores, by the IDs that -List shows; bios selects every
-    BIOS file and sdcard the SD-card archive. Without this or -All, the script
-    asks about the BIOS files and the arcade ROM sets, no by default, and the game
-    data, yes by default at a terminal; the answers are not stored. On a card without
+    BIOS file, metadata every metadata pack and sdcard the SD-card archive.
+    Without this or -All, the script asks about the BIOS files, the arcade ROM
+    sets and the metadata packs, no by default, and the game data, yes by
+    default at a terminal; the answers are not stored. On a card without
     an emu folder it also asks about the archive. A run that nobody attends installs
     none of these. The archive is
     installed on a card with an emu folder.
@@ -225,6 +233,7 @@ $script:DownloadAttempts = 3
 $script:TimeoutSec = 60
 $script:ConfigTimeoutSec = 15
 $script:ReleaseMarker = 'emu/release.txt'
+$script:PackMarker = 'pack.txt'     # in a metadata pack's folder: the name of the zip installed
 $script:OwnConfig = 'updateAll/updateAll.json'
 
 # PowerShell 7 takes the CRC from the zip directory. Windows PowerShell 5.1
@@ -279,7 +288,7 @@ function ConvertFrom-Core($d, [string] $Kind, [string] $Path, [hashtable] $Ids) 
     foreach ($key in 'id', 'name', $(if ($IsData) { 'url' } else { 'zips' }), 'destination', 'files') {
         if ($null -eq (Get-Field $d $key)) { throw "${Path}: core '$id' has no '$key'" }
     }
-    if ($id -eq 'bios' -or $id -eq 'sdcard') { throw "${Path}: core '$id' has a reserved id" }
+    if (@('bios', 'sdcard', 'metadata') -contains $id) { throw "${Path}: core '$id' has a reserved id" }
     if ($Ids.ContainsKey($id)) { throw "${Path}: core '$id' is defined twice" }
     $Ids[$id] = $true
 
@@ -396,6 +405,62 @@ function ConvertFrom-Core($d, [string] $Kind, [string] $Path, [hashtable] $Ids) 
     }
 }
 
+# One entry of "packs": a metadata pack, a zip from one URL that is unpacked as a
+# whole into its folder, like the SD-card archive. Its files are found in the zip.
+function ConvertFrom-Pack($p, [string] $Path, [hashtable] $Ids) {
+    if ($p -isnot [System.Management.Automation.PSCustomObject]) {
+        throw "${Path}: 'packs' must be a list of objects"
+    }
+    # Not Get-Field: returning a list of one unrolls it into its item.
+    $field = @{}
+    foreach ($key in 'id', 'name', 'url', 'size', 'sha256', 'folder', 'set') {
+        $f = $p.PSObject.Properties[$key]
+        if ($f) { $field[$key] = , $f.Value }
+    }
+    $idValue = if ($field.ContainsKey('id')) { $field['id'][0] } else { $null }
+    $id = if ($idValue -is [string]) { $idValue } else { '?' }
+    foreach ($key in 'id', 'name', 'url', 'size', 'sha256', 'folder') {
+        if (-not $field.ContainsKey($key)) { throw "${Path}: pack '$id' has no '$key'" }
+    }
+    if ($idValue -isnot [string] -or (Test-BadName $id) -or @('bios', 'sdcard', 'metadata') -contains $id) {
+        throw "${Path}: pack '$id' has a reserved or invalid id"
+    }
+    if ($Ids.ContainsKey($id)) { throw "${Path}: pack '$id' is defined twice" }
+    $name = $field['name'][0]
+    if ($name -isnot [string]) { throw "${Path}: pack '$id': 'name' must be a string" }
+    $url = $field['url'][0]
+    if ($url -isnot [string]) { $url = '' }
+    $zipName = ''
+    if (Test-Url $url) { $zipName = Get-UrlFileName $url }
+    if ((Test-BadName $zipName) -or $zipName -notlike '*.zip') {
+        throw "${Path}: pack '$id' has an invalid url '$url'"
+    }
+    $size = $field['size'][0]
+    if (-not ($size -is [int] -or $size -is [long] -or $size -is [double] -or $size -is [decimal]) -or
+            $size -lt 1 -or $size -gt 1099511627776 -or $size -ne [Math]::Floor($size)) {
+        throw "${Path}: pack '$id' needs a positive 'size'"
+    }
+    $sha = $field['sha256'][0]
+    if ($sha -isnot [string] -or $sha -notmatch '\A[0-9a-fA-F]{64}\z') {
+        throw "${Path}: pack '$id' needs the SHA-256 of its zip as 'sha256'"
+    }
+    $shown = $field['folder'][0]
+    if ($shown -isnot [string]) { $shown = '' }
+    $folder = $shown.Replace('\', '/').Trim([char[]]'/')
+    $parts = $folder.Split('/')
+    if (-not $folder -or @($parts | Where-Object { Test-BadName $_ }).Count -gt 0) {
+        throw "${Path}: pack '$id' has an invalid folder '$shown'"
+    }
+    $Ids[$id] = $true
+    $set = if ($field.ContainsKey('set')) { $field['set'][0] } else { $null }
+    return [pscustomobject]@{
+        Id = $id; Name = $name; Set = $(if ($set -is [string]) { $set } else { '' }); Zips = @($zipName)
+        DestParts = @(); DestShown = '/' + $folder; Files = @(); Url = $url; Archives = @(); Uf2 = $null
+        Kind = 'packs'; Bios = $false; Sliced = $false; Release = $null
+        Pack = [pscustomobject]@{ Parts = @($parts); Size = [long]$size; Sha256 = $sha.ToLowerInvariant() }
+    }
+}
+
 # Read-Config of a configuration that is already read; Path names it in
 # messages, and relative database paths are made relative to ConfigDir.
 function ConvertFrom-Config([string] $Text, [string] $Path, [string] $ConfigDir) {
@@ -425,10 +490,20 @@ function ConvertFrom-Config([string] $Text, [string] $Path, [string] $ConfigDir)
         if ($bios -isnot [array]) { throw "${Path}: 'bios' must be a list" }
     }
 
+    # The metadata packs; a key of its own for the same reason.
+    $packs = @()
+    $p = $cfg.PSObject.Properties['packs']
+    if ($p) {
+        $packs = $p.Value
+        if ($packs -isnot [array]) { throw "${Path}: 'packs' must be a list" }
+    }
+
+    # The BIOS files come last, as the Windows program gives them one row.
     $ids = @{}
     $defs = @(foreach ($d in @(Get-Field $cfg 'cores')) { ConvertFrom-Core $d 'cores' $Path $ids }) +
-            @(foreach ($d in $data) { ConvertFrom-Core $d 'data' $Path $ids }) +
-            @(foreach ($d in $bios) { ConvertFrom-Core $d 'bios' $Path $ids })
+            @(foreach ($d in $data) { ConvertFrom-Core $d 'data' $Path $ids })
+    $bioses = @(foreach ($d in $bios) { ConvertFrom-Core $d 'bios' $Path $ids })
+    $defs = $defs + @(foreach ($d in $packs) { ConvertFrom-Pack $d $Path $ids }) + $bioses
 
     $sources = @(Get-Field $cfg 'databases' | Where-Object { $null -ne $_ })
     if (@($sources | Where-Object { $_ -isnot [string] }).Count -gt 0) {
@@ -632,7 +707,8 @@ function Test-Zip([string] $Path) {
     }
 }
 
-function Invoke-Download([string] $Url, [string] $Dest, $Size, [string] $Md5, [bool] $NeedZip = $true) {
+function Invoke-Download([string] $Url, [string] $Dest, $Size, [string] $Md5, [bool] $NeedZip = $true,
+                         [string] $Sha256 = '') {
     $tmp = "$Dest.part"
     $reason = 'no attempt made'
     for ($attempt = 0; $attempt -lt $script:DownloadAttempts; $attempt++) {
@@ -645,6 +721,9 @@ function Invoke-Download([string] $Url, [string] $Dest, $Size, [string] $Md5, [b
             }
             if ($Md5 -and (Get-FileHash -LiteralPath $tmp -Algorithm MD5).Hash -ne $Md5) {
                 throw 'the MD5 does not match the database'
+            }
+            if ($Sha256 -and (Get-FileHash -LiteralPath $tmp -Algorithm SHA256).Hash -ne $Sha256) {
+                throw 'the SHA-256 does not match the configuration'
             }
             if ($NeedZip -and -not (Test-Zip $tmp)) { throw 'the file received is not a zip' }
             if ([System.IO.File]::Exists($Dest)) { [System.IO.File]::Delete($Dest) }
@@ -676,11 +755,14 @@ function Get-MissingZips($Def, [string] $ZipDir, [System.Collections.ArrayList] 
         if ($Def.Url) {
             if (-not $UrlDownloads) { continue }
             $size = if ($Def.Release) { $Def.Release.Size } else { $null }
-            $hit = [pscustomobject]@{ Url = $Def.Url; Size = $size; Md5 = '' }
+            $sha = ''
+            if ($Def.Release -and $Def.Release.PSObject.Properties['Sha256']) { $sha = $Def.Release.Sha256 }
+            $hit = [pscustomobject]@{ Url = $Def.Url; Size = $size; Md5 = ''; Sha256 = $sha }
             $source = ([Uri]$Def.Url).Host.ToLowerInvariant()
         } else {
             $hit = Find-InDatabases $zipName
             if (-not $hit) { continue }
+            $hit | Add-Member -NotePropertyName Sha256 -NotePropertyValue '' -Force
             $source = $hit.Db.Id
         }
         if ($Preview) {
@@ -692,7 +774,7 @@ function Get-MissingZips($Def, [string] $ZipDir, [System.Collections.ArrayList] 
         try {
             [void][System.IO.Directory]::CreateDirectory($ZipDir)
             $got = Invoke-Download $hit.Url (Join-Path $ZipDir $zipName) $hit.Size $hit.Md5 (
-                (-not $Def.Url) -or ($null -ne $Def.Release))
+                (-not $Def.Url) -or ($null -ne $Def.Release)) $hit.Sha256
         } catch {
             $out.Errors += "download of $zipName from $source failed: $($_.Exception.Message)"
             continue
@@ -846,15 +928,45 @@ function New-ReleaseCore($Sdcard, $Release) {
     }
 }
 
+# A metadata pack as the SD-card archive's release: what its marker on the card
+# says, the name of the zip and its SHA-256 on two lines, against the zip of the
+# configuration. The name alone would not do: it stays the same from one release
+# of an emulator to the next.
+function New-PackRelease($Def, [string] $SdRoot) {
+    $marker = (@($Def.Pack.Parts) + $script:PackMarker) -join '/'
+    $card = $null
+    $cardSha = ''
+    try {
+        $bytes = [System.IO.File]::ReadAllBytes((Get-TargetPath $SdRoot $marker))
+        $text = [System.Text.Encoding]::GetEncoding(28591).GetString($bytes, 0, [Math]::Min($bytes.Length, 256))
+        $lines = $text.Split("`n")
+        $card = $lines[0].Trim([char[]]" `t`r`n`v`f")
+        if (-not $card) { $card = $null }
+        if ($lines.Count -gt 1) { $cardSha = $lines[1].Trim([char[]]" `t`r`n`v`f").ToLowerInvariant() }
+    } catch {
+        $card = $null
+    }
+    $tag = $Def.Zips[0]
+    $sha = $Def.Pack.Sha256
+    return [pscustomobject]@{
+        Tag = $tag; Page = $Def.Url; Url = $Def.Url; Size = $Def.Pack.Size; Card = $card
+        Newer = ($card -cne $tag -or $cardSha -cne $sha); Firmware = $false; Marker = $marker
+        Sha256 = $sha; MarkerText = "$tag`n$sha"
+    }
+}
+
 # A release can be cut again, so a kept archive of the wrong size is taken from
 # the listing, which downloads it again.
 function Remove-StaleZip($Def, [string] $ZipDir, [System.Collections.ArrayList] $ZipListing) {
     foreach ($entry in @($ZipListing)) {
         if ($entry -ne $Def.Zips[0]) { continue }
         $path = Join-Path $ZipDir $entry
-        if (-not [System.IO.File]::Exists($path) -or (Get-Item -LiteralPath $path).Length -ne $Def.Release.Size) {
-            $ZipListing.Remove($entry)
+        $stale = -not [System.IO.File]::Exists($path) -or (Get-Item -LiteralPath $path).Length -ne $Def.Release.Size
+        # A metadata pack keeps the name of its zip, so its SHA-256 counts too.
+        if (-not $stale -and $Def.Release.PSObject.Properties['Sha256']) {
+            $stale = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -ne $Def.Release.Sha256
         }
+        if ($stale) { $ZipListing.Remove($entry) }
     }
 }
 
@@ -890,7 +1002,11 @@ function Get-ArchiveEntryCrc($Entry) {
 # Makes the files of the archive the files of its set. One unsafe name means
 # that nothing is installed: it could write outside the card.
 function Add-ReleaseFiles($Def, $Archive, [string] $SdRoot, $Res) {
-    $keepConfig = Test-KeepOwnConfig $SdRoot
+    $pack = $null
+    if ($Def.PSObject.Properties['Pack']) { $pack = $Def.Pack }
+    $keepConfig = -not $pack -and (Test-KeepOwnConfig $SdRoot)
+    $folder = @()
+    if ($pack) { $folder = @($pack.Parts | ForEach-Object { $_.ToLowerInvariant() }) }
     $files = New-Object System.Collections.ArrayList
     foreach ($entry in $Archive.Entries) {
         $name = $entry.FullName
@@ -899,6 +1015,22 @@ function Add-ReleaseFiles($Def, $Archive, [string] $SdRoot, $Res) {
         if ($name -cmatch '[^\x00-\x7F]' -or @($parts | Where-Object { Test-BadName $_ }).Count -gt 0) {
             $Res.Errors += "$($Archive.Label) holds an unsafe file name, so nothing was installed from it"
             return
+        }
+        if ($pack) {
+            # A pack writes into its own folder only; its marker is written last.
+            $lower = @($parts | ForEach-Object { $_.ToLowerInvariant() })
+            $inside = $lower.Count -gt $folder.Count
+            for ($i = 0; $i -lt $folder.Count -and $inside; $i++) { $inside = $lower[$i] -ceq $folder[$i] }
+            if (-not $inside) {
+                $Res.Errors += "$($Archive.Label) holds $name, outside $($Def.DestShown), so nothing was installed from it"
+                return
+            }
+            if ($lower.Count -eq $folder.Count + 1 -and $lower[-1] -ceq $script:PackMarker) { continue }
+            [void]$files.Add([pscustomobject]@{
+                Name = $name; Size = [long]$entry.Length; Crc = (Get-ArchiveEntryCrc $entry)
+                Offset = $null; Parts = @(); Backup = $false
+            })
+            continue
         }
         # The marker is written last, by the main loop, once the install is complete.
         if ($name -eq $script:ReleaseMarker -or ($name -eq $script:OwnConfig -and $keepConfig)) { continue }
@@ -930,8 +1062,8 @@ function Get-BackupName([string] $Target) {
     }
 }
 
-function Write-Marker([string] $SdRoot, [string] $Tag) {
-    $path = Get-TargetPath $SdRoot $script:ReleaseMarker
+function Write-Marker([string] $SdRoot, [string] $Tag, [string] $Marker = $script:ReleaseMarker) {
+    $path = Get-TargetPath $SdRoot $Marker
     [void][System.IO.Directory]::CreateDirectory([System.IO.Path]::GetDirectoryName($path))
     $tmp = "$path.tmp"
     [System.IO.File]::WriteAllBytes($tmp, [System.Text.Encoding]::ASCII.GetBytes("$Tag`n"))
@@ -1251,8 +1383,10 @@ try {
     if ($List) {
         Write-Host ('{0,-12} {1,-14} {2,-14} {3,-26} {4}' -f 'ID', 'Name', 'Zip', 'SD card folder', 'Set')
         foreach ($d in $defs) {
-            Write-Host ('{0,-12} {1,-14} {2,-14} {3,-26} {4}, {5} files' -f
-                $d.Id, $d.Name, ($d.Zips -join ', '), $d.DestShown, $d.Set, $d.Files.Count)
+            $what = if ($d.Kind -eq 'packs') { "$([long][Math]::Floor(($d.Pack.Size + 1048575) / 1048576)) MB zip" }
+                    else { "$($d.Files.Count) files" }
+            Write-Host ('{0,-12} {1,-14} {2,-14} {3,-26} {4}, {5}' -f
+                $d.Id, $d.Name, ($d.Zips -join ', '), $d.DestShown, $d.Set, $what)
         }
         if ($cfg.Sdcard) {
             Write-Host ('{0,-12} {1,-14} {2,-14} {3,-26} {4}' -f
@@ -1294,14 +1428,17 @@ try {
             Where-Object { $_ })
         $known = @($defs | ForEach-Object { $_.Id })
         $anyBios = @($defs | Where-Object { $_.Bios }).Count -gt 0
+        $anyPack = @($defs | Where-Object { $_.Kind -eq 'packs' }).Count -gt 0
         $unknown = @($requested | Where-Object {
             $known -notcontains $_ -and -not ($anyBios -and $_ -eq 'bios') -and
+            -not ($anyPack -and $_ -eq 'metadata') -and
             -not ($null -ne $cfg.Sdcard -and $_ -eq 'sdcard')
         })
         if ($unknown.Count -gt 0) {
             throw "unknown core: $($unknown -join ', '). Configured: $($known -join ', ')"
         }
-        $defs = @($defs | Where-Object { $requested -contains $_.Id -or ($_.Bios -and $requested -contains 'bios') })
+        $defs = @($defs | Where-Object { $requested -contains $_.Id -or ($_.Bios -and $requested -contains 'bios') -or
+                                         ($_.Kind -eq 'packs' -and $requested -contains 'metadata') })
     } elseif (-not $All) {
         # A card without an emu folder only gets the archive when the user wants it. That
         # is the default for someone at a terminal, unless the folder holds other files,
@@ -1317,16 +1454,24 @@ try {
         # data unless someone at a terminal says no. The answers are not stored.
         $verb = if ($NoDownload) { 'Install' } else { 'Download and install' }
         Write-Host 'The ROM sets and BIOS files are copyright of their manufacturers and are not part of this project. Holding the rights to them is your responsibility.'
+        $packsSize = [long]0
+        foreach ($d in $defs) { if ($d.Kind -eq 'packs') { $packsSize += $d.Pack.Size } }
+        $packsMb = [long][Math]::Floor(($packsSize + 1048575) / 1048576)
         $wanted = @()
         foreach ($choice in @(@('bios', 'the BIOS files of the emulators', $false),
                               @('cores', 'the arcade ROM sets', $false),
-                              @('data', 'the shareware and demo data of the ported games', (-not [Console]::IsInputRedirected)))) {
+                              @('data', 'the shareware and demo data of the ported games', (-not [Console]::IsInputRedirected)),
+                              @('packs', "the metadata packs, box art and game information ($packsMb MB)", $false))) {
             if (@($defs | Where-Object { $_.Kind -eq $choice[0] }).Count -gt 0) {
                 if (Read-Answer "$verb $($choice[1])?" $choice[2]) { $wanted += $choice[0] }
             }
         }
         $defs = @($defs | Where-Object { $wanted -contains $_.Kind })
     }
+
+    # A metadata pack is installed like the archive, with a release of its own:
+    # the zip of the configuration against what its marker on the card says.
+    foreach ($d in $defs) { if ($d.Kind -eq 'packs') { $d.Release = New-PackRelease $d $sdRoot } }
 
     # The check is separate from installing: a newer archive is reported on a
     # card with an emu folder even when this run does not install it.
@@ -1408,10 +1553,16 @@ try {
         $res.Errors = @($fetch.Errors) + @($res.Errors)
         $finished = -not $res.Skipped -and $res.Missing.Count -eq 0 -and $res.Errors.Count -eq 0
         if ($d.Release -and $finished -and -not $DryRun) {
+            $marker = $script:ReleaseMarker
+            $markerText = $d.Release.Tag
+            if ($d.Release.PSObject.Properties['Marker']) {
+                $marker = $d.Release.Marker
+                $markerText = $d.Release.MarkerText
+            }
             try {
-                Write-Marker $sdRoot $d.Release.Tag
+                Write-Marker $sdRoot $markerText $marker
             } catch {
-                $res.Errors += "cannot write $($script:ReleaseMarker): $(Get-InnerMessage $_.Exception)"
+                $res.Errors += "cannot write ${marker}: $(Get-InnerMessage $_.Exception)"
                 $finished = $false
             }
         }
