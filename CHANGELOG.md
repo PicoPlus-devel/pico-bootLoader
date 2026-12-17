@@ -1,6 +1,6 @@
 # CHANGELOG
 
-**Next release** adds the Adafruit Fruit Jam Touch Deck and the PicoPocket handhelds as new boards, lets **updateAll** install the metadata of each emulator from its release page, extends the volume setting of the applications to more boards, and lets USB controllers recover by themselves when they briefly stop responding.
+**v0.14** adds the Adafruit Fruit Jam Touch Deck and the PicoPocket handhelds as new boards, lets **updateAll** install the metadata of each emulator from its release page, extends the volume setting of the applications to more boards, and lets USB controllers recover by themselves when they briefly stop responding.
 
 A resident .uf2 bootloader / front-end for the RP2350 retro-emulator family (pico-infonesPlus, pico-pcePlus, pico-genesisPlus, pico-smsplus, pico-peanutGB, …). Besides HDMI, LCD screens are supported, starting with the Fruit Jam Touch Deck and the PicoPocket handhelds.
 
@@ -12,7 +12,7 @@ A resident .uf2 bootloader / front-end for the RP2350 retro-emulator family (pic
 copyright of their manufacturers and are not part of this project. Holding the
 rights to them is your responsibility.
 
-## Next release
+## v0.14
 
 ### New boards
 
