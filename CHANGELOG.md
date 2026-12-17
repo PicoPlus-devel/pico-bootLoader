@@ -42,6 +42,10 @@ menu. See
   full metadata pack on OneDrive is no longer needed. The Windows program gets
   tick boxes to select all metadata packs, all arcade games or the BIOS files at
   once, and shows more rows.
+- **Volume.** In the updated applications, *Fruit Jam Volume Control* is now
+  called *Volume* and also sets the level on the PicoPocket handhelds, the
+  Feather RP2350 with the TLV320DAC3100 and the Olimex RP2040-PICO-PC. A short
+  tune plays while it is selected, so you can hear the level.
 
 ## v0.13.1
 
