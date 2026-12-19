@@ -118,7 +118,8 @@ they are **not** emulated.
    emulator's file browser opens in its own folder: `/roms/NES`, `/roms/SNES`,
    `/roms/MD` (Genesis / Mega Drive), `/roms/PCE`, `/roms/GB`, `/roms/SMS`
    (Master System and Game Gear), `/roms/O2E` (Videopac), `/roms/TI99` or
-   `/roms/C64`, and at the root of the card when that folder does not exist. **[Attract mode](#attract-mode) picks games only from these folders and the folders below them; it does not use games at the root of the card.**
+   `/roms/C64`, and at the root of the card when that folder does not exist. *NESmite*
+   always opens at the root of the card and can use the games in `/roms/NES`. **[Attract mode](#attract-mode) picks games only from these folders and the folders below them; it does not use games at the root of the card.**
    The BIOS files and the folders of *ColecoVision*, *Doom*, *Duke Nukem 3D*,
    *Quake II*, *Diablo* and the arcade games are given under
    [Bootable applications](#bootable-applications).
@@ -295,8 +296,8 @@ applications in `/emu/19/`.
   menu does not offer *Display mode*, and the About window names the video
   back-end *LCD*.
 - **Applications.** The emulators, the arcade games, *Doom*, *Duke Nukem 3D*,
-  *Quake II* and *Diablo* run on it. *ColecoVision* does not run on it yet, so the
-  menu does not list it.
+  *Quake II* and *Diablo* run on it. *ColecoVision* and *NESmite* do not run on it
+  yet, so the menu does not list them.
 - **Sound.** Through the speaker or the headphone jack of the Fruit Jam.
 - **Controllers.** As on the Fruit Jam.
 - **Serial console.** The USB-C port of the Fruit Jam appears on a computer as a
@@ -332,8 +333,8 @@ needs an RP2350, so it runs only on the Pico 2 versions of the handhelds.
   *Invert Colors* in their settings menu.
 - **Applications.** The emulators for the NES, Genesis, PC Engine, Game Boy, Master
   System and Game Gear, Videopac, TI-99/4A and Commodore 64. The handhelds have no
-  PSRAM. The SNES emulator, the arcade games and the native ports are not built for
-  them, so the menu does not list them.
+  PSRAM. The SNES emulator, *NESmite*, the arcade games and the native ports are not
+  built for them, so the menu does not list them.
 - **Sound.** Through the speaker, and on the PicoPocket Royale also through the
   headphone jack.
 - **Serial console.** The UART on GPIO 0 (TX) and GPIO 1 (RX) of the expansion
@@ -371,6 +372,7 @@ its own repository and identified by the program name embedded in its `.uf2`.
 | System | Program name | Source repository | Menu artwork |
 |---|---|---|---|
 | Nintendo Entertainment System | `piconesPlus` | [pico-infonesPlus](https://github.com/PicoPlus-devel/pico-infonesPlus) | <img width="280" alt="Nintendo Entertainment System menu artwork" src="https://github.com/user-attachments/assets/95c8eab1-02ed-4b29-8339-087f9db04726" />|
+| Nintendo Entertainment System / Famicom (NESmite) | `picoNESmite` | [nesmite](https://github.com/vmilea/nesmite) | <img width="280" alt="Nintendo Entertainment System menu artwork" src="emu/assets/themes/0/nes.png" /> |
 | Super Nintendo Entertainment System | `picosnesPlus` | [pico-snesPlus](https://github.com/PicoPlus-devel/pico-snesPlus) | <img width="280" alt="Super Nintendo Entertainment System" src="https://github.com/user-attachments/assets/d7e64b3d-b0e2-4811-a31b-2536b0245a3f" /> |
 | Sega Genesis / Mega Drive | `picogenesisPlus` | [pico-genesisPlus](https://github.com/PicoPlus-devel/pico-genesisPlus) | <img width="280" alt="Sega Genesis / Mega Drive menu artwork" src="https://github.com/user-attachments/assets/9ad3f11b-6f4f-44fc-abbd-908a9aed4326" /> |
 | NEC PC Engine / PCEngine CD | `picopcePlus` | [pico-pcePlus](https://github.com/PicoPlus-devel/pico-pcePlus) | <img width="280" alt="NEC PC Engine menu artwork" src="https://github.com/user-attachments/assets/558b9d3b-d0c7-455e-b16a-6c1b30b0fa08" /> |
@@ -406,8 +408,8 @@ its own repository and identified by the program name embedded in its `.uf2`.
 The following emulators need a BIOS. `updateAll` installs all of them; see
 [BIOS files](updateAll/README.md#bios-files) in its README. To supply them
 yourself, copy them to the folders given:
-- *Nintendo Entertainment System*: for Famicom Disk System games,
-  `/bios/fds-bios.rom`.
+- *Nintendo Entertainment System*, *NESmite* included: for Famicom Disk System
+  games, `/bios/fds-bios.rom`.
 - *Philips Videopac / Magnavox Odyssey²*: the Odyssey² BIOS in `/bios`, for
   example as `o2rom.bin`. The emulator recognises it by its contents, not by
   its name.
@@ -455,6 +457,26 @@ written and maintained by Dan Cogliano ([@cogliano](https://github.com/cogliano)
 outside this project. It expects everything in `/coleco/` on the SD
 card: the 8 KB ColecoVision BIOS as `COLECO.BIN`, and the games as `.ROM` files.
 Neither the BIOS nor any game is included; `updateAll` installs the BIOS.
+
+*NESmite* is a second emulator for the Nintendo Entertainment System, next to
+pico-infonesPlus, with support for the Famicom and the Famicom Disk System. The
+emulator, [NESmite](https://github.com/vmilea/nesmite), is written and maintained
+by Valentin Milea ([@vmilea](https://github.com/vmilea)) outside this project.
+
+- **Boards.** It runs on HW_CONFIG 2, 5, 6, 7, 8, 9, 13, 14, 15, 17 and 18. Only the
+  Adafruit Fruit Jam (8) has been tested. It is not available for HW_CONFIG 1, the
+  Fruit Jam Touch Deck (19) and the PicoPocket handhelds (20). PSRAM is used when
+  present, but is not required.
+- **Games.** Its file list starts at the root of the SD card and reads `.nes` and
+  `.fds` files from any folder, such as `/roms/NES`. PAL games are not supported.
+- **Controls.** **START + SELECT** opens its menu during a game. To return to the
+  pico-bootLoader menu, leave the game and press **B** at the top level of the file
+  list. USB game controllers are supported, and NES/SNES controllers on boards that
+  have ports for them; a USB keyboard and a Wii Classic controller are not.
+- **Settings and saves.** Both are kept in `/mite` on the SD card. Save states and
+  settings are not shared with pico-infonesPlus.
+- **Video.** It always uses an HDMI signal and does not follow the *Display mode* of
+  the loader.
 
 *Doom* runs on eight boards: Adafruit Fruit Jam (HW_CONFIG 8), the Adafruit DVI +
 MicroSD breakout combination (2), Murmulator M2 (13), Adafruit Feather RP2350
@@ -975,8 +997,9 @@ matches *The Legend of Zelda*; the list also carries the alternate (mostly
 Japanese) titles and the ROM file names the database knows. The lists are made
 with `tools/make_attract_lists.py`. They are of little use for the TI-99/4A,
 which few people rate, and only partly for the Commodore 64. *Quake II* and
-*Diablo* do not take part because of their long start-up times. *ColecoVision*,
-which is maintained outside this project, has no attract-mode support.
+*Diablo* do not take part because of their long start-up times. *ColecoVision*
+and *NESmite*, which are maintained outside this project, have no attract-mode
+support.
 
 > **Flash wear.** Every application attract mode starts is flashed into the
 > application partition, unless it is the one already there, and on boards
@@ -1032,7 +1055,7 @@ with UP / DOWN, confirm with A, and return with B.
 |---|---|
 | Help | Opens the help screen described under [On-screen help](#on-screen-help). |
 | Menu mode | Switches between the text list and the full-screen artwork view. The choice is written to `/boot.txt` and restored on the next boot. |
-| Display mode | Boards with HSTX video only, not the Fruit Jam Touch Deck or the PicoPocket handhelds. Switches the video signal between HDMI, which carries picture and sound, and DVI, which carries the picture only and suits monitors and TVs that do not accept an HDMI signal. The change takes effect at once; the choice is written to `/boot.txt` as `DISPLAY=` and restored on the next boot. Until a mode is chosen, the Murmulator M2 (HW_CONFIG 13) uses DVI and all other boards use HDMI. If the screen stays black, switch to DVI without a picture: in the menu, press SELECT and keep it held, then press A. The order matters: if A is pressed first, the selected application starts instead. Applications started from the menu use the same display mode: before an emulator or arcade game starts, the menu sets the *Display Mode* in that application's own settings file to match (in DVI also its *External Audio*, as DVI carries no sound), and Doom, Duke Nukem 3D, Quake II and Diablo read the mode from `/boot.txt`. A mode changed inside an application applies until the next start from the menu. ColecoVision keeps the mode it was built with. |
+| Display mode | Boards with HSTX video only, not the Fruit Jam Touch Deck or the PicoPocket handhelds. Switches the video signal between HDMI, which carries picture and sound, and DVI, which carries the picture only and suits monitors and TVs that do not accept an HDMI signal. The change takes effect at once; the choice is written to `/boot.txt` as `DISPLAY=` and restored on the next boot. Until a mode is chosen, the Murmulator M2 (HW_CONFIG 13) uses DVI and all other boards use HDMI. If the screen stays black, switch to DVI without a picture: in the menu, press SELECT and keep it held, then press A. The order matters: if A is pressed first, the selected application starts instead. Applications started from the menu use the same display mode: before an emulator or arcade game starts, the menu sets the *Display Mode* in that application's own settings file to match (in DVI also its *External Audio*, as DVI carries no sound), and Doom, Duke Nukem 3D, Quake II and Diablo read the mode from `/boot.txt`. A mode changed inside an application applies until the next start from the menu. ColecoVision and NESmite keep the mode they were built with. |
 | Invert colors | PicoPocket handhelds (HW_CONFIG 20) only, in place of *Display mode*. Inverts the colors of the display at once, for the PicoPocket's 2-inch display. The choice is written to `/lcd.txt` as `INVERT=` and also applies to the emulators. |
 | Attract mode | Switches [attract mode](#attract-mode) on or off. The choice is written to `/boot.txt` as `ATTRACT=` and restored on the next boot. It is on until switched off. |
 | Attract history | Shows how many files the emulators keep in `/attract` to remember which games [attract mode](#attract-mode) has shown. A deletes them, so every emulator starts new rounds of games. Folders inside `/attract` and read-only files are left in place. The order of the applications is not affected; it starts anew when the board is switched off. |
@@ -1837,7 +1860,7 @@ branch; neither stamps a version.
 > `emu/versions.txt` records `main`, the revision every emulator was actually
 > built against.
 
-The native ports and *ColecoVision* are the exception to all of the above.
+The native ports, *ColecoVision* and *NESmite* are the exception to all of the above.
 [pico-doom](https://github.com/PicoPlus-devel/pico-doom),
 [pico-duke3D](https://github.com/PicoPlus-devel/pico-duke3D),
 [pico-quake2](https://github.com/PicoPlus-devel/pico-quake2),
@@ -1849,6 +1872,13 @@ their own per-board `<board>-build-forbootloader.sh` scripts rather than
 15, 17, 18 and 19, *Duke Nukem 3D* 2, 8, 13, 15, 17, 18 and 19, *Quake II* and *Diablo*
 2, 8, 17, 18 and 19, *ColecoVision* 8 — and is reported as `SKIP` for every other configuration. The
 *ColecoVision* build downloads its own dependencies, so it needs network access.
+[NESmite](https://github.com/vmilea/nesmite) has no `pico_shared` either, and no
+build scripts per board: `build_emulators.sh` runs its CMake project with the build
+name of the board, from the `NESMITE_BUILD_OF` table, for HW_CONFIG 2, 5, 6, 7, 8, 9,
+13, 14, 15, 17 and 18. This needs CMake 3.25 or newer, Ninja, the Pico SDK version
+NESmite was written for (2.3.1 for v1.0.3) in `PICO_SDK_PATH`, and the compiler that
+the Pico VS Code extension installs in `~/.pico-sdk/toolchain` (`15_2_Rel1`). The
+resulting `mite.uf2` is installed as `picoNESmite.uf2`.
 The *Quake II* and *Diablo* builds produce `quake2.uf2` and `pico_lutionx.uf2`,
 which are installed as `pico-quake2.uf2` and `pico-lutionX.uf2` (the
 `SCRIPTED_UF2_OF` table). Both need `PICO_PIO_USB_PATH` on all of their boards;
@@ -1856,7 +1886,8 @@ without it, they are skipped on HW_CONFIG 2 and 17 as well.
 
 All of these repositories are tagged and are built from their latest tag like
 the emulators, so `versions.txt` records a real version for `doom_tiny`,
-`doom_tiny_full`, `duke3d_game`, `pico-quake2`, `pico-lutionX` and `colecojam`.
+`doom_tiny_full`, `duke3d_game`, `pico-quake2`, `pico-lutionX`, `colecojam` and
+`picoNESmite`.
 The tag is the newest by version order, whether or not it carries a `v`
 prefix (Adafruit_ColecoJam's
 tags do not), so later tags are picked up with no change here. This applies to
@@ -1866,15 +1897,15 @@ tag that is not a pre-release. A bootloader-only `<tag>_bl`, which has no
 release, counts (see [RELEASING.md](RELEASING.md#bootloader-only-application-tags)). `build_emulators.sh` asks the GitHub API through `gh` for this,
 and warns when it cannot, in which case every tag is a candidate. The
 `SCRIPTED_BRANCH` table in [`build_emulators.sh`](build_emulators.sh) — `main`
-for *Doom*, *Duke Nukem 3D*, *Quake II*, *Diablo* and *ColecoVision* — is only
+for *Doom*, *Duke Nukem 3D*, *Quake II*, *Diablo*, *ColecoVision* and *NESmite* — is only
 the fallback for a repository that has no tag at all; `-m` builds each
 repository's default branch.
 
 Repositories are cloned from the `PicoPlus-devel` organisation by default. An
 entry in the `REPO_OF` table of [`build_emulators.sh`](build_emulators.sh) may
-name a repository elsewhere as `owner/repo`, as the *ColecoVision* entry
-(`cogliano/Adafruit_ColecoJam`) does; `versions.txt` then records it in that same
-form.
+name a repository elsewhere as `owner/repo`, as the *ColecoVision*
+(`cogliano/Adafruit_ColecoJam`) and *NESmite* (`vmilea/nesmite`) entries do;
+`versions.txt` then records it in that same form.
 
 *Doom* additionally needs `PICO_EXTRAS_PATH` pointing at a
 [pico-extras](https://github.com/raspberrypi/pico-extras) checkout, since it
@@ -1936,6 +1967,11 @@ gh release upload v0.2.1 releases/pico-bootLoader_sdcard.zip
   [ColecoJam](https://github.com/cogliano/Adafruit_ColecoJam), is the work of
   Dan Cogliano ([@cogliano](https://github.com/cogliano)), who made it available
   to this project.
+- [NESmite](https://github.com/vmilea/nesmite), the second NES emulator, and its
+  support for pico-bootLoader are the work of Valentin Milea
+  ([@vmilea](https://github.com/vmilea)). It is published under the MIT License; the
+  licenses of the code it contains are in its
+  [THIRD_PARTY_NOTICES.md](https://github.com/vmilea/nesmite/blob/main/THIRD_PARTY_NOTICES.md).
 - The games of *Galagino* are emulated by
   [Galagino](https://github.com/harbaum/galagino), by Till Harbaum, and its fork
   [GalaginoPlus](https://github.com/VirtualClaudioBoy/GalaginoPlus), by

@@ -148,6 +148,7 @@ declare -A REPO_OF=(
     [pico-quake2]=pico-quake2
     [pico-lutionX]=pico-lutionX
     [colecojam]=cogliano/Adafruit_ColecoJam
+    [picoNESmite]=vmilea/nesmite
 )
 
 # Clone URL of a prog_name's repo, with the owner defaulting to $GITHUB_OWNER.
@@ -210,6 +211,12 @@ repo_name() { echo "${REPO_OF[$1]##*/}"; }
 # pico_hdmi and tusb_xinput into third_party/ itself (tools/fetch_deps.sh), so it
 # needs network access, and it writes colecojam.uf2 to the root of its build
 # tree rather than to a subdirectory.
+#
+# NESmite ships one, picoNESmite, for the boards in NESMITE_BUILD_OF below. It is
+# hosted outside $GITHUB_OWNER as well, and has no per-board build scripts: a board
+# is a named build of its one CMake project, so _build_scripted runs CMake itself
+# (see _build_nesmite). It vendors its libraries and needs neither
+# PICO_PIO_USB_PATH nor PICO_EXTRAS_PATH.
 
 # The branch to build when the repo has no release tag yet. Once the repo is
 # tagged, tag mode picks the tag up automatically (see resolve_refs) and this is
@@ -221,6 +228,7 @@ declare -A SCRIPTED_BRANCH=(
     [pico-quake2]=main
     [pico-lutionX]=main
     [colecojam]=main
+    [picoNESmite]=main
 )
 declare -A SCRIPTED_CLONE_OF=(
     [doom_tiny]=pico-doom
@@ -229,12 +237,14 @@ declare -A SCRIPTED_CLONE_OF=(
     [pico-quake2]=pico-quake2
     [pico-lutionX]=pico-lutionX
     [colecojam]=Adafruit_ColecoJam
+    [picoNESmite]=nesmite
 )
 # The git ref each variant is actually cloned at — a tag when one exists, else
 # the SCRIPTED_BRANCH above. Filled in by resolve_refs; REF_OF keeps the display
 # and manifest form, which for a branch build carries the sha too.
 declare -A SCRIPTED_CLONE_REF=()
 # Per-variant build script and build tree, as printf formats over the board tag.
+# picoNESmite has no build script: its CMake build is run by _build_nesmite.
 declare -A SCRIPTED_SCRIPT_FMT=(
     [doom_tiny]="%s-build-forbootloader.sh"
     [doom_tiny_full]="%s-build-full-forbootloader.sh"
@@ -250,6 +260,7 @@ declare -A SCRIPTED_BUILD_FMT=(
     [pico-quake2]="build_bl_%s"
     [pico-lutionX]="build_bl_%s"
     [colecojam]="build_bl_%s"
+    [picoNESmite]="build_bl_%s"
 )
 # Where under the build tree the produced UF2s land. pico-doom puts them in
 # src/; pico-duke3D, pico-quake2 and pico-lutionX one level deeper, in
@@ -261,6 +272,7 @@ declare -A SCRIPTED_OUT_SUBDIR=(
     [pico-quake2]="src/pico"
     [pico-lutionX]="src/pico"
     [colecojam]="."
+    [picoNESmite]="."
 )
 # The app UF2's file name in that directory, for a variant whose CMake target is
 # not named after its program name. Any variant not listed produces <prog>.uf2.
@@ -268,6 +280,7 @@ declare -A SCRIPTED_OUT_SUBDIR=(
 declare -A SCRIPTED_UF2_OF=(
     [pico-quake2]="quake2.uf2"
     [pico-lutionX]="pico_lutionx.uf2"
+    [picoNESmite]="mite.uf2"
 )
 # Companion DATA-family UF2 the variant must produce (emulators.txt aux_uf2
 # column), or "" when it needs none. Every per-board build script that emits one
@@ -279,6 +292,7 @@ declare -A SCRIPTED_AUX_OF=(
     [pico-quake2]=""
     [pico-lutionX]=""
     [colecojam]=""
+    [picoNESmite]=""
 )
 # 1 for a variant whose build resolves its toolchain through pico-extras.
 # pico-doom does (via its pico-env.sh); pico-duke3D, pico-quake2, pico-lutionX
@@ -291,6 +305,7 @@ declare -A SCRIPTED_NEEDS_EXTRAS=(
     [pico-quake2]=0
     [pico-lutionX]=0
     [colecojam]=0
+    [picoNESmite]=0
 )
 # 1 for a variant that needs PICO_PIO_USB_PATH on every board it builds for,
 # including boards outside PIOUSB_CONFIGS. pico-quake2 drives USB host over PIO
@@ -310,7 +325,11 @@ declare -A SCRIPTED_NEEDS_PIOUSB=(
 #                   aux produced    printf <BF> <T>/<SD>/${SCRIPTED_AUX_OF[<P>]}
 declare -A BOARD_TAG=(
     [2]=adafruitdvisd    # Adafruit DVI + MicroSD breakouts
+    [5]=metrorp2350      # Adafruit Metro RP2350
+    [6]=rp2350zero       # Waveshare RP2350-Zero with custom PCB
+    [7]=pizero           # Waveshare RP2350-PiZero
     [8]=fruitjam         # Adafruit Fruit Jam
+    [9]=rp2350usba       # Waveshare RP2350-USB-A
     [13]=murmulatorm2    # Murmulator M2
     [14]=featherrp2350   # Adafruit Feather RP2350 + TLV320DAC3100
     [15]=olimexpicopc    # Olimex RP2040-PICO-PC + Pico 2
@@ -318,8 +337,8 @@ declare -A BOARD_TAG=(
     [18]=pizeroliupcb    # Waveshare RP2350-PiZero on Liu Szuping's PCB
     [19]=fruitjamtd      # Adafruit Fruit Jam with the Touch Deck 2.8" LCD
 )
-# The HW_CONFIGs each variant has a build script for; any other config is
-# skipped cleanly. Every entry must have a BOARD_TAG.
+# The HW_CONFIGs each variant has a build script for (picoNESmite: a named
+# build); any other config is skipped cleanly. Every entry must have a BOARD_TAG.
 declare -A SCRIPTED_HWCONFIGS=(
     [doom_tiny]="2 8 13 14 15 17 18 19"
     [doom_tiny_full]="2 8 13 14 15 17 18 19"
@@ -327,6 +346,24 @@ declare -A SCRIPTED_HWCONFIGS=(
     [pico-quake2]="2 8 17 18 19"
     [pico-lutionX]="2 8 17 18 19"
     [colecojam]="8"
+    [picoNESmite]="2 5 6 7 8 9 13 14 15 17 18"
+)
+# HW_CONFIG -> NESmite's name for the build of that board. The same table as in
+# NESmite's own scripts/build_for_pico_bootloader.sh, which is not used because it
+# takes the Pico SDK from ~/.pico-sdk only. The word piousb is in the name of the
+# boards whose USB port for controllers is a PIO-USB one.
+declare -A NESMITE_BUILD_OF=(
+    [2]=picoplus_pico2_hdmi
+    [5]=picoplus_adafruit_metro_rp2350_hdmi
+    [6]=picoplus_picones_mini_rp2350_hdmi
+    [7]=picoplus_waveshare_rp2350_pizero_hdmi_piousb
+    [8]=picoplus_adafruit_fruit_jam_hdmi_piousb
+    [9]=picoplus_picones_micro_hdmi_piousb
+    [13]=picoplus_murmulator_m2_hdmi
+    [14]=picoplus_adafruit_feather_rp2350_hdmi_piousb
+    [15]=picoplus_olimex_pico_pc_hdmi
+    [17]=picoplus_pico_computer_3_hdmi
+    [18]=picoplus_waveshare_rp2350_pizero_liu_pcb_hdmi_piousb
 )
 
 # Supported RP2350-ARM hwconfigs + descriptors from pico_shared/bld.sh case
@@ -742,7 +779,27 @@ resolve_refs() {
 }
 resolve_refs
 
-# --- Build a script-built app (Doom!, Duke Nukem 3D, ColecoVision) -----------
+# --- Build NESmite -----------------------------------------------------------
+# Configures and builds NESmite for $HWCONFIG in the build tree $1 of its clone,
+# which must be the current directory. It produces mite.uf2 there, linked at the
+# application partition (MITE_PICO_BOOTLOADER) and named picoNESmite.
+#
+# NESmite looks for the Pico SDK in ~/.pico-sdk, so it is told where ours is. Its
+# linker scripts follow one SDK version, 2.3.1 for v1.0.3. The compiler does come
+# from ~/.pico-sdk, where the Pico VS Code extension installs it (15_2_Rel1 for
+# v1.0.3); NESmite's CMake stops with a message when it is missing. Ninja and
+# CMake 3.25 or newer are needed too.
+#
+# The && matters: errexit is off here, as build_for_hwconfig runs in an if.
+_build_nesmite() {
+    local build_subdir="$1"
+    local name="${NESMITE_BUILD_OF[$HWCONFIG]}"
+    cmake -S . -B "$build_subdir" -G Ninja -DMITE_BUILD="$name" \
+            -DMITE_PICO_BOOTLOADER=ON -DPICO_SDK_PATH="$PICO_SDK_PATH" \
+        && cmake --build "$build_subdir" --target mite_uf2 -j "$PER_PROC"
+}
+
+# --- Build a script-built app (Doom!, Duke Nukem 3D, ColecoVision, NESmite) --
 # Handles every member of the family — the ref, build script, build tree, output
 # subdirectory and companion data image all come from the SCRIPTED_* tables
 # above. Builds for whichever HW_CONFIGs the variant lists in SCRIPTED_HWCONFIGS;
@@ -751,7 +808,8 @@ resolve_refs
 # script, which emits the app UF2 (and, for doom_tiny, a DATA-family WAD UF2) in
 # <build tree>/<out subdir>/. Installs the app as emu/<hw>/<prog>.uf2 and the aux
 # image, if any, as emu/<hw>/<aux>, then writes the same status contract as
-# build_one_emulator(). The clone is reused across configs within one run so a
+# build_one_emulator(). picoNESmite has no build script: _build_nesmite takes its
+# place. The clone is reused across configs within one run so a
 # variant's boards share one checkout.
 #
 # These repos take their toolchain from the environment: PICO_SDK_PATH,
@@ -798,8 +856,10 @@ _build_scripted() {
         echo "SKIP:PICO_PIO_USB_PATH unset or not a Pico-PIO-USB checkout ($repo needs it)|$elapsed" > "$status_file"
         return 0
     fi
-    local build_script build_subdir
-    printf -v build_script "${SCRIPTED_SCRIPT_FMT[$prog]}" "$board"
+    local build_script="" build_subdir
+    if [ -n "${SCRIPTED_SCRIPT_FMT[$prog]:-}" ]; then
+        printf -v build_script "${SCRIPTED_SCRIPT_FMT[$prog]}" "$board"
+    fi
     printf -v build_subdir "${SCRIPTED_BUILD_FMT[$prog]}" "$board"
 
     hr
@@ -864,7 +924,7 @@ _build_scripted() {
     # Guard against a ref that doesn't carry this variant's scripts. pico-doom's
     # main, for one, still has only the shareware -build-forbootloader.sh family;
     # both variants live on full-version.
-    if [ ! -f "$dest/$build_script" ]; then
+    if [ -n "$build_script" ] && [ ! -f "$dest/$build_script" ]; then
         elapsed=$(( SECONDS - t0 ))
         echo "FAIL:$build_script not found in ${repo}@${cloneref}|$elapsed" > "$status_file"
         return 0
@@ -874,9 +934,14 @@ _build_scripted() {
     (
         set -e
         cd "$dest"
-        chmod +x "$build_script" 2>/dev/null || true
-        info "[$prog] running ./$build_script"
-        "./$build_script"
+        if [ -n "$build_script" ]; then
+            chmod +x "$build_script" 2>/dev/null || true
+            info "[$prog] running ./$build_script"
+            "./$build_script"
+        else
+            info "[$prog] building ${NESMITE_BUILD_OF[$HWCONFIG]} with CMake"
+            _build_nesmite "$build_subdir"
+        fi
     )
     local rc=$?
     set -e

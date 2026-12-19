@@ -185,7 +185,7 @@ The *Doom!* data file is flashed by the loader together with the game; `/roms/do
 | | `994aDISK.bin`, the TI Disk Controller | `/bios` | [retrobios](https://github.com/Abdess/retrobios): the two halves in MAME's `ti99_fdc.zip`, joined |
 | | `spchrom.bin`, the vocabulary of the Speech Synthesizer | `/bios` | The [RetroPie BIOS pack](https://archive.org/details/retropiebiosfilesconfiguredforeverysystem_20190904) on the Internet Archive |
 | PC Engine CD (`picopcePlus`) | `Super CD-ROM System (Japan) (v3.0).pce` | `/bios` | MiSTer BIOS database |
-| NES (`piconesPlus`), for Famicom Disk System games | `fds-bios.rom` | `/bios` | MiSTer BIOS database |
+| NES (`piconesPlus`) and NESmite (`picoNESmite`), for Famicom Disk System games | `fds-bios.rom` | `/bios` | MiSTer BIOS database |
 | Genesis (`picogenesisPlus`), for Sega CD discs | `Sega CD 2 (USA) (v2.00).md`, `Mega-CD 2 (Europe) (v2.00).md` and `Mega-CD 2 (Japan) (v2.00C).md` | `/bios` | MiSTer BIOS database |
 | Commodore 64 (`picoC64`) | `c64basic.rom`, `c64kernal.rom`, `c64chargen.rom` and `1541.rom` | `/bios` | [zimmers.net](https://www.zimmers.net/anonftp/pub/cbm/firmware/) |
 | Commodore 128 (`picoC64`) | `c128basic.rom`, `c128kernal.rom`, `c128chargen.rom`, `c128c64.rom` and `1571.rom` | `/bios` | zimmers.net |
