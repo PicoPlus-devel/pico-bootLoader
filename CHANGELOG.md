@@ -1,5 +1,7 @@
 # CHANGELOG
 
+**v0.14** adds the Adafruit Fruit Jam Touch Deck and the PicoPocket handhelds as new boards, lets **updateAll** install the metadata of each emulator from its release page, extends the volume setting of the applications to more boards, and lets USB controllers recover by themselves when they briefly stop responding.
+
 A resident .uf2 bootloader / front-end for the RP2350 retro-emulator family (pico-infonesPlus, pico-pcePlus, pico-genesisPlus, pico-smsplus, pico-peanutGB, …). Besides HDMI, LCD screens are supported, starting with the Fruit Jam Touch Deck and the PicoPocket handhelds.
 
 ## General Info
@@ -10,7 +12,7 @@ A resident .uf2 bootloader / front-end for the RP2350 retro-emulator family (pic
 copyright of their manufacturers and are not part of this project. Holding the
 rights to them is your responsibility.
 
-## Next release
+## v0.14
 
 ### New boards
 
@@ -42,6 +44,10 @@ menu. See
   full metadata pack on OneDrive is no longer needed. The Windows program gets
   tick boxes to select all metadata packs, all arcade games or the BIOS files at
   once, and shows more rows.
+- **Volume.** In the updated applications, *Fruit Jam Volume Control* is now
+  called *Volume* and also sets the level on the PicoPocket handhelds, the
+  Feather RP2350 with the TLV320DAC3100 and the Olimex RP2040-PICO-PC. A short
+  tune plays while it is selected, so you can hear the level.
 
 ## v0.13.1
 
