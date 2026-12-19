@@ -322,8 +322,8 @@ four buttons, a speaker and a microSD card slot. The PicoPocket is also describe
 needs an RP2350, so it runs only on the Pico 2 versions of the handhelds.
 
 - **Menu.** The text list and the artwork view work as on a monitor. On the handheld's
-  buttons X is START and Y is SELECT, so Y opens the options menu. The options menu
-  offers *Invert colors* instead of *Display mode*, and the About window names the video
+  buttons X (top left) is SELECT and Y (top right) is START, so X opens the options
+  menu. The options menu offers *Invert colors* instead of *Display mode*, and the About window names the video
   back-end *LCD*.
 - **Colors.** The display of the PicoPocket (2 inch) needs its colors inverted, the
   display of the PicoPocket Royale (2.8 inch) does not. Colors are not inverted by
