@@ -5,7 +5,7 @@ they have different lifecycles:
 
 | Artifact | Built by | How it gets onto the release |
 | --- | --- | --- |
-| `pico-bootLoader_<board>_arm[_piousb].uf2` (12 files) | CI, on the self-hosted runner | attached automatically by the workflow |
+| `pico-bootLoader_<board>_arm[_piousb].uf2` (14 files) | CI, on the self-hosted runner | attached automatically by the workflow |
 | `pico-bootLoader_sdcard.zip` | **locally**, by `build_emulators.sh -c all -z` | `gh release upload`, by hand |
 | `updateAll-<version>.exe` | CI, on the self-hosted runner | attached automatically by the workflow, to every release |
 | PCB gerbers (4 zips: PicoNES v2.6, PicoNES v2.8, Mini v2.0, Micro v1.2) | nobody — vendored in the `pico_shared` submodule | attached automatically by the workflow |
@@ -111,7 +111,7 @@ by `_bl`, such as `v0.56.1_bl` after `v0.56.1`, or `v0.5-alpha_bl` after
 
 ```bash
 export PICO_SDK_PATH=~/pico/pico-sdk
-export PICO_PIO_USB_PATH=~/pico/Pico-PIO-USB   # required for HW_CONFIG 7, 8, 9, 14, 18
+export PICO_PIO_USB_PATH=~/pico/Pico-PIO-USB   # required for HW_CONFIG 7, 8, 9, 14, 18, 19
 export PICO_EXTRAS_PATH=~/pico/pico-extras     # required by pico-doom only
 gh auth status                                  # needs repo write
 ```
@@ -166,9 +166,11 @@ changes but the board does not need re-flashing.
 Check the grand summary before going further. Every emulator should be `BUILT`
 for the boards it supports. `SKIP` is expected for excluded combinations
 (`picogenesisPlus` on HW 7; `picosnesPlus`, `picoOutRun`, `picoSalamander`,
-`picoDDragon`, `picoContra`, `picoRastan`, `picoTMNT`, `picoSystem16`, `picoRoboCop`, `picoRoboCop2`, `picoBubbleBobble`, `picoToaplan`, `picoCPS1` and `picoNamcoS1` on HW 1, 5, 6, 7, 9; Doom outside boards 2, 8, 13, 14, 15, 17, 18; `duke3d_game` outside boards 2, 8, 13, 15, 17, 18;
-`pico-quake2` and `pico-lutionX` outside boards 2, 8, 17, 18; `colecojam` outside
-board 8). The updateAll entry `diablo` downloads the SD-card assets of
+`picoDDragon`, `picoContra`, `picoRastan`, `picoTMNT`, `picoSystem16`, `picoRoboCop`, `picoRoboCop2`, `picoBubbleBobble`, `picoToaplan`, `picoCPS1` and `picoNamcoS1` on HW 1, 5, 6, 7, 9; `picoNeoGeo` on those and on 14;
+Doom outside boards 2, 8, 13, 14, 15, 17, 18, 19; `duke3d_game`, `pico-quake2` and
+`pico-lutionX` outside boards 2, 8, 13, 15, 17, 18, 19; `colecojam` outside board 8;
+and on HW 20, the PicoPocket handhelds, everything except the emulators for the NES,
+Genesis, PC Engine, Game Boy, Master System, Videopac, TI-99/4A and C64). The updateAll entry `diablo` downloads the SD-card assets of
 pico-lutionX's release v0.1-alpha, so that release must stay published.
 A `FAIL` for
 `pico-quake2` that says `fruitjam-build-forbootloader.sh not found` means its
@@ -232,7 +234,7 @@ release is offered to nobody.
 gh release view v0.2.1
 ```
 
-- **12 loader `.uf2` assets** — one per board. The `_pico2_w_` variants for
+- **14 loader `.uf2` assets** — one per board. The `_pico2_w_` variants for
   HW_CONFIG 1 and 2 are no longer built; a Pico 2 W runs the `pico2` asset.
 - `pico-bootLoader_sdcard.zip` present, unless this is a Scenario A release.
   Its `updateAll/` folder holds `updateAll.exe` next to the scripts
@@ -293,7 +295,8 @@ from `github.sha`, so it will point at whatever is current.
   against `main`, `76206fc`, which differs from it only in a comment. For v0.13
   the tags pin five revisions: the `_bl` tags `ce2dbfc`, 1943 v0.4 `128a46e`,
   the other releases since v0.12 `8c4e29d` or `f125703`, and Commodore 64
-  v0.3.1 `6d8b1b8`, which is `main`. The whole bundle is built against the one
+  v0.3.1 `6d8b1b8`, which is `main`. For v0.14 every tag pins `a99f79e`, which
+  is `main`. The whole bundle is built against the one
   `pico_shared` `main` that `emu/versions.txt` records.
   An older tag that no longer builds against `main` shows up as a `FAIL` in the
   grand summary.
@@ -303,8 +306,10 @@ from `github.sha`, so it will point at whatever is current.
   rather than pushing one, and why no PAT is needed.
 - **`CHANGELOG.md` is used whole** as the start of the release body; the
   generated banner (for `v0.N.M`) and version table are appended after it, so
-  the table sits just above the asset list. There is no per-tag extraction, so
-  prune it when it grows unwieldy.
+  the table sits just above the asset list. There is no per-tag extraction, so it
+  keeps only the two most recent versions: the new one and the release before it.
+  Move everything older, text unchanged, to the top of `HISTORY.md`, and keep the
+  "previous changes" heading with the link to it below the last version.
 - **The release body is unwrapped.** GitHub shows release notes like a comment,
   where every line break stays a break, while it joins the lines of a paragraph
   in a file in the repository. The workflow therefore passes the notes through

@@ -4,10 +4,10 @@
 #
 # Only .uf2 files whose embedded program name matches a row below appear in
 # this category, in the order the rows are written. Any number of rows.
-piconesPlus;nes;Nintendo Entertainment System
-picosnesPlus;snes;Super Nintendo/Famicom
-picopcePlus;pce_cd;Nec Pc Engine
-picosmsPlus;sms_gg;Sega Master System/Game Gear
-picogenesisPlus;md;Sega Genesis/Mega Drive
-picoPacPlus;videopac;Philips Videopac/Magnavox Odyssey2
 colecojam;col;ColecoVision
+picopcePlus;pce_cd;Nec Pc Engine
+piconesPlus;nes;Nintendo Entertainment System
+picoPacPlus;videopac;Philips Videopac/Magnavox Odyssey2
+picogenesisPlus;md;Sega Genesis/Mega Drive
+picosmsPlus;sms_gg;Sega Master System/Game Gear
+picosnesPlus;snes;Super Nintendo/Famicom

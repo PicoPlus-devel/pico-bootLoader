@@ -5,8 +5,8 @@
 #
 # Only .uf2 files whose embedded program name matches a row below appear in
 # this category, in the order the rows are written. Any number of rows.
+pico-lutionX;diablo;Diablo
 doom_tiny;doom;Doom!;doom/doom1-whx-bootloader.uf2
 doom_tiny_full;doom_full;Doom Full!
 duke3d_game;duke3d;Duke Nukem 3D
 pico-quake2;quake2;Quake II
-pico-lutionX;diablo;Diablo
