@@ -142,6 +142,7 @@ declare -A REPO_OF=(
     [picoToaplan]=pico-toaplan
     [picoCPS1]=pico-cps1
     [picoNamcoS1]=pico-namcos1
+    [picoNeoGeo]=pico-neogeo
     [doom_tiny]=pico-doom
     [doom_tiny_full]=pico-doom
     [duke3d_game]=pico-duke3D
@@ -190,17 +191,18 @@ repo_name() { echo "${REPO_OF[$1]##*/}"; }
 # pico-extras or Pico-PIO-USB as submodules — they come from the environment —
 # so a clone is small, and is reused across boards within a run.
 #
-# pico-quake2 ships one, pico-quake2, for boards 2, 8, 17 and 18. Like Duke it keeps
+# pico-quake2 ships one, pico-quake2, for boards 2, 8, 13, 15, 17, 18 and 19. Like Duke it keeps
 # no companion image: the paks stay in /roms/quake2 on the SD card, and the game
 # copies each level's assets into a flash cache above its own image at run time.
-# It needs PSRAM and 16 MB of flash, and Pico-PIO-USB on every board. Its CMake target
+# It needs PSRAM and 16 MB of flash (on boards 2, 13 and 15 a Pimoroni Pico Plus 2),
+# and Pico-PIO-USB on every board. Its CMake target
 # is quake2, so the UF2 it produces is quake2.uf2, not <prog>.uf2.
 #
 # pico-lutionX (Diablo, on the DevilutionX engine) ships one, pico-lutionX, for
-# boards 2, 8, 17 and 18, built like pico-quake2: no companion image, the game data in
+# boards 2, 8, 13, 15, 17, 18 and 19, built like pico-quake2: no companion image, the game data in
 # /roms/devilutionx on the SD card, and a flash cache of level graphics above its
 # own image. It needs PSRAM and 16 MB of flash. Its CMake stops without
-# Pico-PIO-USB on every board, although on boards 2 and 17 it uses the native USB
+# Pico-PIO-USB on every board, although on boards 2, 13, 15 and 17 it uses the native USB
 # port.
 # Its CMake target is pico_lutionx, so the UF2 it produces is pico_lutionx.uf2.
 #
@@ -324,8 +326,8 @@ declare -A SCRIPTED_HWCONFIGS=(
     [doom_tiny]="2 8 13 14 15 17 18 19"
     [doom_tiny_full]="2 8 13 14 15 17 18 19"
     [duke3d_game]="2 8 13 15 17 18 19"
-    [pico-quake2]="2 8 17 18 19"
-    [pico-lutionX]="2 8 17 18 19"
+    [pico-quake2]="2 8 13 15 17 18 19"
+    [pico-lutionX]="2 8 13 15 17 18 19"
     [colecojam]="8"
 )
 
@@ -378,10 +380,13 @@ PIOUSB_CONFIGS=(7 8 9 14 18 19)
 # eight boards for the same reason (a fixed 384 MHz); they also need PSRAM,
 # which they check at run time. See their buildAll.sh.
 #
+# picoNeoGeo runs at the same fixed 384 MHz and needs PSRAM; the loader hides it
+# without. Its releases have no build for the Feather (14), so that one is excluded too.
+# See pico-neogeo/buildAll.sh.
+#
 # The PicoPocket handhelds (20) have no PSRAM and only their own eight buttons. For now
 # only the emulators that read those buttons are built for them: NES, Genesis, PC Engine,
-# Game Boy, SMS/GG, Videopac, TI-99/4A and C64. Every other application excludes 20,
-# and so must picoNeoGeo when it is added here (it needs PSRAM).
+# Game Boy, SMS/GG, Videopac, TI-99/4A and C64. Every other application excludes 20.
 declare -A EXCLUDE_HWCONFIGS=(
     [picogenesisPlus]="7"
     [picosnesPlus]="1 5 6 7 9 20"
@@ -403,6 +408,7 @@ declare -A EXCLUDE_HWCONFIGS=(
     [picoToaplan]="1 5 6 7 9 20"
     [picoCPS1]="1 5 6 7 9 20"
     [picoNamcoS1]="1 5 6 7 9 20"
+    [picoNeoGeo]="1 5 6 7 9 14 20"
 )
 
 die()  { echo "ERROR: $*" >&2; exit 1; }

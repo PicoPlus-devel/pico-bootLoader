@@ -122,21 +122,29 @@
 # a carousel when more than one is on the card. The games are copyright Namco:
 # each reads its MAME zip from a folder of its own, such as galaga88.zip from
 # /roms/arcade/GALAGA88, zipped or unzipped; updateAll installs all six.
+#
+# picoNeoGeo needs PSRAM and HSTX, so it is built for HW_CONFIG 2, 8, 13, 15, 17
+# and 18 only, and the loader hides it on a board without PSRAM: the SNK Neo Geo
+# as AES console or MVS arcade system, its games chosen at start in a carousel.
+# Games and BIOS are copyright SNK and others: the games go in /roms/neogeo
+# (Darksoft, MiSTer, .neo or MAME sets) and the BIOS, uni-bios.rom, in /bios;
+# updateAll installs the BIOS and the pictures of the carousel, not the games.
+pico1943;1943;1943/1943 Kai
+picoBubbleBobble;bublbobl;Bubble Bobble/Tokio
+picoContra;contra;Contra
+picoCPS1;cps1;CPS1
+picoDDragon;ddragon;Double Dragon/Double Dragon II
+picoDragonsLair;dragonslair;Dragon's Lair
+picoGalagino;galagino;Galagino
+picoMoonCresta;mooncresta;Moon Cresta
+picoNamcoS1;namcos1;Namco System 1
+picoNeoGeo;neogeo;Neo Geo
 picoOutRun;outrun;OutRun
 picoPhoenix;phoenix;Phoenix
-picoMoonCresta;mooncresta;Moon Cresta
-picoGalagino;galagino;Galagino
-picoDragonsLair;dragonslair;Dragon's Lair
-pico1943;1943;1943/1943 Kai
-picoSalamander;salamander;Salamander/Lifeforce
-picoDDragon;ddragon;Double Dragon/Double Dragon II
-picoContra;contra;Contra
 picoRastan;rastan;Rastan
-picoTMNT;tmnt;TMNT/M.I.A.
-picoSystem16;system16;System 16
 picoRoboCop;robocop;RoboCop
 picoRoboCop2;robocop2;RoboCop 2
-picoBubbleBobble;bublbobl;Bubble Bobble/Tokio
+picoSalamander;salamander;Salamander/Lifeforce
+picoSystem16;system16;System 16
+picoTMNT;tmnt;TMNT/M.I.A.
 picoToaplan;toaplan;Zero Wing/Hellfire/Out Zone/Truxton
-picoCPS1;cps1;CPS1
-picoNamcoS1;namcos1;Namco System 1

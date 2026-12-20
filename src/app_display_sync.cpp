@@ -93,6 +93,7 @@ const AppTag kApps[] = {
     {"picoToaplan",     "ARC",  "/roms/arcade", false},
     {"picoCPS1",        "ARC",  "/roms/arcade", false},
     {"picoNamcoS1",     "ARC",  "/roms/arcade", false},
+    {"picoNeoGeo",      "ARC",  "/roms/arcade", false},
 };
 
 // What the emulators start in without a settings file (pico_shared
