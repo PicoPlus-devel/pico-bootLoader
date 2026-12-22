@@ -192,10 +192,11 @@ The *Doom!* data file is flashed by the loader together with the game; `/roms/do
 | Neo Geo (`picoNeoGeo`) | `uni-bios.rom`, the Universe BIOS 4.0 | `/bios` | The author's site, [unibios.free.fr](http://unibios.free.fr/): taken out of `uni-bios-40.zip` |
 | | `sfix.sfix`, the fix layer ROM of the MVS | `/bios` | MiSTer BIOS database |
 | | `sm1.sm1`, the sound program of the MVS | `/bios` | retrobios: MAME's `neogeo` set |
+| | `uni-bioscd.rom`, the Universe BIOS CD 3.3, for Neo Geo CD discs | `/bios` | The author's site: taken out of `uni-bioscd-33.zip` |
 
 The MiSTer BIOS database is [BiosDB_MiSTer](https://github.com/ajgowans/BiosDB_MiSTer), the database that the BIOS option of MiSTer's Update All uses; its files are held by the Internet Archive. None of the sources is part of this project, and each file is checked against the size and CRC32 in the configuration before it is written.
 
-The Universe BIOS is downloaded from its author's site, as MiSTer's Update All does. Its terms of use, on that site and in the `readme.txt` of the zip, allow it for personal use only, by owners of an original Neo Geo system, and do not allow it to be passed on; only `uni-bios.rom` is written to the card.
+The Universe BIOS and its CD version are downloaded from their author's site, the Universe BIOS as MiSTer's Update All does. Their terms of use, on that site and in the `readme.txt` and `readmecd.txt` of the zips, allow them for personal use only, by owners of an original Neo Geo system, and do not allow them to be passed on; only `uni-bios.rom` and `uni-bioscd.rom` are written to the card.
 
 The BIOS files are listed under `bios` in `updateAll.json`, one entry for each download, with an id that starts with `bios_`. Together they form the set `bios`: the Windows program shows them as one row, **BIOS**, and `--core bios` or `-Core bios` selects all of them.
 
