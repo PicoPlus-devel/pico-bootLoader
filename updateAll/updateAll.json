@@ -3720,6 +3720,16 @@
       "files": [
         { "name": "sm1.sm1", "size": 131072, "crc": "94416d67" }
       ]
+    },
+    {
+      "id": "bios_neogeo_unibioscd",
+      "name": "Neo Geo CD BIOS",
+      "set": "Universe BIOS CD 3.3, from its author's site",
+      "url": "http://unibios.free.fr/download/uni-bioscd-33.zip",
+      "destination": "/bios",
+      "files": [
+        { "name": "uni-bioscd.rom", "size": 524288, "crc": "ff3abc59", "parts": ["uni-bioscd.rom"] }
+      ]
     }
   ]
 }
