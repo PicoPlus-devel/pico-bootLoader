@@ -45,7 +45,7 @@ picoC64;c64;Commodore 64/128
 
 # --- Consoles ---
 piconesPlus;nes;Nintendo Entertainment System
-picoNESmite;nes;Nintendo NES/Famicom (NESmite)
+picoNESmite;nesmite;Nintendo NES/Famicom (NESmite)
 picosnesPlus;snes;Super Nintendo/Famicom
 picopcePlus;pce_cd;Nec Pc Engine
 picosmsPlus;sms_gg;Sega Master System/Game Gear
