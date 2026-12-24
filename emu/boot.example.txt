@@ -185,7 +185,7 @@ VIEW=CATEGORIES
 # Applications started from the menu use the same mode: before an emulator or
 # arcade game starts, the menu sets the Display Mode in that application's own
 # settings file to match, and Doom, Duke Nukem 3D, Quake II and Diablo read
-# this key. ColecoVision keeps the mode it was built with.
+# this key. ColecoVision and NESmite keep the mode they were built with.
 #
 # Default (key absent): DVI on the Murmulator M2 (HW_CONFIG 13), HDMI on all
 # other boards. Leave the key out to keep each board's default; this sample
@@ -199,7 +199,7 @@ VIEW=CATEGORIES
 # application and starts it; an emulator then starts a random game from its
 # folder under /roms. Any button hands the game to the player; when nobody
 # touches a control for three minutes, the menu returns and starts the next
-# application. Quake II, Diablo and ColecoVision do not take part.
+# application. Quake II, Diablo, ColecoVision and NESmite do not take part.
 #
 # Values (case-insensitive): ON or OFF.
 #

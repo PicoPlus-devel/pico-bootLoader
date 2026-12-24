@@ -101,7 +101,8 @@ by `_bl`, such as `v0.56.1_bl` after `v0.56.1`, or `v0.5-alpha_bl` after
   that the version is built for the loader only.
 - A `_bl` tag has no release page, so the loader's CHANGELOG links to the
   application's `CHANGELOG.md` at that tag. `build_emulators.sh -z` takes
-  `ld2pico.exe` from the pico-dragonslair release the `_bl` tag is based on.
+  `ld2pico.exe` and `ngoTool.exe` from the pico-dragonslair and pico-neogeo release
+  the `_bl` tag is based on.
 - Until the loader release that ships a `_bl` tag is published, the tag may be
   moved to a later commit, as it was for v0.12 after a `pico_shared` update:
   `git tag -f <tag>` and `git push -f origin <tag>`. After that release, leave
@@ -120,8 +121,11 @@ gh auth status                                  # needs repo write
 mingw-w64 (`x86_64-w64-mingw32-gcc`, `apt install mingw-w64`) for
 `updateAll.exe`, which `-z` builds and packs into the archive's `updateAll/`
 folder. `-z` also needs `curl`: it downloads `ld2pico.exe`, the Dragon's Lair
-laserdisc converter, from the pico-dragonslair release of the tag it bundled,
-and packs it into the archive's `ld2pico/` folder.
+laserdisc converter, and `ngoTool.exe`, the Neo Geo converter, from the
+pico-dragonslair and pico-neogeo releases of the tags it bundled, and packs them into
+the archive's `ld2pico/` and `ngotool/` folders. NESmite needs CMake 3.25 or newer,
+Ninja and the compiler that the Pico VS Code extension installs in `~/.pico-sdk`; see
+the comment at `_build_nesmite` in `build_emulators.sh`.
 
 `PICO_EXTRAS_PATH` is a pico-doom requirement, not an emulator one — pico-doom
 takes its whole toolchain from the environment via its `pico-env.sh` rather than
@@ -167,10 +171,11 @@ Check the grand summary before going further. Every emulator should be `BUILT`
 for the boards it supports. `SKIP` is expected for excluded combinations
 (`picogenesisPlus` on HW 7; `picosnesPlus`, `picoOutRun`, `picoSalamander`,
 `picoDDragon`, `picoContra`, `picoRastan`, `picoTMNT`, `picoSystem16`, `picoRoboCop`, `picoRoboCop2`, `picoBubbleBobble`, `picoToaplan`, `picoCPS1` and `picoNamcoS1` on HW 1, 5, 6, 7, 9; `picoNeoGeo` on those and on 14;
-Doom outside boards 2, 8, 13, 14, 15, 17, 18, 19; `duke3d_game`, `pico-quake2` and
+Doom outside boards 2, 8, 13, 14, 15, 17, 18, 19, and for `doom_tiny` 20; `duke3d_game`, `pico-quake2` and
 `pico-lutionX` outside boards 2, 8, 13, 15, 17, 18, 19; `colecojam` outside board 8;
-and on HW 20, the PicoPocket handhelds, everything except the emulators for the NES,
-Genesis, PC Engine, Game Boy, Master System, Videopac, TI-99/4A and C64). The updateAll entry `diablo` downloads the SD-card assets of
+`picoNESmite` on HW 1, 19 and 20;
+and on HW 20, the PicoPocket handhelds, `picosnesPlus`, `picoOutRun`, `picoRoboCop2`,
+`picoCPS1`, `picoNamcoS1` and `picoNeoGeo` as well). The updateAll entry `diablo` downloads the SD-card assets of
 pico-lutionX's release v0.1-alpha, so that release must stay published.
 A `FAIL` for
 `pico-quake2` that says `fruitjam-build-forbootloader.sh not found` means its
@@ -239,8 +244,8 @@ gh release view v0.2.1
 - `pico-bootLoader_sdcard.zip` present, unless this is a Scenario A release.
   Its `updateAll/` folder holds `updateAll.exe` next to the scripts
   (`unzip -l releases/pico-bootLoader_sdcard.zip | grep updateAll/`), and its
-  `ld2pico/` folder holds `ld2pico.exe` and its README
-  (`unzip -l releases/pico-bootLoader_sdcard.zip | grep ld2pico/`).
+  `ld2pico/` and `ngotool/` folders hold `ld2pico.exe` and `ngoTool.exe`, each with
+  its README (`unzip -l releases/pico-bootLoader_sdcard.zip | grep -E 'ld2pico/|ngotool/'`).
   `unzip -p releases/pico-bootLoader_sdcard.zip emu/release.txt` prints the tag
   of this release. If it does not, updateAll still installs the archive, but a
   card unpacked by hand downloads it once more.
@@ -281,25 +286,16 @@ from `github.sha`, so it will point at whatever is current.
   (`"0.1"`, `"VX.X"`), and a build from an unstamped tree shows the build date
   instead — that is how a dev build identifies itself. updateAll is the exception:
   its version is committed in `updateAll/win/VERSION`, and no build stamps it.
-- **`pico_shared` in tag mode is `main`, not the revision the tag pins.** Tag mode
-  builds each emulator's tagged source against `pico_shared` `main` and records
-  both refs in the manifest. The reason was historical: `bld.sh` gained `-b`
-  (`BUILD_FOR_BOOTLOADER`) only in `pico_shared` `f2c8be9`, and the emulator tags
-  of the time predated it, so their pinned revision rejected `-b` outright.
-  That reason no longer applies — every current tag pins a descendant of
-  `f2c8be9` — but the substitution is not always a no-op. For v0.9 Salamander
-  v0.2 and Commodore 64 v0.2 pin `cd147e0`, every other emulator tag pins
-  `8b93b28`, and the bundle is built against `main`, `f16f692`. For v0.10 every
-  emulator tag pins `8048999`, which is `main`. For v0.12 every `_bl` tag of an
-  application with `pico_shared` pins `ce2dbfc`, and the bundle is built
-  against `main`, `76206fc`, which differs from it only in a comment. For v0.13
-  the tags pin five revisions: the `_bl` tags `ce2dbfc`, 1943 v0.4 `128a46e`,
-  the other releases since v0.12 `8c4e29d` or `f125703`, and Commodore 64
-  v0.3.1 `6d8b1b8`, which is `main`. For v0.14 every tag pins `a99f79e`, which
-  is `main`. The whole bundle is built against the one
-  `pico_shared` `main` that `emu/versions.txt` records.
-  An older tag that no longer builds against `main` shows up as a `FAIL` in the
-  grand summary.
+- **Each emulator is built at the `pico_shared` its tag pins.** The archive therefore
+  holds exactly what each repository released, and a change in `pico_shared` reaches
+  it only when the emulators are tagged again, with a release or a `_bl` tag. The end
+  of a run lists the emulators whose pin is behind `pico_shared` `main`; that is a
+  reminder, not an error. `build_emulators.sh` reports a `FAIL` for a pin older than
+  `SHARED_MIN` (`7c9508a`, the first for Pico SDK 2.3) or with another flash map than
+  the loader's own `pico_shared`; tag a newer version of that emulator.
+  `emu/versions.txt` records every pin. Up to v0.14 all emulators were built against
+  `pico_shared` `main` instead. The loader's own `pico_shared` is independent of them
+  and may be newer.
 - **A tag pushed from CI would not trigger this workflow** — GitHub does not fire
   workflows for events created with the default `GITHUB_TOKEN`. That is why the
   release step passes `tag_name` + `target_commitish` and creates the tag itself

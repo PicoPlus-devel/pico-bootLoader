@@ -8,42 +8,41 @@
 #                bootloader-only <release tag>_bl (tagged, never
 #                released), or <branch>@<shortsha> for a repo that
 #                has no tag yet.
-#   pico_shared  the shared-framework revision it was built against.
-#                Taken from pico_shared main, not from the tag's own
-#                pin: bld.sh gained -b only in f2c8be9, so an older
-#                tag cannot build for the loader from its own pin.
-#                Since the v0.4 tag set the two are the same anyway.
+#   pico_shared  the shared-framework revision it was built against:
+#                the one its ref pins. Empty for an application that
+#                does not use pico_shared.
 picoOutRun;pico-outrun;v0.8;a99f79e
-picoPhoenix;pico-phoenix;v0.4;a99f79e
-picoMoonCresta;pico-mooncresta;v0.4;a99f79e
-picoGalagino;pico-galagino;v0.4;a99f79e
-picoDragonsLair;pico-dragonslair;v0.3;a99f79e
-pico1943;pico-1943;v0.5;a99f79e
-picoSalamander;pico-salamander;v0.5;a99f79e
-picoDDragon;pico-ddragon;v0.2;a99f79e
-picoContra;pico-contra;v0.2;a99f79e
-picoRastan;pico-rastan;v0.2;a99f79e
-picoTMNT;pico-tmnt;v0.2;a99f79e
-picoSystem16;pico-system16;v0.2;a99f79e
-picoRoboCop;pico-robocop;v0.2;a99f79e
+picoPhoenix;pico-phoenix;v0.4.1;645237e
+picoMoonCresta;pico-mooncresta;v0.4.1;645237e
+picoGalagino;pico-galagino;v0.4.1;645237e
+picoDragonsLair;pico-dragonslair;v0.3.1;645237e
+pico1943;pico-1943;v0.5.1;645237e
+picoSalamander;pico-salamander;v0.5.1;645237e
+picoDDragon;pico-ddragon;v0.2.1;645237e
+picoContra;pico-contra;v0.2.1;645237e
+picoRastan;pico-rastan;v0.2.1;645237e
+picoTMNT;pico-tmnt;v0.2.1;645237e
+picoSystem16;pico-system16;v0.2.1;645237e
+picoRoboCop;pico-robocop;v0.2.1;645237e
 picoRoboCop2;pico-robocop2;v0.2;a99f79e
-picoBubbleBobble;pico-bublbobl;v0.2;a99f79e
-picoToaplan;pico-toaplan;v0.2;a99f79e
+picoBubbleBobble;pico-bublbobl;v0.2.1;645237e
+picoToaplan;pico-toaplan;v0.2.1;645237e
 picoCPS1;pico-cps1;v0.2;a99f79e
 picoNamcoS1;pico-namcos1;v0.2;a99f79e
-picoNeoGeo;pico-neogeo;v0.1.2;a99f79e
+picoNeoGeo;pico-neogeo;v0.2.1;645237e
 pico994A;pico-994A;v0.5;a99f79e
 picoC64;pico-c64;v0.4;a99f79e
 piconesPlus;pico-infonesPlus;v0.57;a99f79e
+picoNESmite;vmilea/nesmite;v1.0.3;
 picosnesPlus;pico-snesPlus;v0.13;a99f79e
 picopcePlus;pico-pcePlus;v0.11;a99f79e
 picosmsPlus;pico-smsplus;v0.36;a99f79e
 picogenesisPlus;pico-genesisPlus;v0.22;a99f79e
 picoPacPlus;pico-pacPlus;v0.8;a99f79e
-colecojam;cogliano/Adafruit_ColecoJam;2.0;
+colecojam;cogliano/Adafruit_ColecoJam;2.1;
 PicoPeanutGB;pico-peanutGB;v0.18;a99f79e
-doom_tiny;pico-doom;v0.8;
-doom_tiny_full;pico-doom;v0.8;
+doom_tiny;pico-doom;v0.9;
+doom_tiny_full;pico-doom;v0.9;
 duke3d_game;pico-duke3D;v0.8;
 pico-quake2;pico-quake2;v0.6-alpha;
 pico-lutionX;pico-lutionX;v0.4-alpha;
