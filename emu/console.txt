@@ -7,6 +7,7 @@
 colecojam;col;ColecoVision
 picopcePlus;pce_cd;Nec Pc Engine
 piconesPlus;nes;Nintendo Entertainment System
+picoNESmite;nesmite;Nintendo NES/Famicom (NESmite)
 picoPacPlus;videopac;Philips Videopac/Magnavox Odyssey2
 picogenesisPlus;md;Sega Genesis/Mega Drive
 picosmsPlus;sms_gg;Sega Master System/Game Gear

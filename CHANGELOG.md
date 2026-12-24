@@ -1,6 +1,6 @@
 # CHANGELOG
 
-**v0.14** adds the Adafruit Fruit Jam Touch Deck and the PicoPocket handhelds as new boards and **Neo Geo** as a new application, brings *Quake II* and *Diablo* to two more boards, lets **updateAll** install the metadata of each emulator from its release page, extends the volume setting of the applications to more boards, and lets USB controllers recover by themselves when they briefly stop responding.
+**v0.15** adds **NESmite**, a second emulator for the Nintendo Entertainment System.
 
 A resident .uf2 bootloader / front-end for the RP2350 retro-emulator family (pico-infonesPlus, pico-pcePlus, pico-genesisPlus, pico-smsplus, pico-peanutGB, …). Besides HDMI, LCD screens are supported, starting with the Fruit Jam Touch Deck and the PicoPocket handhelds.
 
@@ -11,6 +11,17 @@ A resident .uf2 bootloader / front-end for the RP2350 retro-emulator family (pic
 **Copyright.** The ROM sets and BIOS files that **updateAll** can install are
 copyright of their manufacturers and are not part of this project. Holding the
 rights to them is your responsibility.
+
+## v0.15
+
+### New application
+
+**NESmite**, a second emulator for the Nintendo Entertainment System, by Valentin
+Milea. It is on the card for all boards except the Pimoroni Pico DV Demo Base, the
+Fruit Jam Touch Deck and the PicoPocket handhelds; only the Fruit Jam has been
+tested. For information, see its
+[GitHub repository](https://github.com/vmilea/nesmite). Please ask its author when
+you have questions.
 
 ## v0.14
 
@@ -124,53 +135,6 @@ Every application on the card is a new version. Besides the changes above:
 
 The exact version of every application is in the table at the end of this page and
 in `/emu/versions.txt`.
-
-## v0.13.1
-
-An SD-card update: the applications on the card support a real-time clock on
-the Fruit Jam, which also keeps the game clocks of two Super Nintendo games
-running, and *Doom Full* and *Duke Nukem 3D* now also run with a Pimoroni Pico
-Plus 2 on the Murmulator M2 and the Olimex RP2040-PICO-PC. The loader itself is
-unchanged since v0.13.
-
-> **Do you need to update?** Only the card. Replace the `/emu` folder on it with
-> the one in the new `pico-bootLoader_sdcard.zip`, or let **updateAll** install
-> it. The board does not have to be re-flashed, and your ROMs, save states and
-> everything else outside `/emu` are untouched.
-
-### Updated applications
-
-- **Super Nintendo**
-  [v0.12](https://github.com/PicoPlus-devel/pico-snesPlus/releases/tag/v0.12):
-  with the real-time clock fitted, the in-game clocks of *Far East of Eden Zero*
-  and *Dai Kaijuu Monogatari II* keep running while the board is off, as on the
-  original cartridges. *Dai Kaijuu Monogatari II* now keeps its clock in its
-  battery save on every board.
-- **Doom**
-  [v0.7.1](https://github.com/PicoPlus-devel/pico-doom/releases/tag/v0.7.1)
-  and **Duke Nukem 3D**
-  [v0.7.1](https://github.com/PicoPlus-devel/pico-duke3D/releases/tag/v0.7.1):
-  *Doom Full* and *Duke Nukem 3D* now find the PSRAM of a Pimoroni Pico Plus 2
-  on boards that expect a PSRAM chip on GPIO 8, the Murmulator M2 and the Olimex
-  RP2040-PICO-PC. A Pico Plus 2 can be fitted there in place of a Pico 2 with an
-  added PSRAM chip.
-- **Sega Master System/Game Gear**
-  [v0.35.1](https://github.com/PicoPlus-devel/pico-smsplus/releases/tag/v0.35.1)
-  and **Nintendo Game Boy/Game Boy Color**
-  [v0.17.1](https://github.com/PicoPlus-devel/pico-peanutGB/releases/tag/v0.17.1)
-  fix a picture that could freeze on boards with a Raspberry Pi Pico (RP2040).
-  On the boards the loader runs on, they play as before.
-
-### Real-time clock on the Fruit Jam
-
-On a Fruit Jam with an Adafruit DS3231 Precision RTC FeatherWing, the ROM
-browser shows the date and time in its bottom left corner, its settings menu
-has a **Date & time** entry to set the clock, and files written to the SD card
-get the current date and time. Without the FeatherWing, nothing changes.
-
-Every other application is the same version as in v0.13. The exact version of
-every application is in the table at the end of this page and in
-`/emu/versions.txt`.
 
 ## previous changes
 

@@ -169,6 +169,7 @@ for the boards it supports. `SKIP` is expected for excluded combinations
 `picoDDragon`, `picoContra`, `picoRastan`, `picoTMNT`, `picoSystem16`, `picoRoboCop`, `picoRoboCop2`, `picoBubbleBobble`, `picoToaplan`, `picoCPS1` and `picoNamcoS1` on HW 1, 5, 6, 7, 9; `picoNeoGeo` on those and on 14;
 Doom outside boards 2, 8, 13, 14, 15, 17, 18, 19; `duke3d_game`, `pico-quake2` and
 `pico-lutionX` outside boards 2, 8, 13, 15, 17, 18, 19; `colecojam` outside board 8;
+`picoNESmite` on HW 1, 19 and 20;
 and on HW 20, the PicoPocket handhelds, everything except the emulators for the NES,
 Genesis, PC Engine, Game Boy, Master System, Videopac, TI-99/4A and C64). The updateAll entry `diablo` downloads the SD-card assets of
 pico-lutionX's release v0.1-alpha, so that release must stay published.
