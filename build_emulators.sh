@@ -16,20 +16,18 @@
 # (v0.3 < v0.3_bl < v0.3.1), so the newest tag is the _bl one until the next
 # release.
 #
-# pico_shared is taken from main, NOT from the revision the tag pins, and
-# emu/versions.txt records both refs. The reason is historical: bld.sh only
-# learned -b (BUILD_FOR_BOOTLOADER) in pico_shared f2c8be9, and the emulator
-# release tags of the time predated that -- they pinned a pico_shared whose
-# bld.sh rejects -b outright, so a bootloader-format UF2 could not be produced
-# from a tag's own pin. As of the v0.4 tag set the substitution is a no-op:
-# every emulator tag pins 3e19ce0, a descendant of f2c8be9, which is also where
-# main sits. The behaviour stays because it is what keeps a bundle buildable
-# when a repo is tagged against an older pico_shared; when the two columns of
-# versions.txt differ, that is why.
+# Every submodule, pico_shared included, stays at the commit the tag (or, with -m,
+# the default branch) pins, so the archive holds exactly the code each repo
+# released. A fix in pico_shared therefore reaches the archive only through a new
+# tag of each emulator. Up to v0.14 pico_shared was moved to its main instead.
+# emu/versions.txt records the commit each emulator was built against. A pin that
+# cannot work with this loader fails the emulator: one older than SHARED_MIN, or
+# one with another flash map (see check_shared_pin).
 #
-# -B instead asks interactively for a branch to use for the emulator repos and
-# for pico_shared; -m non-interactively builds each repo's default branch (main
-# or master, resolved per repo from the remote HEAD). Neither stamps a version.
+# -B instead asks interactively for a branch to use for the emulator repos, and
+# whether to move pico_shared to a branch as well; -m non-interactively builds each
+# repo's default branch (main or master, resolved per repo from the remote HEAD).
+# Neither stamps a version.
 set -euo pipefail
 
 JOBS=2
@@ -49,25 +47,27 @@ Usage: $0 [-c N|all] [-j N] [-B|-m] [-z [-r TAG]] [-h]
          is capped to nproc/N processors so total load stays near nproc.
          With -j 1, output streams live; with -j >1, per-emulator logs are
          written to a temp dir.
-  -B     ask interactively for the branch to build for the emulator repos and
-         for pico_shared, instead of using each repo's latest release tag.
+  -B     ask interactively for the branch to build for the emulator repos,
+         instead of using each repo's latest release tag, and for the
+         pico_shared to use: the one each repo pins (default) or a branch.
   -m     non-interactively build each repo's default branch (main or master,
          whichever its remote HEAD points at), skipping the branch picker.
   -z     after building, write emu/versions.txt, build updateAll.exe, download
-         ld2pico.exe from the pico-dragonslair release that was built (the
-         release a bootloader-only <tag>_bl is based on), and pack
-         the SD-card archive releases/pico-bootLoader_sdcard.zip (updateAll.exe
-         needs mingw-w64, ld2pico.exe curl). Requires -c all (a zip built from
-         one hwconfig would be missing every other board) and the default tag
-         mode (a release bundle must be built from tags).
+         ld2pico.exe and ngoTool.exe from the pico-dragonslair and pico-neogeo
+         releases that were built (for a bootloader-only <tag>_bl, the release
+         it is based on), and pack the SD-card archive
+         releases/pico-bootLoader_sdcard.zip (updateAll.exe needs mingw-w64, the
+         downloads curl). Requires -c all (a zip built from one hwconfig would be
+         missing every other board) and the default tag mode (a release bundle
+         must be built from tags).
   -r TAG with -z: the release this archive is for, such as v0.9 or v0.9.1. It is
          recorded in the archive as emu/release.txt, so that updateAll does not
          download the archive again on a card unpacked by hand.
   -h     this help
 
 Default (no -B/-m): each emulator repo's latest release tag, or the
-bootloader-only <tag>_bl above it, built against pico_shared main rather than
-the tag's own pin (see the note at the top).
+bootloader-only <tag>_bl above it. In every mode pico_shared stays at the commit
+each repo pins, unless a branch of it is chosen with -B.
 EOF
 }
 while getopts "c:j:Btmzr:h" opt; do
@@ -107,6 +107,9 @@ BUILD_DIR="$(dirname "$LOADER_DIR")/emu-build"
 # Default GitHub owner: every REPO_OF entry without an owner of its own, and
 # pico_shared, live here.
 GITHUB_OWNER="PicoPlus-devel"
+# The oldest pico_shared an emulator may pin: the first whose BootPartition.cmake
+# supports the linker scripts of Pico SDK 2.3.
+SHARED_MIN="7c9508a"
 
 NPROC=$(nproc)
 PER_PROC=$(( NPROC / JOBS ))
@@ -591,11 +594,13 @@ else
 fi
 
 # --- Branch picker helper ----------------------------------------------------
-# Usage: pick_branch <prompt-label> <repo-url> <default-branch>
+# Usage: pick_branch <prompt-label> <repo-url> <default-branch> [<no-branch-label>]
 # Prints chosen branch on stdout; reads from /dev/tty so it stays interactive
-# even though command substitution captures stdout.
+# even though command substitution captures stdout. With a <no-branch-label> the
+# list starts with that entry, number 0, which is then the default and prints
+# nothing.
 pick_branch() {
-    local label="$1" url="$2" default="$3"
+    local label="$1" url="$2" default="$3" none="${4:-}"
     local branches=() line ref
     echo >&2
     echo "Fetching branches for $label ($url) ..." >&2
@@ -607,9 +612,10 @@ pick_branch() {
     local default_idx=0
     if [ ${#branches[@]} -gt 0 ]; then
         echo "Available branches for $label:" >&2
+        [ -z "$none" ] || printf "* %2d) %s\n" 0 "$none" >&2
         for i in "${!branches[@]}"; do
             local mark="  "
-            if [ "${branches[$i]}" = "$default" ]; then
+            if [ -z "$none" ] && [ "${branches[$i]}" = "$default" ]; then
                 mark="* "
                 default_idx=$((i+1))
             fi
@@ -618,7 +624,9 @@ pick_branch() {
     fi
 
     local prompt
-    if (( default_idx > 0 )); then
+    if [ -n "$none" ]; then
+        prompt="Pick branch for $label [number, or name, default=0, ${none}]: "
+    elif (( default_idx > 0 )); then
         prompt="Pick branch for $label [number, or name, default=${default}]: "
     else
         prompt="Pick branch for $label [number, or name]: "
@@ -626,6 +634,9 @@ pick_branch() {
 
     local reply
     read -r -p "$prompt" reply </dev/tty
+    if [ -n "$none" ] && { [ -z "$reply" ] || [ "$reply" = 0 ]; }; then
+        return
+    fi
     if [ -z "$reply" ]; then
         if (( default_idx > 0 )); then
             echo "$default"
@@ -640,43 +651,32 @@ pick_branch() {
     echo "$reply"
 }
 
-# --- Ask: emulator + pico_shared branches (skipped in tag mode) --------------
+# --- Ask: emulator + pico_shared branches (only with -B) ---------------------
+# The branch pico_shared is moved to; empty leaves it at the commit each repo pins.
+# Only -B can set it.
+SHARED_BRANCH=""
 if (( TAG_MODE )); then
     info "Tag mode (default): each emulator repo builds its latest release tag"
     info "          (or the bootloader-only <tag>_bl above it), with the tag"
     info "          stamped into its SWVERSION."
     EMU_BRANCH="(latest tag per repo)"
-    # NOT the revision the tag pins: bld.sh gained -b (BUILD_FOR_BOOTLOADER) only
-    # in pico_shared f2c8be9. Emulator tags older than that pin a pico_shared
-    # that rejects -b, so no bootloader UF2 can be built from their own pin.
-    # Tags from the v0.4 set on already pin a -b-capable revision, making this a
-    # no-op; versions.txt records both refs either way.
-    SHARED_BRANCH="main"
-    info "          pico_shared is taken from '$SHARED_BRANCH' rather than each tag's own pin,"
-    info "          so a tag predating bld.sh's -b flag can still build for the loader."
 elif (( MAIN_MODE )); then
     info "Main mode: building each repo's default branch (main or master),"
     info "          resolved per repo from the remote's HEAD."
     # Emulator repos are resolved individually in build_one_emulator (they may
     # not all use the same default-branch name); this is just a display label.
     EMU_BRANCH="(default branch per repo)"
-    # pico_shared is a single repo — resolve its default branch now so the
-    # submodule switch and the summaries use a concrete name.
-    SHARED_BRANCH="$(default_branch_of "https://github.com/${GITHUB_OWNER}/pico_shared.git")"
-    if [ -z "$SHARED_BRANCH" ]; then
-        warn "could not resolve pico_shared default branch; falling back to 'main'"
-        SHARED_BRANCH="main"
-    fi
-    info "pico_shared default branch: $SHARED_BRANCH"
 else
     # --- Ask: emulator branch (probed against first repo) --------------------
     EMU_BRANCH="$(pick_branch "emulator repos" "$(repo_url "${PROG_NAMES[0]}")" "bootloader")"
     info "Emulator branch: $EMU_BRANCH"
 
     # --- Ask: pico_shared branch ---------------------------------------------
-    SHARED_BRANCH="$(pick_branch "pico_shared" "https://github.com/${GITHUB_OWNER}/pico_shared.git" "main")"
-    info "pico_shared branch: $SHARED_BRANCH"
+    SHARED_BRANCH="$(pick_branch "pico_shared" "https://github.com/${GITHUB_OWNER}/pico_shared.git" \
+        "" "pinned by each repo (no change)")"
 fi
+SHARED_DESC="${SHARED_BRANCH:-pinned by each repo}"
+info "pico_shared: $SHARED_DESC"
 
 # --- Resolve the ref to build for every emulator, ONCE ------------------------
 # prog_name -> the ref actually built: a tag in tag mode, a branch name in
@@ -694,17 +694,17 @@ fi
 # Populated in the parent shell before the hwconfig loop forks its -j>1
 # subshells, so children inherit it; nothing writes back.
 declare -A REF_OF=()
-# The pico_shared revision every emulator is built against, for the manifest.
-# One value for the whole run: every emulator gets the same $SHARED_BRANCH tip.
-SHARED_SHA=""
+# One file per emulator with the pico_shared commit it was built against and the
+# number of commits of pico_shared main it lacks: "<sha>|<count>". Written by
+# build_one_emulator, which may run in a subshell; read for the summary and for
+# emu/versions.txt.
+PIN_DIR=$(mktemp -d -t pico-emu-pins.XXXXXX)
+trap 'rm -rf "$PIN_DIR"' EXIT
 resolve_refs() {
     local prog repo url ref
     echo
     info "Resolving refs to build (${#PROG_NAMES[@]} repo(s))"
-    SHARED_SHA=$(git ls-remote --heads \
-        "https://github.com/${GITHUB_OWNER}/pico_shared.git" "$SHARED_BRANCH" 2>/dev/null \
-        | cut -c1-7) || SHARED_SHA=""
-    step "$(printf '%-16s %-20s %s' "pico_shared" "pico_shared" "${SHARED_BRANCH}${SHARED_SHA:+ @ $SHARED_SHA}")"
+    step "$(printf '%-16s %-20s %s' "pico_shared" "pico_shared" "$SHARED_DESC")"
     for prog in "${PROG_NAMES[@]}"; do
         repo="${REPO_OF[$prog]}"
         url="$(repo_url "$prog")"
@@ -942,6 +942,32 @@ _build_scripted() {
     echo "BUILT:${prog}.uf2|$bytes|$elapsed" > "$status_file"
 }
 
+# --- Check the pico_shared an emulator is built against ----------------------
+# A setting of a BootPartition.cmake, such as FRENS_XIP_BASE.
+_partition_setting() {
+    sed -n -E "s/^set\($2[[:space:]]+\"([^\"]*)\".*/\1/p" "$1" 2>/dev/null | head -n 1
+}
+# Run in the clone of emulator $1, whose pico_shared must hold its history. Records
+# the commit in $PIN_DIR and returns 74 when it is older than SHARED_MIN, or 75 when
+# its flash map is not the loader's: such an emulator would be linked at an address
+# where the loader does not install it.
+check_shared_pin() {
+    local prog="$1" sha behind name mine theirs
+    sha=$(git -C pico_shared rev-parse --short=7 HEAD) || return 1
+    behind=$(git -C pico_shared rev-list --count HEAD..origin/main 2>/dev/null) || behind="?"
+    info "[$prog] pico_shared @ $sha ($SHARED_DESC)"
+    git -C pico_shared merge-base --is-ancestor "$SHARED_MIN" HEAD 2>/dev/null || return 74
+    for name in FRENS_XIP_BASE FRENS_BOOTLOADER_SIZE; do
+        mine=$(_partition_setting "$LOADER_DIR/pico_shared/BootPartition.cmake" "$name")
+        theirs=$(_partition_setting pico_shared/BootPartition.cmake "$name")
+        if [ -z "$mine" ] || [ "$mine" != "$theirs" ]; then
+            warn "[$prog] $name is '$theirs' in its pico_shared and '$mine' in the loader's"
+            return 75
+        fi
+    done
+    echo "$sha|$behind" > "$PIN_DIR/$prog"
+}
+
 # --- Build one emulator (used both serially and in parallel) -----------------
 # Writes a one-line status to $STATUS_DIR/<prog>.status:
 #   BUILT:<basename>|<bytes>|<elapsed_s>   built OK, UF2 installed
@@ -993,11 +1019,11 @@ build_one_emulator() {
         return 0
     fi
     if (( TAG_MODE )); then
-        ref_desc="tag $ref (submodules pinned in tag)"
+        ref_desc="tag $ref, pico_shared: $SHARED_DESC"
     elif (( MAIN_MODE )); then
-        ref_desc="$ref (default branch), pico_shared @ $SHARED_BRANCH"
+        ref_desc="$ref (default branch), pico_shared: $SHARED_DESC"
     else
-        ref_desc="$ref, pico_shared @ $SHARED_BRANCH"
+        ref_desc="$ref, pico_shared: $SHARED_DESC"
     fi
 
     hr
@@ -1018,9 +1044,8 @@ build_one_emulator() {
     rm -rf "$dest"
 
     info "[$prog] cloning ${repo}@${ref}"
-    # Tag mode: recurse submodules so pico_shared et al. land at the exact
-    # revisions pinned in the tag. Branch mode: skip them here and switch
-    # pico_shared to the chosen branch below.
+    # Tag mode: recurse submodules, so that they land at the exact revisions the
+    # tag pins. Branch mode: they are initialised below.
     local recurse_flag="--no-recurse-submodules"
     (( TAG_MODE )) && recurse_flag="--recurse-submodules"
     if ! git clone --branch "$ref" "$recurse_flag" --depth 1 "$url" "$dest"; then
@@ -1042,31 +1067,25 @@ build_one_emulator() {
         cd "$dest"
         if (( TAG_MODE )); then
             # --recurse-submodules already checked them out at the tag's pins.
-            # Everything except pico_shared stays there.
             info "[$prog] submodules pinned by tag"
         else
             info "[$prog] initialising submodules (pinned revisions)"
             git submodule update --init --recursive
         fi
-        # pico_shared moves to $SHARED_BRANCH in every mode. In tag mode that is
-        # not cosmetic: the revision the tag pins has no -b in bld.sh, so leaving
-        # it there makes a bootloader build impossible (see the header comment).
-        if [ -d pico_shared ]; then
+        # Only a branch picked with -B moves pico_shared away from the pin. No
+        # --depth: check_shared_pin needs the history.
+        if [ -n "$SHARED_BRANCH" ]; then
             info "[$prog] switching pico_shared submodule to '${SHARED_BRANCH}'"
             (
                 cd pico_shared
-                if ! git fetch --depth 1 origin "$SHARED_BRANCH"; then
-                    exit 73
-                fi
+                git fetch origin "$SHARED_BRANCH" || exit 73
                 git checkout --detach FETCH_HEAD
-                echo "    -> pico_shared now at $(git rev-parse --short HEAD)"
             ) || exit 73
         fi
+        check_shared_pin "$prog" || exit $?
         # Report the tag on the emulator's own menu screen instead of the build
         # date. Tag mode only: -B/-m have no version to stamp, and leaving the
-        # placeholder is what marks those as dev builds. Must come after the
-        # pico_shared checkout above, which would otherwise refuse to overwrite a
-        # locally modified menu.h.
+        # placeholder is what marks those as dev builds.
         if (( TAG_MODE )); then
             info "[$prog] stamping SWVERSION = $ref"
             stamp_swversion "$ref"
@@ -1080,6 +1099,12 @@ build_one_emulator() {
     elapsed=$(( SECONDS - t0 ))
     if [ "$rc" -eq 73 ]; then
         echo "SKIP:pico_shared lacks branch '$SHARED_BRANCH'|$elapsed" > "$status_file"
+        return 0
+    elif [ "$rc" -eq 74 ]; then
+        echo "FAIL:its pico_shared is older than $SHARED_MIN — tag a newer $repo first|$elapsed" > "$status_file"
+        return 0
+    elif [ "$rc" -eq 75 ]; then
+        echo "FAIL:the flash map of its pico_shared is not the loader's (BootPartition.cmake)|$elapsed" > "$status_file"
         return 0
     elif [ "$rc" -ne 0 ]; then
         echo "FAIL:build failed (rc=$rc)|$elapsed" > "$status_file"
@@ -1187,7 +1212,7 @@ build_for_hwconfig() {
     hr
     info "hwconfig         : $HWCONFIG (${HW_DESC[$HWCONFIG]})"
     info "emulator branch  : $EMU_BRANCH"
-    info "pico_shared      : $SHARED_BRANCH"
+    info "pico_shared      : $SHARED_DESC"
     info "emulators        : ${#PROG_NAMES[@]}"
     info "parallelism      : $JOBS emulator(s) at a time"
     info "per-build cores  : $PER_PROC of $NPROC"
@@ -1284,7 +1309,7 @@ build_for_hwconfig() {
 
     echo
     hr
-    echo " Summary  (HW_CONFIG=$HWCONFIG, emu=$EMU_BRANCH, pico_shared=$SHARED_BRANCH)"
+    echo " Summary  (HW_CONFIG=$HWCONFIG, emu=$EMU_BRANCH, pico_shared: $SHARED_DESC)"
     echo " Total wall-clock: $(human_time "$RUN_ELAPSED")"
     hr
     echo "Built (${#BUILT[@]}/${TOTAL}):"
@@ -1343,6 +1368,27 @@ if (( MULTI )); then
     (( overall_rc != 0 )) && warn "one or more hwconfigs had build failures or produced no UF2s"
 fi
 
+# Which emulators do not have the newest pico_shared. Nothing is wrong with that;
+# it shows which ones lack its latest changes until their next tag.
+report_shared_pins() {
+    local prog sha behind count=0 behind_list=()
+    for prog in "${PROG_NAMES[@]}"; do
+        [ -f "$PIN_DIR/$prog" ] || continue
+        count=$(( count + 1 ))
+        IFS='|' read -r sha behind < "$PIN_DIR/$prog"
+        [ "$behind" = 0 ] || behind_list+=("$(printf '%-18s %s, %s commit(s) behind' "$prog" "$sha" "$behind")")
+    done
+    (( count > 0 )) || return 0
+    echo
+    if [ ${#behind_list[@]} -eq 0 ]; then
+        info "pico_shared: every emulator built is on its main"
+    else
+        info "pico_shared: ${#behind_list[@]} emulator(s) behind its main"
+        for prog in "${behind_list[@]}"; do step "$prog"; done
+    fi
+}
+report_shared_pins
+
 # --- Version manifest + SD-card archive (-z) ---------------------------------
 # emu/versions.txt records the ref every shipped emulator was built from. It is a
 # tracked file with three jobs: it ships inside the zip so users can see what
@@ -1365,19 +1411,17 @@ write_versions_manifest() {
         echo "#                bootloader-only <release tag>_bl (tagged, never"
         echo "#                released), or <branch>@<shortsha> for a repo that"
         echo "#                has no tag yet."
-        echo "#   pico_shared  the shared-framework revision it was built against."
-        echo "#                Taken from pico_shared main, not from the tag's own"
-        echo "#                pin: bld.sh gained -b only in f2c8be9, so an older"
-        echo "#                tag cannot build for the loader from its own pin."
-        echo "#                Since the v0.4 tag set the two are the same anyway."
+        echo "#   pico_shared  the shared-framework revision it was built against:"
+        echo "#                the one its ref pins. Empty for an application that"
+        echo "#                does not use pico_shared."
         for prog in "${PROG_NAMES[@]}"; do
             [ -n "${REF_OF[$prog]:-}" ] || continue
             for hw in "${HWCONFIGS_TO_BUILD[@]}"; do
                 if [ -s "$LOADER_DIR/emu/$hw/${prog}.uf2" ]; then
-                    # The script-built apps vendor no pico_shared, so that
-                    # column stays empty for them.
-                    local shared="$SHARED_SHA"
-                    [ -n "${SCRIPTED_BRANCH[$prog]+x}" ] && shared=""
+                    # The script-built apps vendor no pico_shared, so they have
+                    # no file in PIN_DIR and that column stays empty.
+                    local shared=""
+                    [ -f "$PIN_DIR/$prog" ] && IFS='|' read -r shared _ < "$PIN_DIR/$prog"
                     echo "${prog};${REPO_OF[$prog]};${REF_OF[$prog]};${shared}"
                     listed=$(( listed + 1 ))
                     break
@@ -1406,30 +1450,33 @@ if (( PACK_ZIP )); then
         overall_rc=1
     fi
 
-    # ld2pico.exe, the Dragon's Lair laserdisc converter for Windows, ships in
-    # ld2pico/ next to emu/. It is not built here: it is the asset of the
-    # pico-dragonslair release whose tag was just bundled, so the archive carries
-    # the same binary as that release. A bootloader-only <tag>_bl has no release,
-    # so its ld2pico.exe comes from <tag>, the release it is based on. The packer
-    # takes it from ld2pico/build/; an old copy is removed first so a failed
-    # download cannot ship a stale one.
-    LD2PICO_EXE="$LOADER_DIR/ld2pico/build/ld2pico.exe"
-    rm -f "$LD2PICO_EXE"
-    if [ -n "${REF_OF[picoDragonsLair]:-}" ]; then
-        ld_repo="${REPO_OF[picoDragonsLair]}"
-        [[ "$ld_repo" == */* ]] || ld_repo="$GITHUB_OWNER/$ld_repo"
-        ld_tag="${REF_OF[picoDragonsLair]%_bl}"
-        ld_url="https://github.com/$ld_repo/releases/download/${ld_tag}/ld2pico.exe"
-        mkdir -p "$(dirname "$LD2PICO_EXE")"
-        if curl -fsSL -o "$LD2PICO_EXE" "$ld_url" \
-                && [ "$(head -c 2 "$LD2PICO_EXE")" = "MZ" ]; then
-            info "downloaded ld2pico.exe from $ld_repo $ld_tag"
+    # Two Windows programs ship next to emu/, each in a folder of its own: ld2pico.exe,
+    # the Dragon's Lair laserdisc converter, and ngoTool.exe, which prepares Neo Geo
+    # games. They are not built here: each is the asset of the release whose tag was
+    # just bundled, so the archive carries the same binary as that release. A
+    # bootloader-only <tag>_bl has no release, so its program comes from <tag>, the
+    # release it is based on. The packer takes them from <folder>/build/; an old copy
+    # is removed first so a failed download cannot ship a stale one.
+    fetch_release_program() {
+        local prog="$1" out="$2" name repo tag url
+        name="$(basename "$out")"
+        rm -f "$out"
+        [ -n "${REF_OF[$prog]:-}" ] || return 0
+        repo="${REPO_OF[$prog]}"
+        [[ "$repo" == */* ]] || repo="$GITHUB_OWNER/$repo"
+        tag="${REF_OF[$prog]%_bl}"
+        url="https://github.com/$repo/releases/download/${tag}/$name"
+        mkdir -p "$(dirname "$out")"
+        if curl -fsSL -o "$out" "$url" && [ "$(head -c 2 "$out")" = "MZ" ]; then
+            info "downloaded $name from $repo $tag"
         else
-            rm -f "$LD2PICO_EXE"
-            warn "downloading ld2pico.exe failed ($ld_url) — the archive ships without it"
+            rm -f "$out"
+            warn "downloading $name failed ($url) — the archive ships without it"
             overall_rc=1
         fi
-    fi
+    }
+    fetch_release_program picoDragonsLair "$LOADER_DIR/ld2pico/build/ld2pico.exe"
+    fetch_release_program picoNeoGeo "$LOADER_DIR/ngotool/build/ngoTool.exe"
 
     PACKER="$LOADER_DIR/.github/scripts/pack_sdcard.sh"
     [ -f "$PACKER" ] || die "packer not found: $PACKER"

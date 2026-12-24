@@ -7,9 +7,9 @@
 # to keep in sync with pico_shared/bld.sh, and every board and program that got
 # built is packed automatically.
 #
-# Archive layout (matches boot.txt's BASEDIR=/emu; emu/, updateAll/ and ld2pico/
-# sit at the archive root, so unzipping at the root of the card is all a user has
-# to do):
+# Archive layout (matches boot.txt's BASEDIR=/emu; emu/, updateAll/, ld2pico/ and
+# ngotool/ sit at the archive root, so unzipping at the root of the card is all a
+# user has to do):
 #   emu/<HW_CONFIG>/<prog_name>.uf2      (no aux data UF2s: updateAll makes Doom's
 #                                        WAD image from pico-doom's doom1.whx, in
 #                                        /roms/doom/)
@@ -33,6 +33,10 @@
 #                                        Windows, downloaded by build_emulators.sh -z
 #                                        from the pico-dragonslair release
 #   ld2pico/README.md
+#   ngotool/ngoTool.exe                  the Neo Geo converter for Windows, downloaded
+#                                        by build_emulators.sh -z from the
+#                                        pico-neogeo release
+#   ngotool/README.md
 #
 # Usage: pack_sdcard.sh <loader_dir> <output_zip> [release_tag]
 set -euo pipefail
@@ -62,11 +66,12 @@ else
 fi
 
 # make_zip <staging_dir> <out_zip>   — archives the staging dir's emu/,
-# updateAll/ and ld2pico/ subtrees with all three at the archive root, deflated.
+# updateAll/, ld2pico/ and ngotool/ subtrees, all at the archive root, deflated.
 make_zip() {
     local stage="$1" out="$2" roots=(emu)
     [ -d "$stage/updateAll" ] && roots+=(updateAll)
     [ -d "$stage/ld2pico" ] && roots+=(ld2pico)
+    [ -d "$stage/ngotool" ] && roots+=(ngotool)
     case "$ZIP_IMPL" in
         zip)
             ( cd "$stage" && zip -r -q "$out" "${roots[@]}" )
@@ -380,25 +385,29 @@ if [ -d "$UA_SRC" ]; then
     echo "  pack $ua_count updateAll file(s)"
 fi
 
-# --- ld2pico -----------------------------------------------------------------
-# The Dragon's Lair laserdisc converter travels with the card too, in ld2pico/
-# next to emu/. Only the Windows program ships; without it the folder is left
-# out, since its README alone would only point elsewhere.
-LD_SRC="$LOADER/ld2pico"
-if [ -s "$LD_SRC/build/ld2pico.exe" ]; then
-    mkdir -p "$STAGE/ld2pico"
-    cp "$LD_SRC/build/ld2pico.exe" "$STAGE/ld2pico/ld2pico.exe"
-    ld_count=1
-    if [ -f "$LD_SRC/README.md" ]; then
-        cp "$LD_SRC/README.md" "$STAGE/ld2pico/README.md"
-        ld_count=2
-    else
-        warn "ld2pico/README.md not found — not packed"
+# --- ld2pico and ngotool -----------------------------------------------------
+# The Dragon's Lair laserdisc converter and the Neo Geo converter travel with the
+# card too, in ld2pico/ and ngotool/ next to emu/. Only the Windows programs ship;
+# without its program a folder is left out, since its README alone would only point
+# elsewhere.
+pack_program() {
+    local dir="$1" exe="$2" src="$LOADER/$1" count=1
+    if [ ! -s "$src/build/$exe" ]; then
+        warn "$dir/build/$exe is not there (build_emulators.sh -z downloads it) — the archive ships without $dir"
+        return 0
     fi
-    echo "  pack $ld_count ld2pico file(s)"
-else
-    warn "ld2pico/build/ld2pico.exe is not there (build_emulators.sh -z downloads it) — the archive ships without ld2pico"
-fi
+    mkdir -p "$STAGE/$dir"
+    cp "$src/build/$exe" "$STAGE/$dir/$exe"
+    if [ -f "$src/README.md" ]; then
+        cp "$src/README.md" "$STAGE/$dir/README.md"
+        count=2
+    else
+        warn "$dir/README.md not found — not packed"
+    fi
+    echo "  pack $count $dir file(s)"
+}
+pack_program ld2pico ld2pico.exe
+pack_program ngotool ngoTool.exe
 
 # --- Zip it ------------------------------------------------------------------
 rm -f "$OUT_ZIP"
