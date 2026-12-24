@@ -11,7 +11,8 @@ it replaces the entry of the same id in that file's "data" list, or is added at
 the end of the list, in the layout of the file. The file is checked to read as
 JSON, with the new entry in it, before it is written.
 
-Example, the carousel pictures of a pico-neogeo release:
+Example, the carousel pictures of the first pico-neogeo release. From v0.2 on they are
+a metadata pack instead, which tools/metadata_packs.py writes:
 
     tools/updateall_data_entry.py ../pico-neogeo/metadata/NeoGeoMetadata.zip \\
         --id neogeo_pictures --name "Neo Geo pictures" \\
