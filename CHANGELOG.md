@@ -34,6 +34,9 @@ Most arcade games are copied into flash the first time they are started. *Teenag
 Mutant Ninja Turtles*, *Golden Axe* and *Aurail* need a handheld with at least 8 MB of
 flash; the Raspberry Pi Pico 2 has 4 MB.
 
+The games are not in the archive. For *Doom*, **updateAll** installs the data file it
+needs, `/roms/doom/doom1-whx-bootloader.uf2`.
+
 ### Neo Geo CD
 
 *Neo Geo*
