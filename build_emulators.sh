@@ -319,11 +319,12 @@ declare -A BOARD_TAG=(
     [17]=picocomputer3   # Pico Computer 3 (PC3)
     [18]=pizeroliupcb    # Waveshare RP2350-PiZero on Liu Szuping's PCB
     [19]=fruitjamtd      # Adafruit Fruit Jam with the Touch Deck 2.8" LCD
+    [20]=picopocket      # PicoPocket / PicoPocket Royale handhelds with a Pico 2
 )
 # The HW_CONFIGs each variant has a build script for; any other config is
 # skipped cleanly. Every entry must have a BOARD_TAG.
 declare -A SCRIPTED_HWCONFIGS=(
-    [doom_tiny]="2 8 13 14 15 17 18 19"
+    [doom_tiny]="2 8 13 14 15 17 18 19 20"
     [doom_tiny_full]="2 8 13 14 15 17 18 19"
     [duke3d_game]="2 8 13 15 17 18 19"
     [pico-quake2]="2 8 13 15 17 18 19"
@@ -370,42 +371,45 @@ PIOUSB_CONFIGS=(7 8 9 14 18 19)
 # pixel clock (capped at 324 MHz, where the engine is too slow) and puts the
 # sound chain back on core0. See pico-outrun/buildAll.sh.
 #
-# picoSalamander is restricted to the same eight boards because it runs at a
-# fixed 384 MHz, which the PicoDVI path cannot. PSRAM is optional: without it the
-# machine's data is copied into flash. Its CMake stops on a board without HSTX.
-# See pico-salamander/buildAll.sh.
+# picoSalamander is restricted to the same eight boards and the PicoPocket handhelds (20)
+# because it runs at a fixed 384 MHz, which the PicoDVI path cannot; the LCDs of 19 and 20
+# can. PSRAM is optional: without it the machine's data is copied into flash. Its CMake stops
+# on a board without HSTX or an LCD. See pico-salamander/buildAll.sh.
 #
 # picoDDragon, picoContra, picoRastan, picoTMNT, picoSystem16, picoRoboCop,
-# picoRoboCop2, picoBubbleBobble, picoToaplan, picoCPS1 and picoNamcoS1 are restricted to the same
-# eight boards for the same reason (a fixed 384 MHz); they also need PSRAM,
-# which they check at run time. See their buildAll.sh.
+# picoBubbleBobble and picoToaplan are restricted to the same nine boards for the same
+# reason (a fixed 384 MHz). PSRAM is optional for them too: without it a game is copied into
+# flash, and a game too large for the board's flash is not offered. picoRoboCop2, picoCPS1
+# and picoNamcoS1 run at the same clock on the same eight boards, without 20: CPS1 and
+# Namco System 1 need PSRAM, RoboCop 2 needs PSRAM or 16 MB of flash. See their buildAll.sh.
 #
 # picoNeoGeo runs at the same fixed 384 MHz and needs PSRAM; the loader hides it
 # without. Its releases have no build for the Feather (14), so that one is excluded too.
 # See pico-neogeo/buildAll.sh.
 #
-# The PicoPocket handhelds (20) have no PSRAM and only their own eight buttons. For now
-# only the emulators that read those buttons are built for them: NES, Genesis, PC Engine,
-# Game Boy, SMS/GG, Videopac, TI-99/4A and C64. Every other application excludes 20.
+# The PicoPocket handhelds (20) have no PSRAM, 4 MB of flash and only their own eight
+# buttons. They get the emulators that read those buttons (NES, Genesis, PC Engine, Game Boy,
+# SMS/GG, Videopac, TI-99/4A and C64) and the arcade games that run without PSRAM and read
+# them too: Phoenix, Moon Cresta, Galagino, Dragon's Lair, 1943, Salamander, Double Dragon,
+# Contra, Rastan, TMNT, System 16, RoboCop, Bubble Bobble and Toaplan, and of the native
+# ports the shareware Doom (doom_tiny, SCRIPTED_HWCONFIGS below): its WHX ends below the 4 MB
+# mark. Every other application excludes 20: the SNES emulator, OutRun, CPS1, Namco System 1,
+# Neo Geo and the full Doom need PSRAM, RoboCop 2 needs PSRAM or 16 MB of flash, and Duke
+# Nukem 3D, Quake II and lutionX have no build for the handhelds.
 declare -A EXCLUDE_HWCONFIGS=(
     [picogenesisPlus]="7"
     [picosnesPlus]="1 5 6 7 9 20"
     [picoOutRun]="1 5 6 7 9 20"
-    [picoPhoenix]="20"
-    [picoMoonCresta]="20"
-    [picoGalagino]="20"
-    [picoDragonsLair]="20"
-    [pico1943]="20"
-    [picoSalamander]="1 5 6 7 9 20"
-    [picoDDragon]="1 5 6 7 9 20"
-    [picoContra]="1 5 6 7 9 20"
-    [picoRastan]="1 5 6 7 9 20"
-    [picoTMNT]="1 5 6 7 9 20"
-    [picoSystem16]="1 5 6 7 9 20"
-    [picoRoboCop]="1 5 6 7 9 20"
+    [picoSalamander]="1 5 6 7 9"
+    [picoDDragon]="1 5 6 7 9"
+    [picoContra]="1 5 6 7 9"
+    [picoRastan]="1 5 6 7 9"
+    [picoTMNT]="1 5 6 7 9"
+    [picoSystem16]="1 5 6 7 9"
+    [picoRoboCop]="1 5 6 7 9"
     [picoRoboCop2]="1 5 6 7 9 20"
-    [picoBubbleBobble]="1 5 6 7 9 20"
-    [picoToaplan]="1 5 6 7 9 20"
+    [picoBubbleBobble]="1 5 6 7 9"
+    [picoToaplan]="1 5 6 7 9"
     [picoCPS1]="1 5 6 7 9 20"
     [picoNamcoS1]="1 5 6 7 9 20"
     [picoNeoGeo]="1 5 6 7 9 14 20"
