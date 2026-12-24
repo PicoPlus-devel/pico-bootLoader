@@ -331,9 +331,15 @@ needs an RP2350, so it runs only on the Pico 2 versions of the handhelds.
   `/lcd.txt` on the SD card. The emulators read the same file, and change it with
   *Invert Colors* in their settings menu.
 - **Applications.** The emulators for the NES, Genesis, PC Engine, Game Boy, Master
-  System and Game Gear, Videopac, TI-99/4A and Commodore 64. The handhelds have no
-  PSRAM. The SNES emulator, *NESmite*, the arcade games and the native ports are not
-  built for them, so the menu does not list them.
+  System and Game Gear, Videopac, TI-99/4A and Commodore 64; the arcade applications
+  *Phoenix*, *Moon Cresta*, *Galagino*, *Dragon's Lair*, *1943*, *Salamander*, *Double
+  Dragon*, *Contra*, *Rastan*, *TMNT/M.I.A.*, *System 16*, *RoboCop*, *Bubble Bobble*
+  and the Toaplan games; and the shareware *Doom*. The other applications are not
+  built for the handhelds, so the menu does not list them.
+- **Flash.** The handhelds have no PSRAM, so most arcade games are copied into flash
+  the first time they are started. A handheld with a Raspberry Pi Pico 2 has 4 MB of
+  flash, too little for *Teenage Mutant Ninja Turtles*, *Golden Axe* and *Aurail*; see
+  [Arcade games on boards without PSRAM](#arcade-games-on-boards-without-psram).
 - **Sound.** Through the speaker, and on the PicoPocket Royale also through the
   headphone jack.
 - **Serial console.** The UART on GPIO 0 (TX) and GPIO 1 (RX) of the expansion
@@ -403,7 +409,7 @@ its own repository and identified by the program name embedded in its `.uf2`.
 | **Zero Wing/Hellfire/Out Zone/Truxton** (arcade: four Toaplan games) | `picoToaplan` | [pico-toaplan](https://github.com/PicoPlus-devel/pico-toaplan) | <img width="280" alt="Toaplan menu artwork" src="emu/assets/themes/0/toaplan.png" /> |
 | **CPS1** (arcade: Capcom's CPS1 board, Ghouls'n Ghosts, Final Fight, Street Fighter II and 33 more games) | `picoCPS1` | [pico-cps1](https://github.com/PicoPlus-devel/pico-cps1) | <img width="280" alt="CPS1 menu artwork" src="emu/assets/themes/0/cps1.png" /> |
 | **Namco System 1** (arcade: Galaga '88, Pac-Mania, Splatterhouse, Dragon Spirit, Shadowland and Dangerous Seed) | `picoNamcoS1` | [pico-namcos1](https://github.com/PicoPlus-devel/pico-namcos1) | <img width="280" alt="Namco System 1 menu artwork" src="emu/assets/themes/0/namcos1.png" /> |
-| **Neo Geo** (the SNK Neo Geo, as AES home console or MVS arcade system) | `picoNeoGeo` | [pico-neogeo](https://github.com/PicoPlus-devel/pico-neogeo) | <img width="280" alt="Neo Geo menu artwork" src="emu/assets/themes/0/neogeo.png" /> |
+| **Neo Geo** (the SNK Neo Geo, as AES home console, MVS arcade system or Neo Geo CD) | `picoNeoGeo` | [pico-neogeo](https://github.com/PicoPlus-devel/pico-neogeo) | <img width="280" alt="Neo Geo menu artwork" src="emu/assets/themes/0/neogeo.png" /> |
 
 The following emulators need a BIOS. `updateAll` installs all of them; see
 [BIOS files](updateAll/README.md#bios-files) in its README. To supply them
@@ -421,7 +427,8 @@ yourself, copy them to the folders given:
   both required — nothing runs without them. `994aDISK.bin` (disk controller)
   and `spchrom.bin` (speech vocabulary) are optional.
 - *Neo Geo*: the Universe BIOS, `uni-bios.rom`, in `/bios`, required. For the
-  arcade mode on the MVS hardware also `sfix.sfix` and `sm1.sm1`.
+  arcade mode on the MVS hardware also `sfix.sfix` and `sm1.sm1`. For Neo Geo CD
+  discs a Neo Geo CD BIOS, such as the Universe BIOS CD, `uni-bioscd.rom`.
 - *Commodore 64/128*: the BASIC, KERNAL and character ROMs in
   `/bios`, as `c64basic.rom`, `c64kernal.rom` and `c64chargen.rom`,
   and the 1541 drive ROM as `1541.rom`; for the C128, `c128basic.rom`,
@@ -457,7 +464,8 @@ gives the state of each board.
 [Adafruit_ColecoJam](https://github.com/cogliano/Adafruit_ColecoJam), is
 written and maintained by Dan Cogliano ([@cogliano](https://github.com/cogliano))
 outside this project. It expects everything in `/coleco/` on the SD
-card: the 8 KB ColecoVision BIOS as `COLECO.BIN`, and the games as `.ROM` files.
+card: the 8 KB ColecoVision BIOS as `COLECO.BIN` (or `COLECOJAM.BIN`, which is used
+first), and the games as `.ROM` files.
 Neither the BIOS nor any game is included; `updateAll` installs the BIOS.
 
 *NESmite* is a second emulator for the Nintendo Entertainment System, written and
@@ -467,12 +475,12 @@ Fruit Jam (HW_CONFIG 8) has been tested. For information, see the
 [NESmite repository](https://github.com/vmilea/nesmite); questions about it are for
 its author.
 
-*Doom* runs on eight boards: Adafruit Fruit Jam (HW_CONFIG 8), the Adafruit DVI +
+*Doom* runs on nine boards: Adafruit Fruit Jam (HW_CONFIG 8), the Adafruit DVI +
 MicroSD breakout combination (2), Murmulator M2 (13), Adafruit Feather RP2350
 with a TLV320DAC3100 (14), the Olimex RP2040-PICO-PC with a Pico 2 (15), the
-Waveshare RP2350-PiZero on the PCB by Liu Szuping (18), the Pico Computer 3 (17)
-and the Adafruit Fruit Jam with the Touch Deck (19). It
-ships in two variants: `doom_tiny`, the shareware
+Waveshare RP2350-PiZero on the PCB by Liu Szuping (18), the Pico Computer 3 (17),
+the Adafruit Fruit Jam with the Touch Deck (19) and, the shareware episode only, the
+PicoPocket handhelds (20). It ships in two variants: `doom_tiny`, the shareware
 episode, whose WAD the loader flashes together with the engine from a data
 image, `/roms/doom/doom1-whx-bootloader.uf2` (see
 [Auxiliary data images](#auxiliary-data-images)); and
@@ -623,15 +631,15 @@ takes a few seconds. Missing files are named on screen. It has the same *Tate
 mode* setting as Phoenix.
 
 *Salamander* is an emulation of Konami's 1986
-arcade board, which plays *Salamander* and *Lifeforce*. Like OutRun, it is built
-for eight boards: Adafruit Fruit Jam (HW_CONFIG 8), the Adafruit DVI + MicroSD
+arcade board, which plays *Salamander* and *Lifeforce*. It is built
+for nine boards: Adafruit Fruit Jam (HW_CONFIG 8), the Adafruit DVI + MicroSD
 breakout combination (2, on a Pimoroni Pico Plus 2 or a Raspberry Pi Pico 2),
 Murmulator M2 (13), Adafruit Feather RP2350 with a TLV320DAC3100 (14), the
 Olimex RP2040-PICO-PC with a Pico 2 (15), the Waveshare RP2350-PiZero on the
-PCB by Liu Szuping (18), the Pico Computer 3 (17) and the Adafruit Fruit Jam with
-the Touch Deck (19). It runs at a fixed 384 MHz, which only the **HSTX** boards
-and the Touch Deck allow. **PSRAM** is optional: on a board without it, the game
-is copied into flash the first time it is started, which takes a few seconds and
+PCB by Liu Szuping (18), the Pico Computer 3 (17), the Adafruit Fruit Jam with
+the Touch Deck (19) and the PicoPocket handhelds (20). It runs at a fixed 384 MHz,
+which only the **HSTX** boards, the Touch Deck and the handhelds allow. **PSRAM** is
+optional: on a board without it, the game is copied into flash the first time it is started, which takes a few seconds and
 uses 704 KB of flash. An application started from the loader can overwrite that
 copy, which is then made again at the next start. The games are
 copyright Konami and are not distributed with the bundle: copy MAME's
@@ -646,7 +654,7 @@ settings menu returns to it. Missing files are named on screen.
 
 *Double Dragon* is an emulation of Technos's
 arcade boards, which plays *Double Dragon* (1987) and *Double Dragon II: The
-Revenge* (1988). It is built for the same eight boards as *Salamander* and runs
+Revenge* (1988). It is built for the same nine boards as *Salamander* and runs
 at the same fixed 384 MHz, and **PSRAM** is optional: see [Arcade games on
 boards without PSRAM](#arcade-games-on-boards-without-psram). The games are
 copyright Technos Japan and are not distributed with the bundle: copy MAME's
@@ -658,7 +666,7 @@ menu returns to it. Missing files are named on screen.
 
 *Contra* is an emulation of Konami's arcade board
 for *Contra* (1987), known in Europe as *Gryzor*. It is built for the same
-eight boards as *Salamander* and runs at the same fixed 384 MHz, and **PSRAM**
+nine boards as *Salamander* and runs at the same fixed 384 MHz, and **PSRAM**
 is optional: see [Arcade games on boards without
 PSRAM](#arcade-games-on-boards-without-psram). The game is vertical; its *Tate
 mode* setting chooses between the upright picture and one for a monitor turned
@@ -669,7 +677,7 @@ versions are accepted. Missing files are named on screen.
 
 *Rastan* is an emulation of Taito's arcade board
 for *Rastan* (1987), known in Japan as *Rastan Saga*. It is built for the same
-eight boards as *Salamander* and runs at the same fixed 384 MHz, and **PSRAM**
+nine boards as *Salamander* and runs at the same fixed 384 MHz, and **PSRAM**
 is optional: see [Arcade games on boards without
 PSRAM](#arcade-games-on-boards-without-psram). The game is copyright Taito and
 is not distributed with the bundle: copy MAME's `rastan.zip` to
@@ -679,7 +687,7 @@ US and Japanese versions are accepted. Missing files are named on screen.
 *TMNT/M.I.A.* is an emulation of Konami's arcade
 board for *Teenage Mutant Ninja Turtles* and *M.I.A. - Missing in Action*
 (1989). With both games on the card, a menu at start-up offers them; *Quit
-game* in the settings menu returns to it. It is built for the same eight boards
+game* in the settings menu returns to it. It is built for the same nine boards
 as *Salamander* and runs at the same fixed 384 MHz, and **PSRAM** is optional:
 see [Arcade games on boards without
 PSRAM](#arcade-games-on-boards-without-psram). The games are copyright Konami
@@ -694,7 +702,7 @@ arcade board, which plays six of its games: *Golden Axe* (1989), *Aurail*
 (1990), *Altered Beast* (1988), *Wonder Boy III: Monster Lair* (1988),
 *Dynamite Dux* (1988) and *SDI* (1987). With more than one game on the card, a
 menu at start-up offers them; *Quit game* in the settings menu returns to it.
-It is built for the same eight boards as *Salamander* and runs at the same
+It is built for the same nine boards as *Salamander* and runs at the same
 fixed 384 MHz, and **PSRAM** is optional: see [Arcade games on boards without
 PSRAM](#arcade-games-on-boards-without-psram). The games are copyright Sega and
 are not distributed with the bundle: copy MAME's `goldnaxe.zip`, `aurail.zip`,
@@ -708,7 +716,7 @@ screen.
 
 *RoboCop* is an emulation of Data East's
 *RoboCop* (1988) arcade board, with the HuC6280 that protects the game. It is
-built for the same eight boards as *Salamander* and runs at the same fixed
+built for the same nine boards as *Salamander* and runs at the same fixed
 384 MHz, and **PSRAM** is optional: see [Arcade games on boards without
 PSRAM](#arcade-games-on-boards-without-psram). The game is copyright Data East
 and is not distributed with the bundle: copy MAME's `robocop.zip` to
@@ -718,7 +726,7 @@ HuC6280, is not. Missing files are named on screen.
 
 *RoboCop 2* is an emulation of Data East's
 *RoboCop 2* (1991) arcade board. It is built for the same eight boards as
-*Salamander* and runs at the same fixed 384 MHz, and it needs **8 MB of
+*OutRun* and runs at a fixed 384 MHz, and it needs **8 MB of
 PSRAM**, or 16 MB of flash on a board without PSRAM: see [Arcade games on
 boards without PSRAM](#arcade-games-on-boards-without-psram). In its heaviest
 scenes every other picture is drawn, so the game and its sound keep their
@@ -731,7 +739,7 @@ named on screen.
 *Bubble Bobble* and *Tokio* (1986) arcade board, with the microcontroller of
 each game. With both games on the card, a menu at the start chooses one.
 *Tokio* is a vertical game: it is shown upright, or, with the *Tate mode*
-setting, for a monitor turned on its side. It is built for the same eight
+setting, for a monitor turned on its side. It is built for the same nine
 boards as *Salamander* and runs at the same fixed 384 MHz, and **PSRAM** is
 optional: see [Arcade games on boards without
 PSRAM](#arcade-games-on-boards-without-psram). The games are copyright Taito
@@ -746,7 +754,7 @@ with four of its games: *Zero Wing*, *Hellfire*, *Out Zone* and *Truxton*
 (1988-1990). With more than one game on the card, a menu at the start chooses
 one. *Out Zone* and *Truxton* are vertical games: they are shown upright, or,
 with the *Tate mode* setting, for a monitor turned on its side. It is built for
-the same eight boards as *Salamander* and runs at the same fixed 384 MHz, and
+the same nine boards as *Salamander* and runs at the same fixed 384 MHz, and
 **PSRAM** is optional: see [Arcade games on boards without
 PSRAM](#arcade-games-on-boards-without-psram). *Zero Wing* flashes the whole
 screen red each time an enemy is destroyed, which can harm people with
@@ -782,7 +790,7 @@ Fighter Zero*, *Cadillacs and Dinosaurs*, *The Punisher*, *Slam Masters* and
 memory when the game is started for the first time, after which the board
 restarts; those that copy their graphics need 16 MB of flash. The board's picture is 384
 pixels wide; it is stretched to the full width of the screen. It is built for
-the same eight boards as *Salamander* and runs at the same fixed 384 MHz, and
+the same eight boards as *OutRun* and runs at a fixed 384 MHz, and
 it needs **PSRAM**: on a board without PSRAM the menu does not show it. The
 games are copyright Capcom and are not distributed with the bundle: copy each
 game's MAME zip to a folder named after it in capitals, such as `ffight.zip`
@@ -802,7 +810,7 @@ settings menu opens each game's own test menu. *Dragon Spirit* flashes the
 whole screen with lightning in its opening scene; this can trigger seizures in
 people with photosensitive epilepsy, so the flashes are off unless the
 *Lightning* setting turns them on. It is built for the same eight boards as
-*Salamander* and runs at the same fixed 384 MHz, and it needs **PSRAM**: on a
+*OutRun* and runs at a fixed 384 MHz, and it needs **PSRAM**: on a
 board without PSRAM the menu does not show it. The games are copyright Namco
 and are not distributed with the bundle: copy each game's MAME zip, such as
 `galaga88.zip`, to its folder, `/roms/arcade/GALAGA88`, `PACMANIA`,
@@ -812,25 +820,30 @@ accepted; the pico-namcos1 README lists them. Missing files are named on
 screen.
 
 *Neo Geo* is an emulation of the SNK Neo Geo, as the AES
-home console or the MVS arcade system. A carousel at the start lists the games
-on the card. It runs at the same fixed 384 MHz as *Salamander*, or at 504 MHz
-with its *Overclock* setting. Lighter games, such as *Metal Slug* and *Art of
-Fighting*, run at or near full speed; heavier ones, such as *Metal Slug 2* and
-*The King of Fighters '98*, drop frames in busy scenes. It is built for seven
-boards: Adafruit Fruit Jam (HW_CONFIG 8), the Adafruit DVI + MicroSD breakout
-combination (2) and the Olimex RP2040-PICO-PC (15), both with a Pimoroni Pico
-Plus 2, the Murmulator M2 (13), the Pico Computer 3 (17), the Waveshare
-RP2350-PiZero on the PCB by Liu Szuping (18, with a PSRAM chip soldered on) and
-the Adafruit Fruit Jam with the Touch Deck (19). It needs 8 MB of **PSRAM**, and
-the larger games 16 MB of flash: on a board without PSRAM the menu does not show
-it. Neither games nor BIOS files are included. `updateAll` installs the BIOS files and the pictures of the
-carousel, but not the games: copy those to `/roms/neogeo/`, in any of the
-formats the [pico-neogeo README](https://github.com/PicoPlus-devel/pico-neogeo#game-data)
-lists, among them `.neo` files and MAME zips. The first start of a game copies
-its data on the card and into flash, which takes up to a few minutes for a large
-game. The PC program
-[ngoTool](https://github.com/PicoPlus-devel/pico-neogeo#pc-converter-ngotool)
-makes the copy on the card in advance. Heavier games read graphics from the card
+home console, the MVS arcade system or the Neo Geo CD. A list at the start shows the
+games on the card, with a picture, the year, the genres and the rating of each; its
+options choose one genre, the order and the kind of picture. It runs at the same
+fixed 384 MHz as *Salamander*, or at 504 MHz with its *Overclock* setting. Lighter
+games, such as *Metal Slug* and *Art of Fighting*, run at or near full speed; heavier
+ones, such as *Metal Slug 2* and *The King of Fighters '98*, drop frames in busy
+scenes. It is built for seven boards: Adafruit Fruit Jam (HW_CONFIG 8), the Adafruit
+DVI + MicroSD breakout combination (2) and the Olimex RP2040-PICO-PC (15), both with
+a Pimoroni Pico Plus 2, the Murmulator M2 (13), the Pico Computer 3 (17), the
+Waveshare RP2350-PiZero on the PCB by Liu Szuping (18, with a PSRAM chip soldered on)
+and the Adafruit Fruit Jam with the Touch Deck (19). It needs 8 MB of **PSRAM**, and
+the larger games 16 MB of flash: on a board without PSRAM the menu does not show it.
+
+Neither games nor BIOS files are included. Copy cartridge games to `/roms/neogeo/`,
+in any of the formats the
+[pico-neogeo README](https://github.com/PicoPlus-devel/pico-neogeo#game-data) lists,
+among them `.neo` files and MAME zips, and Neo Geo CD discs to `/roms/neogeocd/`, each
+as a `.cue` sheet with its tracks. `updateAll` installs the BIOS files, and the
+pictures and game information of the list as the metadata pack *Neo Geo metadata*. The
+first start of a cartridge game copies its data on the card and into flash, which
+takes up to a few minutes for a large game. The PC program *ngoTool* makes the copy on
+the card in advance, and copies discs as well: the SD-card archive holds the Windows
+program `ngoTool.exe` in its `ngotool` folder, see
+[ngotool/README.md](ngotool/README.md). Heavier games read graphics from the card
 while they play.
 
 The ROM sets of the Arcade entries can also be installed with `updateAll`, which
@@ -1358,6 +1371,7 @@ The PicoSNES was designed around this project.
 /bios/                                     BIOS files of the emulators (from updateAll, or your own)
 /updateAll/                                ROM set, BIOS and game data installer, run on a computer (optional)
 /ld2pico/                                  Dragon's Lair laserdisc converter, run on a computer (optional)
+/ngotool/                                  Neo Geo converter, run on a computer (optional)
 ```
 
 Applications live in a subfolder named after the board's `HW_CONFIG` number, so
@@ -1860,20 +1874,14 @@ sorts above its release tag, so it is the one built until the next release (see
 interactively for a branch instead, and `-m` builds each repository's default
 branch; neither stamps a version.
 
-> **`pico_shared` is taken from `main`, not from the revision the tag pins.** Tag
-> mode builds each emulator's tagged source against `pico_shared` `main`; every
-> other submodule stays at the revision the tag pins, and `emu/versions.txt`
-> records both refs. The reason is historical: `bld.sh` only learned `-b`
-> (`BUILD_FOR_BOOTLOADER`) in `pico_shared` `f2c8be9`, and the emulator release
-> tags of the time predated it — their pinned `pico_shared` rejected `-b`
-> outright, so no bootloader-format `.uf2` could be produced from it. That
-> reason no longer applies, but the substitution still matters: in the v0.7.2
-> bundle 1943 pins `82ac5d8`, which is `main`, while Galagino and OutRun pin
-> `9d81d14`, Phoenix and Moon Cresta `ce03f96`, Dragon's Lair `929281d` and the
-> other emulators the older `6e65df4`, and are built against `82ac5d8` all the
-> same.
-> `emu/versions.txt` records `main`, the revision every emulator was actually
-> built against.
+Every submodule stays at the revision the tag or the branch pins, `pico_shared`
+included, so a change in `pico_shared` reaches the archive with the next tag of each
+emulator. Only `-B` can build against a branch of `pico_shared` instead, which it asks
+for. `emu/versions.txt` records the `pico_shared` revision each emulator was built
+against, and the end of a run lists the emulators whose revision is behind its `main`.
+An emulator is reported as `FAIL` when its `pico_shared` is too old for the current
+Pico SDK, or divides the flash between the loader and the application differently from
+this loader.
 
 The native ports, *ColecoVision* and *NESmite* are the exception to all of the above.
 [pico-doom](https://github.com/PicoPlus-devel/pico-doom),
@@ -1884,7 +1892,7 @@ The native ports, *ColecoVision* and *NESmite* are the exception to all of the a
 `pico_shared`, so there is no `SWVERSION` to stamp, and all five build through
 their own per-board `<board>-build-forbootloader.sh` scripts rather than
 `bld.sh`. Each targets only the boards it has a script for — *Doom* 2, 8, 13, 14,
-15, 17, 18 and 19, *Duke Nukem 3D* 2, 8, 13, 15, 17, 18 and 19, *Quake II* and *Diablo*
+15, 17, 18 and 19, the shareware variant also 20, *Duke Nukem 3D* 2, 8, 13, 15, 17, 18 and 19, *Quake II* and *Diablo*
 2, 8, 13, 15, 17, 18 and 19, *ColecoVision* 8 — and is reported as `SKIP` for every other configuration. The
 *ColecoVision* build downloads its own dependencies, so it needs network access.
 [NESmite](https://github.com/vmilea/nesmite) has no `pico_shared` and no per-board
@@ -1942,8 +1950,9 @@ containing an empty `.uf2`, so a half-finished build cannot ship. It requires
 `-r <tag>` records the release in the archive as `emu/release.txt`, which is what
 `updateAll` compares with the newest release. Besides `emu/`, the archive holds
 `updateAll/`, with `updateAll.exe` built by
-`-z` (mingw-w64), and `ld2pico/`, with the `ld2pico.exe` that `-z` downloads
-with `curl` from the pico-dragonslair release it bundled. Doom's WAD data image
+`-z` (mingw-w64), and `ld2pico/` and `ngotool/`, with the `ld2pico.exe` and
+`ngoTool.exe` that `-z` downloads with `curl` from the pico-dragonslair and
+pico-neogeo releases it bundled. Doom's WAD data image
 is not packed, although `build_emulators.sh` still installs it in
 `emu/<HW_CONFIG>/` for a card copied straight from the tree; on a card made
 from the archive, `updateAll` installs it in `/roms/doom/`.

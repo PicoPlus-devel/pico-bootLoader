@@ -130,11 +130,13 @@
 #
 # picoNeoGeo needs PSRAM and HSTX or the Touch Deck's LCD, so it is built for
 # HW_CONFIG 2, 8, 13, 15, 17, 18 and 19 only, and the loader hides it on a board
-# without PSRAM: the SNK Neo Geo as AES console or MVS arcade system, its games
-# chosen at start in a carousel. Games and BIOS are copyright SNK and others:
-# the games go in /roms/neogeo (Darksoft, MiSTer, .neo or MAME sets) and the
-# BIOS, uni-bios.rom, in /bios; updateAll installs the BIOS and the pictures of
-# the carousel, not the games.
+# without PSRAM: the SNK Neo Geo as AES console, MVS arcade system or Neo Geo
+# CD, its games chosen at start from a list. Games and BIOS are copyright SNK
+# and others: cartridge games go in /roms/neogeo (Darksoft, MiSTer, .neo or MAME
+# sets), Neo Geo CD discs in /roms/neogeocd (.cue sheets with their tracks), and
+# the BIOS files, uni-bios.rom and for discs uni-bioscd.rom, in /bios; updateAll
+# installs the BIOS files, and the pictures of the list as a metadata pack, not
+# the games.
 pico1943;1943;1943/1943 Kai
 picoBubbleBobble;bublbobl;Bubble Bobble/Tokio
 picoContra;contra;Contra
