@@ -10,11 +10,14 @@ its size, and the SHA-256 that GitHub gives for it. The entry pins that release,
 so a newer metadata zip only reaches updateAll when this is run again.
 
 Without --config it prints the list; with it, it replaces the list in that file,
-or adds it before "bios", and keeps the rest of the file as it is.
+or adds it before "bios", and keeps the rest of the file as it is. With --only as
+well, only the entries of those systems are replaced, or added at the end:
+
+    tools/metadata_packs.py --config updateAll/updateAll.json --only NEOGEO
 
 --check DIR compares the zips in DIR, such as the upload folder of the build
 server, with the releases, and checks what updateAll asks of a pack: every file
-under Metadata/<system>/, with a safe ASCII name. Nothing is written then.
+under the folder of its entry, with a safe ASCII name. Nothing is written then.
 
 GITHUB_TOKEN, when set, is sent with the requests to GitHub's API, which otherwise
 allows 60 an hour.
@@ -29,7 +32,9 @@ import urllib.request
 import zipfile
 
 OWNER = "PicoPlus-devel"
-# The folder on the card, the emulator's repository, its zip, and the name in updateAll.
+# The system, the emulator's repository, its zip, and the name in updateAll. The folder on
+# the card is /Metadata/<system>, unless a fifth field names it: the zip of the Neo Geo
+# fills two folders there, neogeo and neogeocd.
 SYSTEMS = [
     ("GB", "pico-peanutGB", "GBMetadata.zip", "Game Boy metadata"),
     ("MD", "pico-genesisPlus", "GenesisPlusMetadata.zip", "Genesis metadata"),
@@ -38,6 +43,7 @@ SYSTEMS = [
     ("PCE", "pico-pcePlus", "PCEMetadata.zip", "PC Engine metadata"),
     ("SMS", "pico-smsplus", "SMSPlusMetadata.zip", "Master System metadata"),
     ("SNES", "pico-snesPlus", "SNESMetadata.zip", "SNES metadata"),
+    ("NEOGEO", "pico-neogeo", "NeoGeoMetadata.zip", "Neo Geo metadata", "/Metadata"),
 ]
 
 
@@ -51,7 +57,7 @@ def api(path):
         return json.load(r)
 
 
-def entry(system, repo, asset, name):
+def entry(system, repo, asset, name, folder=None):
     """The entry for the newest release of repo that holds asset."""
     for rel in api(f"repos/{OWNER}/{repo}/releases?per_page=30"):
         if rel.get("draft") or rel.get("prerelease"):
@@ -65,7 +71,7 @@ def entry(system, repo, asset, name):
             return {"id": f"metadata_{system.lower()}", "name": name,
                     "set": f"box art and game information, {repo} {rel['tag_name']}",
                     "url": a["browser_download_url"], "size": a["size"],
-                    "sha256": digest[7:], "folder": f"/Metadata/{system}"}
+                    "sha256": digest[7:], "folder": folder or f"/Metadata/{system}"}
     sys.exit(f"{repo}: no release holds {asset}")
 
 
@@ -139,8 +145,9 @@ def main():
     ap.add_argument("--only", default="", help="these systems only, separated with commas")
     a = ap.parse_args()
     only = {s.strip().upper() for s in a.only.split(",") if s.strip()}
-    if a.config and only:
-        ap.error("--config writes the whole list, so not with --only")
+    unknown = only - {s[0] for s in SYSTEMS}
+    if unknown:
+        ap.error(f"unknown system: {', '.join(sorted(unknown))}")
     packs = [entry(*s) for s in SYSTEMS if not only or s[0] in only]
     if a.check:
         problems = 0
@@ -150,8 +157,15 @@ def main():
             print(msg)
         sys.exit(1 if problems else 0)
     if a.config:
+        made = packs
+        if only:  # the other entries stay as they are
+            with open(a.config, encoding="utf-8") as f:
+                packs = json.load(f).get("packs", [])
+            for e in made:
+                at = next((i for i, p in enumerate(packs) if p["id"] == e["id"]), len(packs))
+                packs[at:at + 1] = [e]
         write_packs(a.config, packs)
-        for p in packs:
+        for p in made:
             print(f"{p['id']:14} {p['url']}  {p['size']} bytes")
     else:
         print(json.dumps({"packs": packs}, indent=2))

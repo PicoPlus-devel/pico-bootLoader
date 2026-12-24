@@ -167,11 +167,8 @@ The pico-galagino sets are those of the 47 games it plays from GalaginoPlus, all
 | `quake2` | *Quake II* | `pico-quake2_demo_sdcard.zip` from the [pico-quake2](https://github.com/PicoPlus-devel/pico-quake2/releases) release: `pak0.pak` and the player models of the Quake II demo, and its licence | `/roms/quake2` |
 | `diablo` | *Diablo* (`pico-lutionX`) | `pico-lutionX_sdcard.zip` from the [pico-lutionX](https://github.com/PicoPlus-devel/pico-lutionX/releases) release: the assets of the DevilutionX engine (fonts, interface and level data) and their licences | `/roms/devilutionx` |
 | `diablo_spawn` | *Diablo* (`pico-lutionX`) | `spawn.mpq`, the shareware data of Diablo, from the download of the [DevilutionX](https://github.com/diasurgical/devilutionx-assets/releases) project | `/roms/devilutionx` |
-| `neogeo_pictures` | Neo Geo (`picoNeoGeo`) | `NeoGeoMetadata.zip` from the [pico-neogeo](https://github.com/PicoPlus-devel/pico-neogeo/releases) release: the pictures of 306 sets that the carousel of the game list shows | `/metadata/neogeo/images/128` |
 
-Apart from the Neo Geo pictures, these are the shareware and demo releases their publishers made freely available. Each is installed with its licence where it has one, and is downloaded from the address in its entry, not from a database. The Quake II demo is a download of about 35 MB, the Diablo shareware about 25 MB. The `diablo` entry is not game data of a publisher but the assets of the DevilutionX engine, which are under open licences; *Diablo* needs them together with `spawn.mpq`.
-
-The Neo Geo pictures are the title screens of the games, made by the pico-neogeo project; without them the game list of picoNeoGeo shows the titles only. A picture of the same name is replaced when it differs, which includes a picture picked with pico-neogeo's ngoTool; ngoTool's own *Standard pictures* keeps those.
+These are the shareware and demo releases their publishers made freely available. Each is installed with its licence where it has one, and is downloaded from the address in its entry, not from a database. The Quake II demo is a download of about 35 MB, the Diablo shareware about 25 MB. The `diablo` entry is not game data of a publisher but the assets of the DevilutionX engine, which are under open licences; *Diablo* needs them together with `spawn.mpq`.
 
 The *Doom!* data file is flashed by the loader together with the game; `/roms/doom` is the first place it looks for it. *Doom Full!* (`doom_tiny_full`) needs a registered or Ultimate DOOM WAD instead, which updateAll does not install; see the pico-bootLoader README. Likewise, the full game of *Diablo*, `DIABDAT.MPQ`, is not installed; copied into `/roms/devilutionx` next to the assets, it is used instead of `spawn.mpq`.
 
@@ -213,8 +210,11 @@ The files are installed under the names the applications look for. The Videopac,
 | `metadata_pce` | PC Engine | `PCEMetadata.zip` from the [pico-pcePlus](https://github.com/PicoPlus-devel/pico-pcePlus/releases/tag/v0.10) release v0.10, 34 MB, 1,327 files | `/Metadata/PCE` |
 | `metadata_sms` | Master System and Game Gear | `SMSPlusMetadata.zip` from the [pico-smsplus](https://github.com/PicoPlus-devel/pico-smsplus/releases/tag/v0.35.1) release v0.35.1, 85 MB, 5,406 files | `/Metadata/SMS` |
 | `metadata_snes` | SNES | `SNESMetadata.zip` from the [pico-snesPlus](https://github.com/PicoPlus-devel/pico-snesPlus/releases/tag/v0.12) release v0.12, 64 MB, 9,739 files | `/Metadata/SNES` |
+| `metadata_neogeo` | Neo Geo and Neo Geo CD | `NeoGeoMetadata.zip` from the [pico-neogeo](https://github.com/PicoPlus-devel/pico-neogeo/releases/tag/v0.2) release v0.2, 13 MB, 1,203 files | `/Metadata`, in `neogeo` and `neogeocd` |
 
-The packs hold the box art and game information that the file browsers of the emulators show when **START** is pressed, and the box art of the screensaver; see the pico-bootLoader README. Each pack is the metadata zip that an emulator attaches to its releases, downloaded from the release that its entry names. The Neo Geo pictures are game data, see [Game data](#game-data).
+The packs hold the box art and game information that the file browsers of the emulators show when **START** is pressed, and the box art of the screensaver; see the pico-bootLoader README. Each pack is the metadata zip that an emulator attaches to its releases, downloaded from the release that its entry names. The Neo Geo pack is shown by the game list of picoNeoGeo itself: title screens, in-game pictures, box art and the game information; without it, the list shows the titles only.
+
+Pictures picked with pico-neogeo's ngoTool are replaced when the Neo Geo pack is installed, and are left alone after that, until a newer pack is installed. ngoTool's own *Install carousel pictures* keeps them.
 
 A pack is installed as a whole, like the SD-card archive: its files are found in the zip itself, and the pack writes nowhere but in its folder. A zip that holds a file outside that folder, or a name that could lead outside the card, is rejected as a whole. Files with the correct size and CRC32 are left as they are, others are replaced, and files that are not part of the pack, such as box art of your own under another name, are not changed. A download, and a zip of that name already in the zip folder, must have the size and the SHA-256 that the entry gives; a zip in the zip folder that does not is downloaded again. `pack.txt` in the folder of the pack, for example `/Metadata/GB/pack.txt`, names the zip that was installed and its SHA-256, and is written last, once the whole pack was installed. A pack whose `pack.txt` names the zip and the SHA-256 of the configuration is up to date, and is not downloaded again. The zips keep their names from one release of an emulator to the next, so a newer one is told apart by its SHA-256. To install a pack again, delete its `pack.txt`.
 
@@ -514,10 +514,11 @@ The entries are not written by hand. `tools/metadata_packs.py` takes, for each e
 
 ```sh
 python3 tools/metadata_packs.py --config updateAll/updateAll.json
+python3 tools/metadata_packs.py --config updateAll/updateAll.json --only NEOGEO
 python3 tools/metadata_packs.py --check <folder with the zips>
 ```
 
-An entry names one release, so a newer metadata zip reaches updateAll only when the script is run again after that release. `--check` compares the zips in a folder, such as the upload folder of the build server, with the releases, and checks that every file of a zip lies in its folder on the card, with a name that updateAll accepts.
+An entry names one release, so a newer metadata zip reaches updateAll only when the script is run again after that release. With `--only`, the entries of the other emulators stay as they are. `--check` compares the zips in a folder, such as the upload folder of the build server, with the releases, and checks that every file of a zip lies in its folder on the card, with a name that updateAll accepts.
 
 ## Building the Windows program
 
