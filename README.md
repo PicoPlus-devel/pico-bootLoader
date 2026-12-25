@@ -132,9 +132,10 @@ they are **not** emulated.
    **START** is pressed, and the screensaver shows box art.
 5. **Run it.** Insert the card and power on the board. The menu appears.
 
-The Releases page provides four kinds of download: the per-board bootloader
+The Releases page provides five kinds of download: the per-board bootloader
 `.uf2` binaries, the `pico-bootLoader_sdcard.zip` SD-card archive, the
-standalone `updateAll-<version>.exe` and the gerber files of the
+standalone `updateAll-<version>.exe`, the Neo Geo converter `ngoTool.exe`, which
+the archive holds as well, and the gerber files of the
 [custom PCBs](#custom-pcbs).
 
 Release tags say which of the two changed:

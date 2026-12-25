@@ -73,6 +73,30 @@ jobs:
                 GITHUB_TOKEN: ${{ github.token }}
             run: python3 .github/scripts/updateall_version.py "$TAG"
 
+          # ngoTool.exe, the Neo Geo converter, is not built here: it is the asset of the
+          # pico-neogeo release that emu/versions.txt names, so the release holds the same
+          # program as the SD-card archive. A bootloader-only <tag>_bl has no release of
+          # its own, so its program comes from <tag>. Downloaded before the long build, so
+          # that a failure stops the release early, and into ngotool/build/, as
+          # buildAll.sh deletes releases/.
+          - name: Download ngoTool.exe, to attach it
+            if: steps.ver.outputs.tag != ''
+            run: |
+                 ref="$(awk -F';' '$1 == "picoNeoGeo" { print $3 }' emu/versions.txt)"
+                 if [ -z "$ref" ]; then
+                      echo "::error::emu/versions.txt has no picoNeoGeo line, which names the release that holds ngoTool.exe"
+                      exit 1
+                 fi
+                 url="https://github.com/${{ github.repository_owner }}/pico-neogeo/releases/download/${ref%_bl}/ngoTool.exe"
+                 out=ngotool/build/ngoTool.exe
+                 mkdir -p ngotool/build
+                 if ! curl -fsSL --retry 3 -o "$out" "$url" || [ "$(head -c 2 "$out")" != "MZ" ]; then
+                      echo "::error::downloading ngoTool.exe failed ($url)"
+                      exit 1
+                 fi
+                 echo "Downloaded $url"
+                 ls -l "$out"
+
           - name: Stamp the tag into CMakeLists.txt and pico_shared/menu.h
             if: steps.ver.outputs.tag != ''
             env:
@@ -180,6 +204,7 @@ jobs:
               files: |
                 releases/pico-bootLoader_*.uf2
                 releases/updateAll-*.exe
+                ngotool/build/ngoTool.exe
                 pico_shared/PCB/pico_nesPCB_v2.6.zip
                 pico_shared/PCB/pico_nesPCB_v2.8_SNES_PORTS.zip
                 pico_shared/PCB/Gerber_PicoNES_Mini_PCB_v2.0.zip

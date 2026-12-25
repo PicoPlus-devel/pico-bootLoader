@@ -1,6 +1,6 @@
 # Releasing
 
-Maintainer checklist for publishing pico-bootLoader. Four artifacts ship, and
+Maintainer checklist for publishing pico-bootLoader. Five artifacts ship, and
 they have different lifecycles:
 
 | Artifact | Built by | How it gets onto the release |
@@ -8,6 +8,7 @@ they have different lifecycles:
 | `pico-bootLoader_<board>_arm[_piousb].uf2` (14 files) | CI, on the self-hosted runner | attached automatically by the workflow |
 | `pico-bootLoader_sdcard.zip` | **locally**, by `build_emulators.sh -c all -z` | `gh release upload`, by hand |
 | `updateAll-<version>.exe` | CI, on the self-hosted runner | attached automatically by the workflow, to every release |
+| `ngoTool.exe` | nobody here — the asset of the pico-neogeo release that `emu/versions.txt` names | downloaded and attached automatically by the workflow, to every release |
 | PCB gerbers (4 zips: PicoNES v2.6, PicoNES v2.8, Mini v2.0, Micro v1.2) | nobody — vendored in the `pico_shared` submodule | attached automatically by the workflow |
 
 The archive is not built in CI because it needs every application's toolchain and
@@ -252,6 +253,11 @@ gh release view v0.2.1
 - `updateAll-<version>.exe` present, with the version in `updateAll/win/VERSION`.
   The log of the workflow's check says whether that version is new or attached
   again. The window title of the program shows that version.
+- `ngoTool.exe` present. The workflow takes it from the pico-neogeo release in the
+  `picoNeoGeo` line of `emu/versions.txt`, so that it is the same program as in the
+  archive, and stops before the build when it cannot download it. The committed
+  `emu/versions.txt` therefore has to be on the released commit, as in Scenario B,
+  step 2.
 - **4 PCB gerber assets** — `pico_nesPCB_v2.6.zip`,
   `pico_nesPCB_v2.8_SNES_PORTS.zip`, `Gerber_PicoNES_Mini_PCB_v2.0.zip` and
   `Gerber_PicoNES_Micro_v1.2.zip`,
