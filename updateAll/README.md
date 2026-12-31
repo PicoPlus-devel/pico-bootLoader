@@ -58,11 +58,27 @@ Three equivalent implementations are provided: `updateAll.exe`, a Windows progra
 | `vanvan` | pico-galagino | `vanvan.zip` | `/roms/arcade/VANVANCAR` |
 | `vanguard` | pico-galagino | `vanguard.zip` | `/roms/arcade/VANGUARD` |
 | `xevious` | pico-galagino | `xevious.zip` | `/roms/arcade/XEVIOUS` |
+| `gberet` | pico-galagino | `gberet.zip` | `/roms/arcade/GREENBERET` |
+| `hyperspt` | pico-galagino | `hyperspt.zip` | `/roms/arcade/HYPERSPORTS` |
+| `jailbrek` | pico-galagino | `jailbrek.zip` | `/roms/arcade/JAILBREAK` |
+| `pingpong` | pico-galagino | `pingpong.zip` | `/roms/arcade/PINGPONG` |
+| `mikie` | pico-galagino | `mikie.zip` | `/roms/arcade/MIKIE` |
+| `mrgoemon` | pico-galagino | `mrgoemon.zip` | `/roms/arcade/MRGOEMON` |
+| `roadf` | pico-galagino | `roadf.zip` | `/roms/arcade/ROADFIGHTER` |
+| `shaolins` | pico-galagino | `kicker.zip` (merged), or `shaolins.zip` | `/roms/arcade/SHAOLINSROAD` |
+| `sbasketb` | pico-galagino | `sbasketb.zip` | `/roms/arcade/SUPERBASKETBALL` |
+| `tp84` | pico-galagino | `tp84.zip` | `/roms/arcade/TIMEPILOT84` |
+| `trackfld` | pico-galagino | `trackfld.zip` | `/roms/arcade/TRACKANDFIELD` |
+| `yiear` | pico-galagino | `yiear.zip` | `/roms/arcade/YIEARKUNGFU` |
 | `dlair` | pico-dragonslair | `dlair.zip` (revision F2) | `/roms/arcade/DLAIR` |
 | `1943` | pico-1943 | `1943.zip` (merged), or `1943u.zip` with `1943.zip` | `/roms/arcade/1943` |
 | `1943kai` | pico-1943 | `1943kai.zip` | `/roms/arcade/1943KAI` |
 | `salamand` | pico-salamander | `salamand.zip` (version D) | `/roms/arcade/SALAMAND` |
 | `lifefrce` | pico-salamander | `salamand.zip` (merged), or `lifefrce.zip` with `salamand.zip` | `/roms/arcade/LIFEFRCE` |
+| `nemesis` | pico-salamander | `nemesis.zip` | `/roms/arcade/NEMESIS` |
+| `gradius` | pico-salamander | `nemesis.zip` (merged), or `gradius.zip` with `nemesis.zip` | `/roms/arcade/GRADIUS` |
+| `twinbee` | pico-salamander | `twinbee.zip` | `/roms/arcade/TWINBEE` |
+| `gwarrior` | pico-salamander | `gwarrior.zip` | `/roms/arcade/GWARRIOR` |
 | `ddragon` | pico-ddragon | `ddragon.zip` (World set 1) | `/roms/arcade/DDRAGON` |
 | `ddragon2` | pico-ddragon | `ddragon2.zip` (World) | `/roms/arcade/DDRAGON2` |
 | `contra` | pico-contra | `contra.zip` (US / Asia set 1) | `/roms/arcade/CONTRA` |
@@ -132,7 +148,7 @@ pico-galagino plays the Midway Pac-Man, MAME's `pacman`, a clone of `puckman`. A
 
 pico-1943 plays four versions of 1943; updateAll installs the US one, MAME's `1943u` (revision C), a clone of `1943`. A merged `1943.zip`, which the download database provides, holds all of its files; with a split set, have `1943u.zip` and `1943.zip` in the zip folder together. pico-1943's table of sets, `c1943/c1943_sets.c`, is the source of the two entries: `tools/mkupdateall.py` in pico-1943 writes them into `updateAll.json`.
 
-pico-salamander plays Salamander and Lifeforce; updateAll installs Salamander version D, MAME's `salamand`, and Lifeforce US, MAME's `lifefrce`, a clone of `salamand`. A merged `salamand.zip`, which the download database provides, holds both games; with a split set, have `lifefrce.zip` and `salamand.zip` in the zip folder together. pico-salamander's table of sets, `salamand/sal_sets.c`, is the source of the two entries: `tools/mkupdateall.py` in pico-salamander writes them into `updateAll.json`.
+pico-salamander plays Salamander and Lifeforce, and from its v1.0 on Nemesis, Gradius, TwinBee, Galactic Warriors and Black Panther; updateAll installs Salamander version D, MAME's `salamand`, Lifeforce US, MAME's `lifefrce`, a clone of `salamand`, and the ROM versions of Nemesis (`nemesis`), Gradius (`gradius`, a clone of `nemesis`), TwinBee (`twinbee`) and Galactic Warriors (`gwarrior`). A merged `salamand.zip`, which the download database provides, holds Salamander and Lifeforce, and a merged `nemesis.zip` Nemesis and Gradius; with a split set, have `lifefrce.zip` and `salamand.zip`, or `gradius.zip` and `nemesis.zip`, in the zip folder together. Black Panther (`blkpnthr`) is not in the list, because the download database does not provide it. pico-salamander's table of sets, `salamand/sal_sets.c`, is the source of the six entries: `tools/mkupdateall.py` in pico-salamander writes them into `updateAll.json`.
 
 pico-ddragon plays Double Dragon and Double Dragon II; updateAll installs the World version of each, MAME's `ddragon` and `ddragon2`, both parent sets. pico-ddragon's table of sets, `ddragon/dd_sets.c`, is the source of the two entries: `tools/mkupdateall.py` in pico-ddragon writes them into `updateAll.json`.
 
@@ -156,7 +172,7 @@ pico-cps1 plays 36 of Capcom's CPS1 games; updateAll installs the first version 
 
 pico-namcos1 plays six games of Namco's System 1 board; updateAll installs the first version of each, MAME's parent set, from the game's own zip: Galaga '88 (World, `galaga88`), Pac-Mania (World, `pacmania`), Splatterhouse (World, SH3, `splatter`), Dragon Spirit (DS3, `dspirit`), Shadowland (YD3, `shadowld`) and Dangerous Seed (Japan, `dangseed`). pico-namcos1's generated table of sets, `namcos1/ns1_gen.h`, is the source of the six entries: `tools/mkupdateall.py` in pico-namcos1 writes them into `updateAll.json`.
 
-The pico-galagino sets are those of the 47 games it plays from GalaginoPlus, all of them from its v0.2 on. Its table of sets, `galagino/gal_games.c`, is the source of these entries: `tools/mkupdateall.py` in pico-galagino writes them into `updateAll.json`.
+The pico-galagino sets are those of the 59 games it plays: 47 from GalaginoPlus, all of them from its v0.2 on, and from its v1.0 on twelve Konami games by SolverTwins, from Green Beret to Yie Ar Kung-Fu. Its table of sets, `galagino/gal_games.c`, is the source of these entries: `tools/mkupdateall.py` in pico-galagino writes them into `updateAll.json`.
 
 ## Game data
 

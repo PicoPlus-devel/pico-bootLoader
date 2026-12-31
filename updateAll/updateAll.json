@@ -1092,6 +1092,277 @@
       ]
     },
     {
+      "id": "gberet",
+      "name": "Green Beret",
+      "set": "MAME gberet",
+      "zips": ["gberet.zip"],
+      "destination": "/roms/arcade/GREENBERET",
+      "files": [
+        { "name": "577l03.10c", "size": 16384, "crc": "ae29e4ff" },
+        { "name": "577l02.8c",  "size": 16384, "crc": "240836a5" },
+        { "name": "577l01.7c",  "size": 16384, "crc": "41fa3e1f" },
+        { "name": "577l07.3f",  "size": 16384, "crc": "4da7bd1b" },
+        { "name": "577l06.5e",  "size": 16384, "crc": "0f1cb0ca" },
+        { "name": "577l05.4e",  "size": 16384, "crc": "523a8b66" },
+        { "name": "577l08.4f",  "size": 16384, "crc": "883933a4" },
+        { "name": "577l04.3e",  "size": 16384, "crc": "ccecda4c" },
+        { "name": "577h09.2f",  "size": 32,    "crc": "c15e7c80" },
+        { "name": "577h11.6f",  "size": 256,   "crc": "2a1a992b" },
+        { "name": "577h10.5f",  "size": 256,   "crc": "e9de1e53" }
+      ]
+    },
+    {
+      "id": "hyperspt",
+      "name": "Hyper Sports",
+      "set": "MAME hyperspt",
+      "zips": ["hyperspt.zip"],
+      "destination": "/roms/arcade/HYPERSPORTS",
+      "files": [
+        { "name": "c01",         "size": 8192, "crc": "0c720eeb" },
+        { "name": "c02",         "size": 8192, "crc": "560258e0" },
+        { "name": "c03",         "size": 8192, "crc": "9b01c7e6" },
+        { "name": "c04",         "size": 8192, "crc": "10d7e9a2" },
+        { "name": "c05",         "size": 8192, "crc": "b105a8cd" },
+        { "name": "c06",         "size": 8192, "crc": "1a34a849" },
+        { "name": "c10",         "size": 8192, "crc": "3dc1a6ff" },
+        { "name": "c09",         "size": 8192, "crc": "9b525c3e" },
+        { "name": "c14",         "size": 8192, "crc": "c72d63be" },
+        { "name": "c13",         "size": 8192, "crc": "76565608" },
+        { "name": "c12",         "size": 8192, "crc": "74d2cc69" },
+        { "name": "c11",         "size": 8192, "crc": "66cbcb4d" },
+        { "name": "c18",         "size": 8192, "crc": "ed25e669" },
+        { "name": "c17",         "size": 8192, "crc": "b145b39f" },
+        { "name": "c16",         "size": 8192, "crc": "d7ff9f2b" },
+        { "name": "c15",         "size": 8192, "crc": "f3d454e6" },
+        { "name": "c26",         "size": 8192, "crc": "a6897eac" },
+        { "name": "c24",         "size": 8192, "crc": "5fb230c0" },
+        { "name": "c22",         "size": 8192, "crc": "ed9271a0" },
+        { "name": "c20",         "size": 8192, "crc": "183f4324" },
+        { "name": "c03_c27.bin", "size": 32,   "crc": "bc8a5956" },
+        { "name": "j12_c28.bin", "size": 256,  "crc": "2c891d59" },
+        { "name": "a09_c29.bin", "size": 256,  "crc": "811a3f3f" },
+        { "name": "c08",         "size": 8192, "crc": "e8f8ea78" }
+      ]
+    },
+    {
+      "id": "jailbrek",
+      "name": "Jail Break",
+      "set": "MAME jailbrek",
+      "zips": ["jailbrek.zip"],
+      "destination": "/roms/arcade/JAILBREAK",
+      "files": [
+        { "name": "507p03.11d", "size": 16384, "crc": "a0b88dfd" },
+        { "name": "507p02.9d",  "size": 16384, "crc": "444b7d8e" },
+        { "name": "507l08.4f",  "size": 16384, "crc": "e3b7a226" },
+        { "name": "507j09.5f",  "size": 16384, "crc": "504f0912" },
+        { "name": "507j04.3e",  "size": 16384, "crc": "0d269524" },
+        { "name": "507j05.4e",  "size": 16384, "crc": "27d4f6f4" },
+        { "name": "507j06.5e",  "size": 16384, "crc": "717485cb" },
+        { "name": "507j07.3f",  "size": 16384, "crc": "e933086f" },
+        { "name": "507j10.1f",  "size": 32,    "crc": "f1909605" },
+        { "name": "507j11.2f",  "size": 32,    "crc": "f70bb122" },
+        { "name": "507j13.7f",  "size": 256,   "crc": "d4fe5c97" },
+        { "name": "507j12.6f",  "size": 256,   "crc": "0266c7db" },
+        { "name": "507l01.8c",  "size": 16384, "crc": "0c8a3605" }
+      ]
+    },
+    {
+      "id": "pingpong",
+      "name": "Konami's Ping-Pong",
+      "set": "MAME pingpong",
+      "zips": ["pingpong.zip"],
+      "destination": "/roms/arcade/PINGPONG",
+      "files": [
+        { "name": "555_e04.7a",  "size": 16384, "crc": "18552f8f" },
+        { "name": "555_e03.6a",  "size": 16384, "crc": "ae5f01e8" },
+        { "name": "555_e01.7h",  "size": 8192,  "crc": "d1d6f090" },
+        { "name": "555_e02.12c", "size": 8192,  "crc": "33c687e0" },
+        { "name": "555e06.3j",   "size": 32,    "crc": "3e04f06e" },
+        { "name": "555e05.5h",   "size": 256,   "crc": "8456046a" },
+        { "name": "555e07.11j",  "size": 256,   "crc": "09d96b08" }
+      ]
+    },
+    {
+      "id": "mikie",
+      "name": "Mikie",
+      "set": "MAME mikie",
+      "zips": ["mikie.zip"],
+      "destination": "/roms/arcade/MIKIE",
+      "files": [
+        { "name": "n14.11c", "size": 8192,  "crc": "f698e6dd" },
+        { "name": "o13.12a", "size": 16384, "crc": "826e7035" },
+        { "name": "o17.12d", "size": 16384, "crc": "161c25c8" },
+        { "name": "n10.6e",  "size": 8192,  "crc": "2cf9d670" },
+        { "name": "o11.8i",  "size": 16384, "crc": "3c82aaf3" },
+        { "name": "001.f1",  "size": 16384, "crc": "a2ba0df5" },
+        { "name": "003.f3",  "size": 16384, "crc": "9775ab32" },
+        { "name": "005.h1",  "size": 16384, "crc": "ba44aeef" },
+        { "name": "007.h3",  "size": 16384, "crc": "31afc153" },
+        { "name": "d19.1i",  "size": 256,   "crc": "8b83e7cf" },
+        { "name": "d21.3i",  "size": 256,   "crc": "3556304a" },
+        { "name": "d20.2i",  "size": 256,   "crc": "676a0669" },
+        { "name": "d22.12h", "size": 256,   "crc": "872be05c" },
+        { "name": "d18.f9",  "size": 256,   "crc": "7396b374" }
+      ]
+    },
+    {
+      "id": "mrgoemon",
+      "name": "Mr. Goemon",
+      "set": "MAME mrgoemon",
+      "zips": ["mrgoemon.zip"],
+      "destination": "/roms/arcade/MRGOEMON",
+      "files": [
+        { "name": "621d01.10c", "size": 32768, "crc": "b2219c56" },
+        { "name": "621d02.12c", "size": 32768, "crc": "c3337a97" },
+        { "name": "621a05.6d",  "size": 16384, "crc": "f0a6dfc5" },
+        { "name": "621d03.4d",  "size": 32768, "crc": "66f2b973" },
+        { "name": "621d04.5d",  "size": 32768, "crc": "47df6301" },
+        { "name": "621a06.5f",  "size": 32,    "crc": "7c90de5f" },
+        { "name": "621a08.7f",  "size": 256,   "crc": "2fb244dd" },
+        { "name": "621a07.6f",  "size": 256,   "crc": "3980acdc" }
+      ]
+    },
+    {
+      "id": "roadf",
+      "name": "Road Fighter",
+      "set": "MAME roadf (set 1)",
+      "zips": ["roadf.zip"],
+      "destination": "/roms/arcade/ROADFIGHTER",
+      "files": [
+        { "name": "g05_g01.bin", "size": 8192,  "crc": "e2492a06" },
+        { "name": "g07_f02.bin", "size": 8192,  "crc": "0bf75165" },
+        { "name": "g09_g03.bin", "size": 8192,  "crc": "dde401f8" },
+        { "name": "g11_f04.bin", "size": 8192,  "crc": "b1283c77" },
+        { "name": "g13_f05.bin", "size": 8192,  "crc": "0ad4d796" },
+        { "name": "g15_f06.bin", "size": 8192,  "crc": "fa42e0ed" },
+        { "name": "a17_d10.bin", "size": 8192,  "crc": "c33c927e" },
+        { "name": "j19_e14.bin", "size": 16384, "crc": "16d2bcff" },
+        { "name": "g19_e18.bin", "size": 16384, "crc": "490685ff" },
+        { "name": "a14_e26.bin", "size": 16384, "crc": "f5c738e2" },
+        { "name": "a12_d24.bin", "size": 8192,  "crc": "2d82c930" },
+        { "name": "c14_e22.bin", "size": 16384, "crc": "fbcfbeb9" },
+        { "name": "c12_d20.bin", "size": 8192,  "crc": "5e0cf994" },
+        { "name": "c03_c27.bin", "size": 32,    "crc": "45d5e352" },
+        { "name": "j12_c28.bin", "size": 256,   "crc": "2955e01f" },
+        { "name": "a09_c29.bin", "size": 256,   "crc": "5b3b5f2a" }
+      ]
+    },
+    {
+      "id": "shaolins",
+      "name": "Shao-lin's Road",
+      "set": "MAME shaolins (set 1)",
+      "zips": ["kicker.zip", "shaolins.zip"],
+      "destination": "/roms/arcade/SHAOLINSROAD",
+      "files": [
+        { "name": "477l03.d9",  "size": 8192,  "crc": "2598dfdd" },
+        { "name": "477l04.d10", "size": 16384, "crc": "0cf0351a" },
+        { "name": "477l05.d11", "size": 16384, "crc": "654037f8" },
+        { "name": "477j06.a10", "size": 8192,  "crc": "ff18a7ed" },
+        { "name": "477j07.a11", "size": 8192,  "crc": "5f53ae61" },
+        { "name": "477j02.h15", "size": 16384, "crc": "b94e645b" },
+        { "name": "477j01.h14", "size": 16384, "crc": "61bbf797" },
+        { "name": "477j10.a12", "size": 256,   "crc": "b09db4b4" },
+        { "name": "477j11.a13", "size": 256,   "crc": "270a2bf3" },
+        { "name": "477j12.a14", "size": 256,   "crc": "83e95ea8" },
+        { "name": "477j09.b8",  "size": 256,   "crc": "aa900724" },
+        { "name": "477j08.f16", "size": 256,   "crc": "80009cf5" }
+      ]
+    },
+    {
+      "id": "sbasketb",
+      "name": "Super Basketball",
+      "set": "MAME sbasketb (version I)",
+      "zips": ["sbasketb.zip"],
+      "destination": "/roms/arcade/SUPERBASKETBALL",
+      "files": [
+        { "name": "405g05.14j", "size": 8192,  "crc": "336dc0ab" },
+        { "name": "405i03.11j", "size": 16384, "crc": "d33b82dd" },
+        { "name": "405i01.9j",  "size": 16384, "crc": "1c09cc3f" },
+        { "name": "405e13.7a",  "size": 8192,  "crc": "1ec7458b" },
+        { "name": "405e12.22f", "size": 16384, "crc": "e02c54da" },
+        { "name": "405h06.14g", "size": 16384, "crc": "cfbbff07" },
+        { "name": "405h08.17g", "size": 16384, "crc": "c75901b6" },
+        { "name": "405h10.20g", "size": 16384, "crc": "95bc5942" },
+        { "name": "405e17.5a",  "size": 256,   "crc": "b4c36d57" },
+        { "name": "405e16.4a",  "size": 256,   "crc": "0b7b03b8" },
+        { "name": "405e18.6a",  "size": 256,   "crc": "9e533bad" },
+        { "name": "405e20.19d", "size": 256,   "crc": "8ca6de2f" },
+        { "name": "405e19.16d", "size": 256,   "crc": "e0bc782f" },
+        { "name": "405e15.11f", "size": 8192,  "crc": "01bb5ce9" }
+      ]
+    },
+    {
+      "id": "tp84",
+      "name": "Time Pilot '84",
+      "set": "MAME tp84 (set 1)",
+      "zips": ["tp84.zip"],
+      "destination": "/roms/arcade/TIMEPILOT84",
+      "files": [
+        { "name": "388_f04.7j",  "size": 8192, "crc": "605f61c7" },
+        { "name": "388_05.8j",   "size": 8192, "crc": "4b4629a4" },
+        { "name": "388_f06.9j",  "size": 8192, "crc": "dbd5333b" },
+        { "name": "388_07.10j",  "size": 8192, "crc": "a45237c4" },
+        { "name": "388_f08.10d", "size": 8192, "crc": "36462ff1" },
+        { "name": "388j13.6a",   "size": 8192, "crc": "c44414da" },
+        { "name": "388_h02.2j",  "size": 8192, "crc": "05c7508f" },
+        { "name": "388_d01.1j",  "size": 8192, "crc": "498d90b7" },
+        { "name": "388_e09.12a", "size": 8192, "crc": "cd682f30" },
+        { "name": "388_e10.13a", "size": 8192, "crc": "888d4bd6" },
+        { "name": "388_e11.14a", "size": 8192, "crc": "9a220b39" },
+        { "name": "388_e12.15a", "size": 8192, "crc": "fac98397" },
+        { "name": "388d14.2c",   "size": 256,  "crc": "d737eaba" },
+        { "name": "388d15.2d",   "size": 256,  "crc": "2f6a9a2a" },
+        { "name": "388d16.1e",   "size": 256,  "crc": "2e21329b" },
+        { "name": "388d18.1f",   "size": 256,  "crc": "61d2d398" },
+        { "name": "388j17.16c",  "size": 256,  "crc": "13c4e198" }
+      ]
+    },
+    {
+      "id": "trackfld",
+      "name": "Track & Field",
+      "set": "MAME trackfld",
+      "zips": ["trackfld.zip"],
+      "destination": "/roms/arcade/TRACKANDFIELD",
+      "files": [
+        { "name": "a01_e01.bin", "size": 8192, "crc": "2882f6d4" },
+        { "name": "a02_e02.bin", "size": 8192, "crc": "1743b5ee" },
+        { "name": "a03_k03.bin", "size": 8192, "crc": "6c0d1ee9" },
+        { "name": "a04_e04.bin", "size": 8192, "crc": "21d6c448" },
+        { "name": "a05_e05.bin", "size": 8192, "crc": "f08c7b7e" },
+        { "name": "c2_d13.bin",  "size": 8192, "crc": "95bf79b6" },
+        { "name": "c11_d06.bin", "size": 8192, "crc": "82e2185a" },
+        { "name": "c12_d07.bin", "size": 8192, "crc": "800ff1f1" },
+        { "name": "c13_d08.bin", "size": 8192, "crc": "d9faf183" },
+        { "name": "c14_d09.bin", "size": 8192, "crc": "5886c802" },
+        { "name": "h16_e12.bin", "size": 8192, "crc": "50075768" },
+        { "name": "h15_e11.bin", "size": 8192, "crc": "dda9e29f" },
+        { "name": "h14_e10.bin", "size": 8192, "crc": "c2166a5c" },
+        { "name": "361b16.f1",   "size": 32,   "crc": "d55f30b5" },
+        { "name": "361b17.b16",  "size": 256,  "crc": "d2ba4d32" },
+        { "name": "361b18.e15",  "size": 256,  "crc": "053e5861" },
+        { "name": "c9_d15.bin",  "size": 8192, "crc": "f546a56b" }
+      ]
+    },
+    {
+      "id": "yiear",
+      "name": "Yie Ar Kung-Fu",
+      "set": "MAME yiear (program code I)",
+      "zips": ["yiear.zip"],
+      "destination": "/roms/arcade/YIEARKUNGFU",
+      "files": [
+        { "name": "407_i08.10d", "size": 16384, "crc": "e2d7458b" },
+        { "name": "407_i07.8d",  "size": 16384, "crc": "7db7442e" },
+        { "name": "407_c01.6h",  "size": 8192,  "crc": "b68fd91d" },
+        { "name": "407_c02.7h",  "size": 8192,  "crc": "d9b167c6" },
+        { "name": "407_d05.16h", "size": 16384, "crc": "45109b29" },
+        { "name": "407_d06.17h", "size": 16384, "crc": "1d650790" },
+        { "name": "407_d03.14h", "size": 16384, "crc": "e6aa945b" },
+        { "name": "407_d04.15h", "size": 16384, "crc": "cc187c22" },
+        { "name": "407c10.1g",   "size": 32,    "crc": "c283d71f" },
+        { "name": "407_c09.8b",  "size": 8192,  "crc": "f75a1539" }
+      ]
+    },
+    {
       "id": "dlair",
       "name": "Dragon's Lair",
       "set": "MAME dlair (Cinematronics, revision F2)",
@@ -2894,6 +3165,74 @@
         { "name": "dr_obj-0.bin",   "size": 131072, "crc": "abb95644" },
         { "name": "dr_obj-1.bin",   "size": 131072, "crc": "24d6db51" },
         { "name": "dr_obj-2.bin",   "size": 131072, "crc": "7e3a78c0" }
+      ]
+    },
+    {
+      "id": "nemesis",
+      "name": "Nemesis",
+      "set": "MAME nemesis (ROM version)",
+      "zips": ["nemesis.zip"],
+      "destination": "/roms/arcade/NEMESIS",
+      "files": [
+        { "name": "456-d01.12a", "size": 32768, "crc": "35ff1aaa" },
+        { "name": "456-d05.12c", "size": 32768, "crc": "23155faa" },
+        { "name": "456-d02.13a", "size": 32768, "crc": "ac0cf163" },
+        { "name": "456-d06.13c", "size": 32768, "crc": "023f22a9" },
+        { "name": "456-d03.14a", "size": 32768, "crc": "8cefb25f" },
+        { "name": "456-d07.14c", "size": 32768, "crc": "d50b82cb" },
+        { "name": "456-d04.15a", "size": 32768, "crc": "9ca75592" },
+        { "name": "456-d08.15c", "size": 32768, "crc": "03c0b7f5" },
+        { "name": "456-d09.9c",  "size": 16384, "crc": "26bf9636" },
+        { "name": "400-a01.fse", "size": 256,   "crc": "5827b1e8" },
+        { "name": "400-a02.fse", "size": 256,   "crc": "2f44f970" }
+      ]
+    },
+    {
+      "id": "gradius",
+      "name": "Gradius",
+      "set": "MAME gradius (Japan, ROM version), a clone of nemesis",
+      "zips": ["nemesis.zip", "gradius.zip"],
+      "destination": "/roms/arcade/GRADIUS",
+      "files": [
+        { "name": "400-a06.15l", "size": 32768,  "crc": "b99d8cff" },
+        { "name": "400-a04.10l", "size": 32768,  "crc": "d02c9552" },
+        { "name": "456-a07.17l", "size": 131072, "crc": "92df792c" },
+        { "name": "456-a05.12l", "size": 131072, "crc": "5cafb263" },
+        { "name": "400-e03.5l",  "size": 8192,   "crc": "a5a8e57d" },
+        { "name": "400-a01.fse", "size": 256,    "crc": "5827b1e8" },
+        { "name": "400-a02.fse", "size": 256,    "crc": "2f44f970" }
+      ]
+    },
+    {
+      "id": "twinbee",
+      "name": "TwinBee",
+      "set": "MAME twinbee (ROM version)",
+      "zips": ["twinbee.zip"],
+      "destination": "/roms/arcade/TWINBEE",
+      "files": [
+        { "name": "400-a06.15l", "size": 32768,  "crc": "b99d8cff" },
+        { "name": "400-a04.10l", "size": 32768,  "crc": "d02c9552" },
+        { "name": "412-a07.17l", "size": 131072, "crc": "d93c5499" },
+        { "name": "412-a05.12l", "size": 131072, "crc": "2b357069" },
+        { "name": "400-e03.5l",  "size": 8192,   "crc": "a5a8e57d" },
+        { "name": "400-a01.fse", "size": 256,    "crc": "5827b1e8" },
+        { "name": "400-a02.fse", "size": 256,    "crc": "2f44f970" }
+      ]
+    },
+    {
+      "id": "gwarrior",
+      "name": "Galactic Warriors",
+      "set": "MAME gwarrior (ROM version)",
+      "zips": ["gwarrior.zip"],
+      "destination": "/roms/arcade/GWARRIOR",
+      "files": [
+        { "name": "400-a06.15l", "size": 32768,  "crc": "b99d8cff" },
+        { "name": "400-a04.10l", "size": 32768,  "crc": "d02c9552" },
+        { "name": "578-a07.17l", "size": 131072, "crc": "0aedacb5" },
+        { "name": "578-a05.12l", "size": 131072, "crc": "76240e2e" },
+        { "name": "400-e03.5l",  "size": 8192,   "crc": "a5a8e57d" },
+        { "name": "400-a01.fse", "size": 256,    "crc": "5827b1e8" },
+        { "name": "400-a02.fse", "size": 256,    "crc": "2f44f970" }
       ]
     }
   ],
