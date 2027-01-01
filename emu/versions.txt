@@ -33,7 +33,7 @@ picoNeoGeo;pico-neogeo;v1.0;29d5823
 picoSystem18;pico-system18;v1.0;29d5823
 pico994A;pico-994A;v1.0;29d5823
 picoC64;pico-c64;v0.4;a99f79e
-piconesPlus;pico-infonesPlus;v1.0;29d5823
+piconesPlus;pico-infonesPlus;v1.0.1;29d5823
 picoNESmite;vmilea/nesmite;v1.0.3;
 picosnesPlus;pico-snesPlus;v1.0;29d5823
 picopcePlus;pico-pcePlus;v1.0.1;29d5823
