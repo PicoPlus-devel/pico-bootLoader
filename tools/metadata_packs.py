@@ -43,6 +43,7 @@ SYSTEMS = [
     ("PCE", "pico-pcePlus", "PCEMetadata.zip", "PC Engine metadata"),
     ("SMS", "pico-smsplus", "SMSPlusMetadata.zip", "Master System metadata"),
     ("SNES", "pico-snesPlus", "SNESMetadata.zip", "SNES metadata"),
+    ("NGP", "pico-ngpPlus", "NGPMetadata.zip", "Neo Geo Pocket metadata"),
     ("NEOGEO", "pico-neogeo", "NeoGeoMetadata.zip", "Neo Geo metadata", "/Metadata"),
 ]
 
