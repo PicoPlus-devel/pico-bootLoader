@@ -141,6 +141,16 @@ Three equivalent implementations are provided: `updateAll.exe`, a Windows progra
 | `dspirit` | pico-namcos1 | `dspirit.zip` (DS3) | `/roms/arcade/DSPIRIT` |
 | `shadowld` | pico-namcos1 | `shadowld.zip` (YD3) | `/roms/arcade/SHADOWLD` |
 | `dangseed` | pico-namcos1 | `dangseed.zip` (Japan) | `/roms/arcade/DANGSEED` |
+| `mwalk` | pico-system18 | `mwalk.zip` (merged), or `mwalkd.zip` with `mwalk.zip` | `/roms/arcade/MWALK` |
+| `shdancer` | pico-system18 | `shdancer.zip` (World) | `/roms/arcade/SHDANCER` |
+| `astorm` | pico-system18 | `astorm.zip` (merged), or `astorm3d.zip` with `astorm.zip` | `/roms/arcade/ASTORM` |
+| `bloxeed` | pico-system18 | `bloxeed.zip` (merged), or `bloxeedd.zip` with `bloxeed.zip` | `/roms/arcade/BLOXEED` |
+| `cltchitr` | pico-system18 | `cltchitr.zip` (merged), or `cltchitrd.zip` with `cltchitr.zip` | `/roms/arcade/CLTCHITR` |
+| `ddcrew` | pico-system18 | `ddcrew.zip` (merged), or `ddcrew2d.zip` with `ddcrew.zip` | `/roms/arcade/DDCREW` |
+| `desertbr` | pico-system18 | `desertbr.zip` (merged), or `desertbrd.zip` with `desertbr.zip` | `/roms/arcade/DESERTBR` |
+| `hamaway` | pico-system18 | `hamaway.zip` (Japan, prototype) | `/roms/arcade/HAMAWAY` |
+| `lghost` | pico-system18 | `lghost.zip` (merged), or `lghostd.zip` with `lghost.zip` | `/roms/arcade/LGHOST` |
+| `wwallyj` | pico-system18 | `wwallyj.zip` (merged), or `wwallyjd.zip` with `wwallyj.zip` | `/roms/arcade/WWALLYJ` |
 
 pico-dragonslair also needs its laserdisc, the file `lair.pld`, which updateAll does not install: it is converted from MAME's `dlair.chd` with `ld2pico.exe`, which the SD-card archive holds in the `ld2pico` folder next to this one. See [ld2pico/README.md](../ld2pico/README.md), and for other systems the [pico-dragonslair README](https://github.com/PicoPlus-devel/pico-dragonslair#game-data).
 
@@ -171,6 +181,8 @@ pico-toaplan plays Zero Wing, Hellfire, Out Zone and Truxton; updateAll installs
 pico-cps1 plays 36 of Capcom's CPS1 games; updateAll installs the first version of each, always MAME's parent set, from the game's own zip: Ghouls'n Ghosts (World, `ghouls`), Strider (USA, `strider`), Forgotten Worlds (World, `forgottn`) and so on, as in the table above. pico-cps1's list of games, `tools/cps1_games.py`, and its generated table of sets, `cps1/cps_gen.h`, are the source of the entries: `tools/mkupdateall.py` in pico-cps1 writes them into `updateAll.json`. `ganbare.zip` is not in the download database: Ganbare! Marine Kun is installed only from a zip you supply, and is otherwise reported as skipped.
 
 pico-namcos1 plays six games of Namco's System 1 board; updateAll installs the first version of each, MAME's parent set, from the game's own zip: Galaga '88 (World, `galaga88`), Pac-Mania (World, `pacmania`), Splatterhouse (World, SH3, `splatter`), Dragon Spirit (DS3, `dspirit`), Shadowland (YD3, `shadowld`) and Dangerous Seed (Japan, `dangseed`). pico-namcos1's generated table of sets, `namcos1/ns1_gen.h`, is the source of the six entries: `tools/mkupdateall.py` in pico-namcos1 writes them into `updateAll.json`.
+
+pico-system18 plays ten games of Sega's System 18 board; updateAll installs the first version of each: Shadow Dancer (World, `shdancer`) and Hammer Away (Japan, prototype, `hamaway`), parent sets in MAME, and for the others the set with a decrypted program, a clone of the game's parent set: Michael Jackson's Moonwalker (World, `mwalkd`), Alien Storm (World, `astorm3d`), Bloxeed (Japan, `bloxeedd`), Clutch Hitter (US, `cltchitrd`), D. D. Crew (World, `ddcrew2d`), Desert Breaker (World, `desertbrd`), Laser Ghost (World, `lghostd`) and Wally wo Sagase! (Japan, rev. B, `wwallyjd`). A merged zip, such as `mwalk.zip`, which the download database provides, holds all of a game's files; with a split set, have the clone's zip and the parent's in the zip folder together. pico-system18's table of sets, `s18/s18_sets.c`, is the source of the ten entries: `tools/mkupdateall.py` in pico-system18 writes them into `updateAll.json`.
 
 The pico-galagino sets are those of the 59 games it plays: 47 from GalaginoPlus, all of them from its v0.2 on, and from its v1.0 on twelve Konami games by SolverTwins, from Green Beret to Yie Ar Kung-Fu. Its table of sets, `galagino/gal_games.c`, is the source of these entries: `tools/mkupdateall.py` in pico-galagino writes them into `updateAll.json`.
 
