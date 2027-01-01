@@ -231,14 +231,15 @@ The files are installed under the names the applications look for. The Videopac,
 
 | ID | System | Download | SD card folder |
 | --- | --- | --- | --- |
-| `metadata_gb` | Game Boy | `GBMetadata.zip` from the [pico-peanutGB](https://github.com/PicoPlus-devel/pico-peanutGB/releases/tag/v0.17.1) release v0.17.1, 263 MB, 16,778 files | `/Metadata/GB` |
-| `metadata_md` | Genesis / Mega Drive | `GenesisPlusMetadata.zip` from the [pico-genesisPlus](https://github.com/PicoPlus-devel/pico-genesisPlus/releases/tag/v0.21) release v0.21, 180 MB, 8,312 files | `/Metadata/MD` |
-| `metadata_nes` | NES | `PicoNesMetadata.zip` from the [pico-infonesPlus](https://github.com/PicoPlus-devel/pico-infonesPlus/releases/tag/v0.56.1) release v0.56.1, 94 MB, 7,972 files | `/Metadata/NES` |
-| `metadata_o2e` | Videopac | `O2EMetadata.zip` from the [pico-pacPlus](https://github.com/PicoPlus-devel/pico-pacPlus/releases/tag/v0.7) release v0.7, 23 MB, 148 files | `/Metadata/O2E` |
-| `metadata_pce` | PC Engine | `PCEMetadata.zip` from the [pico-pcePlus](https://github.com/PicoPlus-devel/pico-pcePlus/releases/tag/v0.10) release v0.10, 34 MB, 1,327 files | `/Metadata/PCE` |
-| `metadata_sms` | Master System and Game Gear | `SMSPlusMetadata.zip` from the [pico-smsplus](https://github.com/PicoPlus-devel/pico-smsplus/releases/tag/v0.35.1) release v0.35.1, 85 MB, 5,406 files | `/Metadata/SMS` |
-| `metadata_snes` | SNES | `SNESMetadata.zip` from the [pico-snesPlus](https://github.com/PicoPlus-devel/pico-snesPlus/releases/tag/v0.12) release v0.12, 64 MB, 9,739 files | `/Metadata/SNES` |
-| `metadata_neogeo` | Neo Geo and Neo Geo CD | `NeoGeoMetadata.zip` from the [pico-neogeo](https://github.com/PicoPlus-devel/pico-neogeo/releases/tag/v0.2) release v0.2, 13 MB, 1,203 files | `/Metadata`, in `neogeo` and `neogeocd` |
+| `metadata_gb` | Game Boy | `GBMetadata.zip` from the [pico-peanutGB](https://github.com/PicoPlus-devel/pico-peanutGB/releases/tag/v1.0) release v1.0, 376 MB, 16,782 files | `/Metadata/GB` |
+| `metadata_md` | Genesis / Mega Drive | `GenesisPlusMetadata.zip` from the [pico-genesisPlus](https://github.com/PicoPlus-devel/pico-genesisPlus/releases/tag/v1.0) release v1.0, 74 MB, 7,422 files | `/Metadata/MD` |
+| `metadata_nes` | NES | `PicoNesMetadata.zip` from the [pico-infonesPlus](https://github.com/PicoPlus-devel/pico-infonesPlus/releases/tag/v1.0) release v1.0, 94 MB, 7,972 files | `/Metadata/NES` |
+| `metadata_o2e` | Videopac | `O2EMetadata.zip` from the [pico-pacPlus](https://github.com/PicoPlus-devel/pico-pacPlus/releases/tag/v1.0) release v1.0, 26 MB, 493 files | `/Metadata/O2E` |
+| `metadata_pce` | PC Engine | `PCEMetadata.zip` from the [pico-pcePlus](https://github.com/PicoPlus-devel/pico-pcePlus/releases/tag/v1.0.1) release v1.0.1, 49 MB, 3,198 files | `/Metadata/PCE` |
+| `metadata_sms` | Master System and Game Gear | `SMSPlusMetadata.zip` from the [pico-smsplus](https://github.com/PicoPlus-devel/pico-smsplus/releases/tag/v1.0) release v1.0, 118 MB, 5,644 files | `/Metadata/SMS` |
+| `metadata_snes` | SNES | `SNESMetadata.zip` from the [pico-snesPlus](https://github.com/PicoPlus-devel/pico-snesPlus/releases/tag/v1.0) release v1.0, 67 MB, 9,958 files | `/Metadata/SNES` |
+| `metadata_ngp` | Neo Geo Pocket and Neo Geo Pocket Color | `NGPMetadata.zip` from the [pico-ngpPlus](https://github.com/PicoPlus-devel/pico-ngpPlus/releases/tag/v1.0) release v1.0, 24 MB, 956 files | `/Metadata/NGP` |
+| `metadata_neogeo` | Neo Geo and Neo Geo CD | `NeoGeoMetadata.zip` from the [pico-neogeo](https://github.com/PicoPlus-devel/pico-neogeo/releases/tag/v1.0) release v1.0, 13 MB, 1,203 files | `/Metadata`, in `neogeo` and `neogeocd` |
 
 The packs hold the box art and game information that the file browsers of the emulators show when **START** is pressed, and the box art of the screensaver; see the pico-bootLoader README. Each pack is the metadata zip that an emulator attaches to its releases, downloaded from the release that its entry names. The Neo Geo pack is shown by the game list of picoNeoGeo itself: title screens, in-game pictures, box art and the game information; without it, the list shows the titles only.
 
@@ -521,10 +522,10 @@ Metadata packs are added to `packs`, a list next to `data`. Copies of updateAll 
   {
     "id": "metadata_gb",
     "name": "Game Boy metadata",
-    "set": "box art and game information, pico-peanutGB v0.17.1",
-    "url": "https://github.com/PicoPlus-devel/pico-peanutGB/releases/download/v0.17.1/GBMetadata.zip",
-    "size": 275367470,
-    "sha256": "c9c3f86350646693ec21692ba78d92ca26a86a140aa2df82c9bd6c57d361bc8d",
+    "set": "box art and game information, pico-peanutGB v1.0",
+    "url": "https://github.com/PicoPlus-devel/pico-peanutGB/releases/download/v1.0/GBMetadata.zip",
+    "size": 394528544,
+    "sha256": "2eec89e37280fe353d8ce27ca499f83fb5914a90cc3e03d687fae9210505dfa7",
     "folder": "/Metadata/GB"
   }
 ]
