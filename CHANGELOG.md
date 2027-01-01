@@ -19,6 +19,16 @@ rights to them is your responsibility.
 > `pico-bootLoader_sdcard.zip`, or let **updateAll** install it. Your ROMs, save
 > states and everything else outside these folders are untouched.
 
+> **Updated SD-card zip, 1 January 2027.** `pico-bootLoader_sdcard.zip` now
+> holds **pico-infonesPlus**
+> [v1.0.1](https://github.com/PicoPlus-devel/pico-infonesPlus/releases/tag/v1.0.1),
+> which fixes the sound: *Gimmick!* plays its extra sound channels at the right
+> pitch, and one of the sound channels of the NES is no longer too quiet. If you
+> installed v0.15 before that, copy `piconesPlus.uf2` for your board from the
+> `/emu` folder in the new zip to the same folder on the card. **updateAll**
+> does not report the new zip, because the release version is the same. The
+> bootloader itself has not changed.
+
 ### New: Neo Geo Pocket
 
 **Neo Geo Pocket** joins the Handheld category: an emulator of the Neo Geo Pocket and
