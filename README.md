@@ -116,8 +116,9 @@ they are **not** emulated.
    [SD card layout](#sd-card-layout).
 3. **Add your games.** The archive contains no games, ROMs or BIOS files. Each
    emulator's file browser opens in its own folder: `/roms/NES`, `/roms/SNES`,
-   `/roms/MD` (Genesis / Mega Drive), `/roms/PCE`, `/roms/GB`, `/roms/SMS`
-   (Master System and Game Gear), `/roms/O2E` (Videopac), `/roms/TI99` or
+   `/roms/MD` (Genesis / Mega Drive), `/roms/PCE`, `/roms/GB`, `/roms/NGP`
+   (Neo Geo Pocket), `/roms/SMS` (Master System and Game Gear), `/roms/O2E`
+   (Videopac), `/roms/TI99` or
    `/roms/C64`, and at the root of the card when that folder does not exist. **[Attract mode](#attract-mode) picks games only from these folders and the folders below them; it does not use games at the root of the card.**
    The BIOS files and the folders of *ColecoVision*, *Doom*, *Duke Nukem 3D*,
    *Quake II*, *Diablo* and the arcade games are given under
@@ -127,9 +128,9 @@ they are **not** emulated.
    its question about them. Alternatively, download the metadata zip of each
    emulator, such as `PicoNesMetadata.zip`, from the Releases page of that
    emulator and unpack it at the root of the card. Either way creates a
-   `/metadata` folder. It holds box art and game information for many games. With it, an emulator's file
-   browser can show the box art and information of the selected game when
-   **START** is pressed, and the screensaver shows box art.
+   `/metadata` folder. It holds box art and game information for many games. With it, an emulator's menu
+   shows the box art and information of the selected game, and the screensaver
+   shows box art.
 5. **Run it.** Insert the card and power on the board. The menu appears.
 
 The Releases page provides five kinds of download: the per-board bootloader
@@ -206,8 +207,8 @@ Flash `pico-bootLoader_OlimexPicoPC_arm.uf2` and put the applications in
   application partition.
 - **PSRAM.** A standard Pico 2 has no PSRAM. A PSRAM chip can be added with its
   chip-select pin on GPIO 8. Without it, the applications that require PSRAM —
-  the Super Nintendo emulator, *OutRun*, *CPS1*, *Namco System 1*, *Duke Nukem
-  3D* and `doom_tiny_full` — are left out of the menu, and *PCEngine CD* games
+  the Super Nintendo emulator, *OutRun*, *CPS1*, *Namco System 1*, *System 18*,
+  *Neo Geo*, *Duke Nukem 3D* and `doom_tiny_full` — are left out of the menu, and *PCEngine CD* games
   do not run.
 
 Support for this board was contributed by
@@ -236,8 +237,8 @@ applications in `/emu/18/`. The binary for the RP2350-PiZero on its own
   run on it as well.
 - **PSRAM.** The RP2350-PiZero has no PSRAM unless a chip is soldered on, with
   its chip-select pin on GPIO 47. Without it, the applications that require
-  PSRAM — the Super Nintendo emulator, *OutRun*, *CPS1*, *Namco System 1*, *Neo Geo*,
-  *Duke Nukem 3D*, *Quake II*, *Diablo* and `doom_tiny_full` — are left out of
+  PSRAM — the Super Nintendo emulator, *OutRun*, *CPS1*, *Namco System 1*, *System 18*,
+  *Neo Geo*, *Duke Nukem 3D*, *Quake II*, *Diablo* and `doom_tiny_full` — are left out of
   the menu, and *PCEngine CD* games do not run. A board with PSRAM and a flash
   chip from a manufacturer other than Winbond, such as Puya, locks up when
   overclocked until the flash chip has had a one-time fix; see
@@ -245,7 +246,7 @@ applications in `/emu/18/`. The binary for the RP2350-PiZero on its own
 - **Picture at 384 MHz.** On some TVs and monitors, the picture drops out for a
   few seconds at a time in the applications that run the RP2350 at 384 MHz: the
   Super Nintendo, Genesis and Commodore 64 emulators, *OutRun*, *Salamander*,
-  *Double Dragon*, *Contra*, *Rastan*, *TMNT*, *System 16*, *RoboCop*, *RoboCop 2*, *Bubble Bobble*, the Toaplan games, *CPS1*, the Namco System 1 games, *Neo Geo*, *Doom*, *Duke Nukem 3D*, *Quake II* and *Diablo*, and the PC Engine emulator
+  *Double Dragon*, *Contra*, *Rastan*, *TMNT*, *System 16*, *RoboCop*, *RoboCop 2*, *Bubble Bobble*, the Toaplan games, *CPS1*, the Namco System 1 games, the System 18 games, *Neo Geo*, *Doom*, *Duke Nukem 3D*, *Quake II* and *Diablo*, and the PC Engine emulator
   in CD games with *Overclock* on. Other TVs and monitors show the picture
   without interruption. This is a limitation of the RP2350-PiZero at that clock.
   The menu runs at 252 MHz.
@@ -331,8 +332,8 @@ needs an RP2350, so it runs only on the Pico 2 versions of the handhelds.
   default. *Invert colors* switches them at once and writes `INVERT=1` or `INVERT=0` to
   `/lcd.txt` on the SD card. The emulators read the same file, and change it with
   *Invert Colors* in their settings menu.
-- **Applications.** The emulators for the NES, Genesis, PC Engine, Game Boy, Master
-  System and Game Gear, Videopac, TI-99/4A and Commodore 64; the arcade applications
+- **Applications.** The emulators for the NES, Genesis, PC Engine, Game Boy, Neo Geo
+  Pocket, Master System and Game Gear, Videopac, TI-99/4A and Commodore 64; the arcade applications
   *Phoenix*, *Moon Cresta*, *Galagino*, *Dragon's Lair*, *1943*, *Salamander*, *Double
   Dragon*, *Contra*, *Rastan*, *TMNT/M.I.A.*, *System 16*, *RoboCop*, *Bubble Bobble*
   and the Toaplan games; and the shareware *Doom*. The other applications are not
@@ -383,6 +384,7 @@ its own repository and identified by the program name embedded in its `.uf2`.
 | Sega Genesis / Mega Drive | `picogenesisPlus` | [pico-genesisPlus](https://github.com/PicoPlus-devel/pico-genesisPlus) | <img width="280" alt="Sega Genesis / Mega Drive menu artwork" src="https://github.com/user-attachments/assets/9ad3f11b-6f4f-44fc-abbd-908a9aed4326" /> |
 | NEC PC Engine / PCEngine CD | `picopcePlus` | [pico-pcePlus](https://github.com/PicoPlus-devel/pico-pcePlus) | <img width="280" alt="NEC PC Engine menu artwork" src="https://github.com/user-attachments/assets/558b9d3b-d0c7-455e-b16a-6c1b30b0fa08" /> |
 | Nintendo Game Boy / Game Boy Color | `PicoPeanutGB` | [pico-peanutGB](https://github.com/PicoPlus-devel/pico-peanutGB) | <img width="280" alt="Nintendo Game Boy menu artwork" src="https://github.com/user-attachments/assets/4954bcba-9e51-4ef1-a45e-02ecc408dbc2" /> |
+| SNK Neo Geo Pocket / Neo Geo Pocket Color | `picoNGPPlus` | [pico-ngpPlus](https://github.com/PicoPlus-devel/pico-ngpPlus) | <img width="280" alt="Neo Geo Pocket menu artwork" src="emu/assets/themes/0/ngp.png" /> |
 | Sega Master System / Game Gear | `picosmsPlus` | [pico-smsplus](https://github.com/PicoPlus-devel/pico-smsplus) | <img width="280" alt="Sega Master System / Game Gear menu artwork" src="https://github.com/user-attachments/assets/a3c223c6-8f52-412d-b7ca-25dfe33f1740" />|
 | Philips Videopac / Magnavox Odyssey² | `picoPacPlus` | [pico-pacPlus](https://github.com/PicoPlus-devel/pico-pacPlus) | <img width="280" alt="Philips Videopac / Magnavox Odyssey II menu artwork" src="https://github.com/user-attachments/assets/838ba7b0-3360-4020-a83c-5113aa0efb4a" />|
 | ColecoVision | `colecojam` | [Adafruit_ColecoJam](https://github.com/cogliano/Adafruit_ColecoJam) | <img width="280" alt="ColecoVision menu artwork" src="emu/assets/themes/0/col.png" /> |
@@ -395,10 +397,10 @@ its own repository and identified by the program name embedded in its `.uf2`.
 | **OutRun** (native port, not emulated) | `picoOutRun` | [pico-outrun](https://github.com/PicoPlus-devel/pico-outrun) | <img width="280" alt="OutRun menu artwork" src="emu/assets/themes/0/outrun.png" /> |
 | **Phoenix** (arcade) | `picoPhoenix` | [pico-phoenix](https://github.com/PicoPlus-devel/pico-phoenix) | <img width="280" alt="Phoenix menu artwork" src="emu/assets/themes/0/phoenix.png" /> |
 | **Moon Cresta** (arcade) | `picoMoonCresta` | [pico-mooncresta](https://github.com/PicoPlus-devel/pico-mooncresta) | <img width="280" alt="Moon Cresta menu artwork" src="emu/assets/themes/0/mooncresta.png" /> |
-| **Galagino** (arcade: 47 games, among them Pac-Man, Galaga, Donkey Kong and Xevious) | `picoGalagino` | [pico-galagino](https://github.com/PicoPlus-devel/pico-galagino) | <img width="280" alt="Galagino menu artwork" src="emu/assets/themes/0/galagino.png" /> |
+| **Galagino** (arcade: 59 games, among them Pac-Man, Galaga, Donkey Kong, Xevious and Track & Field) | `picoGalagino` | [pico-galagino](https://github.com/PicoPlus-devel/pico-galagino) | <img width="280" alt="Galagino menu artwork" src="emu/assets/themes/0/galagino.png" /> |
 | **Dragon's Lair** (arcade, laserdisc) | `picoDragonsLair` | [pico-dragonslair](https://github.com/PicoPlus-devel/pico-dragonslair) | <img width="280" alt="Dragon's Lair menu artwork" src="emu/assets/themes/0/dragonslair.png" /> |
 | **1943** (arcade: 1943 and 1943 Kai) | `pico1943` | [pico-1943](https://github.com/PicoPlus-devel/pico-1943) | <img width="280" alt="1943 menu artwork" src="emu/assets/themes/0/1943.png" /> |
-| **Salamander** (arcade: Salamander and Lifeforce) | `picoSalamander` | [pico-salamander](https://github.com/PicoPlus-devel/pico-salamander) | <img width="280" alt="Salamander menu artwork" src="emu/assets/themes/0/salamander.png" /> |
+| **Salamander** (arcade: Salamander, Lifeforce, Nemesis, Gradius, TwinBee, Galactic Warriors and Black Panther) | `picoSalamander` | [pico-salamander](https://github.com/PicoPlus-devel/pico-salamander) | <img width="280" alt="Salamander menu artwork" src="emu/assets/themes/0/salamander.png" /> |
 | **Double Dragon** (arcade: Double Dragon and Double Dragon II) | `picoDDragon` | [pico-ddragon](https://github.com/PicoPlus-devel/pico-ddragon) | <img width="280" alt="Double Dragon menu artwork" src="emu/assets/themes/0/ddragon.png" /> |
 | **Contra** (arcade: Contra and Gryzor) | `picoContra` | [pico-contra](https://github.com/PicoPlus-devel/pico-contra) | <img width="280" alt="Contra menu artwork" src="emu/assets/themes/0/contra.png" /> |
 | **Rastan** (arcade: Rastan and Rastan Saga) | `picoRastan` | [pico-rastan](https://github.com/PicoPlus-devel/pico-rastan) | <img width="280" alt="Rastan menu artwork" src="emu/assets/themes/0/rastan.png" /> |
@@ -410,6 +412,7 @@ its own repository and identified by the program name embedded in its `.uf2`.
 | **Zero Wing/Hellfire/Out Zone/Truxton** (arcade: four Toaplan games) | `picoToaplan` | [pico-toaplan](https://github.com/PicoPlus-devel/pico-toaplan) | <img width="280" alt="Toaplan menu artwork" src="emu/assets/themes/0/toaplan.png" /> |
 | **CPS1** (arcade: Capcom's CPS1 board, Ghouls'n Ghosts, Final Fight, Street Fighter II and 33 more games) | `picoCPS1` | [pico-cps1](https://github.com/PicoPlus-devel/pico-cps1) | <img width="280" alt="CPS1 menu artwork" src="emu/assets/themes/0/cps1.png" /> |
 | **Namco System 1** (arcade: Galaga '88, Pac-Mania, Splatterhouse, Dragon Spirit, Shadowland and Dangerous Seed) | `picoNamcoS1` | [pico-namcos1](https://github.com/PicoPlus-devel/pico-namcos1) | <img width="280" alt="Namco System 1 menu artwork" src="emu/assets/themes/0/namcos1.png" /> |
+| **System 18** (arcade: Michael Jackson's Moonwalker, Shadow Dancer, Alien Storm and seven more games) | `picoSystem18` | [pico-system18](https://github.com/PicoPlus-devel/pico-system18) | <img width="280" alt="System 18 menu artwork" src="emu/assets/themes/0/system18.png" /> |
 | **Neo Geo** (the SNK Neo Geo, as AES home console, MVS arcade system or Neo Geo CD) | `picoNeoGeo` | [pico-neogeo](https://github.com/PicoPlus-devel/pico-neogeo) | <img width="280" alt="Neo Geo menu artwork" src="emu/assets/themes/0/neogeo.png" /> |
 
 The following emulators need a BIOS. `updateAll` installs all of them; see
@@ -460,6 +463,16 @@ Only the Adafruit Fruit Jam (HW_CONFIG 8) and the Adafruit DVI + MicroSD breakou
 combination (2) have been tried on real hardware; the
 [pico-c64 README](https://github.com/PicoPlus-devel/pico-c64#supported-boards)
 gives the state of each board.
+
+*Neo Geo Pocket* plays the games of the Neo Geo Pocket (`.ngp`) and the Neo Geo Pocket
+Color (`.ngc`), and is built for every board the loader supports. Copy the games to
+`/roms/NGP`; a BIOS file is not needed. **PSRAM** is not required: without it, a game is
+written to flash before it starts, and has to fit there: on a board with 4 MB of
+flash, such as the Raspberry Pi Pico 2, games of up to 2 MB do. With the *Neo Geo
+Pocket metadata* pack of `updateAll`, the menu shows the box art and a description of
+each game, and each game has its own bezel. The
+[pico-ngpPlus README](https://github.com/PicoPlus-devel/pico-ngpPlus#readme) lists the
+buttons and settings.
 
 *ColecoVision* runs on the Adafruit Fruit Jam (HW_CONFIG 8) only. The emulator,
 [Adafruit_ColecoJam](https://github.com/cogliano/Adafruit_ColecoJam), is
@@ -584,10 +597,12 @@ SD card, either as it is or unzipped. Missing files are named on screen. It has
 the same *Tate mode* setting as Phoenix.
 
 *Galagino* is a port of Till Harbaum's Galagino
-and of its fork GalaginoPlus, 47 arcade games in one application, chosen from a
+and of its fork GalaginoPlus, 59 arcade games in one application, chosen from a
 menu of their logos. Among them are Pac-Man, Ms. Pac-Man, Galaga, Galaxian,
 Donkey Kong, Frogger, Dig Dug, 1942, Space Invaders, Mr. Do!, BurgerTime, Time
-Pilot, Mappy and Xevious. It runs on every board the loader supports. The ROM
+Pilot, Mappy and Xevious, and twelve Konami games by Jose
+([SolverTwins](https://github.com/SolverTwins)), such as Track & Field, Green
+Beret and Yie Ar Kung-Fu. It runs on every board the loader supports. The ROM
 sets are copyright of their makers and are not distributed with the bundle:
 copy each game's MAME zip to its own folder below `/roms/arcade` on the SD card,
 either as it is or unzipped, for example `puckman.zip` to `PACMAN` and
@@ -596,7 +611,8 @@ either as it is or unzipped, for example `puckman.zip` to `PACMAN` and
 lists every set and its folder; Phoenix and Moon Cresta use the same sets and
 folders as their own entries. Its menu lists the games whose sets are complete.
 A game is read from the card each time it starts. On boards without PSRAM the
-larger games, among them 1942, BurgerTime, Gyruss and Xevious, are copied into
+larger games, among them 1942, BurgerTime, Gyruss, Xevious and the twelve Konami
+games, are copied into
 flash instead, the first time they are started: the board shows a notice,
 restarts, makes the copy, which takes a few seconds, and starts the game. When
 the loader has since written another application over that flash, the copy is
@@ -632,26 +648,32 @@ takes a few seconds. Missing files are named on screen. It has the same *Tate
 mode* setting as Phoenix.
 
 *Salamander* is an emulation of Konami's 1986
-arcade board, which plays *Salamander* and *Lifeforce*. It is built
-for nine boards: Adafruit Fruit Jam (HW_CONFIG 8), the Adafruit DVI + MicroSD
+arcade board, which plays *Salamander* and *Lifeforce*, and of the boards before
+it, with five games by Jose ([SolverTwins](https://github.com/SolverTwins)):
+*Nemesis*, *Gradius*, *TwinBee*, *Galactic Warriors* and *Black Panther*, which has
+not been tested. It is built for nine boards: Adafruit Fruit Jam (HW_CONFIG 8), the Adafruit DVI + MicroSD
 breakout combination (2, on a Pimoroni Pico Plus 2 or a Raspberry Pi Pico 2),
 Murmulator M2 (13), Adafruit Feather RP2350 with a TLV320DAC3100 (14), the
 Olimex RP2040-PICO-PC with a Pico 2 (15), the Waveshare RP2350-PiZero on the
 PCB by Liu Szuping (18), the Pico Computer 3 (17), the Adafruit Fruit Jam with
 the Touch Deck (19) and the PicoPocket handhelds (20). It runs at a fixed 384 MHz,
 which only the **HSTX** boards, the Touch Deck and the handhelds allow. **PSRAM** is
-optional: on a board without it, the game is copied into flash the first time it is started, which takes a few seconds and
-uses 704 KB of flash. An application started from the loader can overwrite that
-copy, which is then made again at the next start. The games are
+optional: on a board without it, a game is copied into flash the first time it is started, which
+takes a few seconds and uses 704 KB of flash. A board with 4 MB of flash keeps three
+copies, one with 8 MB or more all seven. An application started from the loader can
+overwrite a copy, which is then made again at the next start. The games are
 copyright Konami and are not distributed with the bundle: copy MAME's
-`salamand.zip` to `/roms/arcade/SALAMAND` and `lifefrce.zip` to
-`/roms/arcade/LIFEFRCE` on the SD card, either as they are or unzipped. Of
+`salamand.zip` to `/roms/arcade/SALAMAND`, `lifefrce.zip` to
+`/roms/arcade/LIFEFRCE`, and the zips of the others to `NEMESIS`, `GRADIUS`,
+`TWINBEE`, `GWARRIOR` and `BLKPNTHR` in `/roms/arcade` on the SD card, either as they
+are or unzipped. `updateAll` installs all of them but *Black Panther*. Of
 Salamander, versions D and J and the Tecfri licence are accepted; of Lifeforce,
 the US and Japanese versions. In MAME, Lifeforce is a clone of Salamander: a
 split `lifefrce.zip` needs `salamand.zip` in the same folder, and a merged
-`salamand.zip` holds both games, so it can be copied to both folders. When both
-games are on the card, a menu chooses one at start-up, and *Quit game* in the
-settings menu returns to it. Missing files are named on screen.
+`salamand.zip` holds both games, so it can be copied to both folders. When more than
+one game is on the card, a menu chooses one at start-up, and *Quit game* in the
+settings menu returns to it. *TwinBee* is a vertical game, shown upright or, in Tate
+mode, for a monitor turned on its side. Missing files are named on screen.
 
 *Double Dragon* is an emulation of Technos's
 arcade boards, which plays *Double Dragon* (1987) and *Double Dragon II: The
@@ -820,6 +842,27 @@ or let **updateAll** install them. Up to three versions of each game are
 accepted; the pico-namcos1 README lists them. Missing files are named on
 screen.
 
+*System 18* is an emulation of Sega's System 18 board, with ten games: *Shadow
+Dancer* and *Bloxeed* (1989), *Michael Jackson's Moonwalker*, *Alien Storm* and
+*Laser Ghost* (1990), *Clutch Hitter*, *D. D. Crew* and the prototype *Hammer Away*
+(1991), *Desert Breaker* and *Wally wo Sagase!* (1992). Each game has a folder of its
+own, and a carousel at the start offers those on the card. *Desert Breaker* and
+*Hammer Away*, the vertical games, are shown upright or, in Tate mode, for a monitor
+turned on its side. In *Laser Ghost* the D-pad moves a sight in place of the cabinet's
+gun, and in *Wally wo Sagase!* it replaces the trackball. Most of these games flash
+large parts of the picture; this can trigger seizures in people with photosensitive
+epilepsy, so these effects are softened unless the *Flashing* setting turns them on.
+It is built for the same eight boards as *OutRun* and for the Adafruit Metro RP2350
+(HW_CONFIG 5), on which it has not been tested. It runs at a fixed 384 MHz, and it
+needs **PSRAM**: on a board without PSRAM the menu does not show it. *Desert Breaker*
+also copies a part of its data into flash the first time it is started. The games are
+copyright Sega and are not distributed with the bundle: copy each game's MAME zip,
+such as `mwalk.zip`, to its folder, `/roms/arcade/MWALK`, `SHDANCER`, `ASTORM`,
+`BLOXEED`, `CLTCHITR`, `DDCREW`, `DESERTBR`, `HAMAWAY`, `LGHOST` or `WWALLYJ`, either as
+it is or unzipped, or let **updateAll** install them. Except for *Shadow Dancer* and
+*Hammer Away*, only the sets with a decrypted program are supported; the pico-system18
+README lists them. MAME's merged zips hold them. Missing files are named on screen.
+
 *Neo Geo* is an emulation of the SNK Neo Geo, as the AES
 home console, the MVS arcade system or the Neo Geo CD. A list at the start shows the
 games on the card, with a picture, the year, the genres and the rating of each; its
@@ -861,8 +904,8 @@ files of the emulators, which it downloads from third-party sources as well. See
 [updateAll/README.md](updateAll/README.md).
 
 *PCEngine CD* needs PSRAM. On a board without PSRAM the menu leaves out the
-Super Nintendo emulator, *OutRun*, *CPS1*, *Namco System 1*, `doom_tiny_full`,
-*Duke Nukem 3D*, *Quake II* and *Diablo*, as they cannot run there.
+Super Nintendo emulator, *OutRun*, *CPS1*, *Namco System 1*, *System 18*, *Neo Geo*,
+`doom_tiny_full`, *Duke Nukem 3D*, *Quake II* and *Diablo*, as they cannot run there.
 
 Additional emulators may be added over time.
 
@@ -892,8 +935,8 @@ screen that names each game with the flash it needs. The README of each
 application lists the flash every game needs. Attract mode starts these
 applications on a board without PSRAM as well, and picks only games that fit.
 
-*CPS1* and *Namco System 1* need PSRAM: on a board without PSRAM the menu does
-not show them.
+*CPS1*, *Namco System 1*, *System 18* and *Neo Geo* need PSRAM: on a board without
+PSRAM the menu does not show them.
 
 ## How it works
 
@@ -971,7 +1014,7 @@ menu remembers.
 
 An application takes part only when it was built with attract-mode support and
 its games are on the card. On a board without PSRAM, *Super Nintendo*, *OutRun*,
-*CPS1*, *Namco System 1*, *Doom Full* and *Duke Nukem 3D* do not take part, as
+*CPS1*, *Namco System 1*, *System 18*, *Doom Full* and *Duke Nukem 3D* do not take part, as
 they cannot run there.
 Where *Doom Full* takes part, *Doom* does not, as both show the same
 demonstration.
@@ -984,10 +1027,11 @@ demonstration.
 | Sega Master System / Game Gear | `/roms/SMS` |
 | NEC PC Engine | `/roms/PCE` |
 | Nintendo Game Boy / Game Boy Color | `/roms/GB` |
+| Neo Geo Pocket / Neo Geo Pocket Color | `/roms/NGP` |
 | Philips Videopac / Magnavox Odyssey² | `/roms/O2E` |
 | TI-99/4A | `/roms/TI99` |
 | Commodore 64 | `/roms/C64` |
-| Arcade games | the game's set under `/roms/arcade` (*OutRun*: `/roms/ORUN`). *1943*, *Salamander*, *Double Dragon*, *TMNT/M.I.A.* and *Bubble Bobble* pick one of their two sets; *Galagino*, *System 16*, the Toaplan games, *CPS1* and *Namco System 1* pick one of their games. On a board without PSRAM, only games that fit in its flash are picked. |
+| Arcade games | the game's set under `/roms/arcade` (*OutRun*: `/roms/ORUN`). *1943*, *Double Dragon*, *TMNT/M.I.A.* and *Bubble Bobble* pick one of their two sets; *Galagino*, *Salamander*, *System 16*, the Toaplan games, *CPS1*, *Namco System 1* and *System 18* pick one of their games, *Desert Breaker* only once its data has been copied into flash. On a board without PSRAM, only games that fit in its flash are picked. |
 | Doom, Doom Full, Duke Nukem 3D | their game data; the demonstration plays |
 
 An emulator picks from its folder and three levels of folders below it (up to
@@ -1995,6 +2039,9 @@ gh release upload v0.2.1 releases/pico-bootLoader_sdcard.zip
   [GalaginoPlus](https://github.com/VirtualClaudioBoy/GalaginoPlus), by
   VirtualClaudioBoy, of which
   [pico-galagino](https://github.com/PicoPlus-devel/pico-galagino) is a port.
+- The twelve Konami games from *Green Beret* to *Yie Ar Kung-Fu* in *Galagino*, and
+  *Nemesis*, *Gradius*, *TwinBee*, *Galactic Warriors* and *Black Panther* in
+  *Salamander*, were added by Jose ([SolverTwins](https://github.com/SolverTwins)).
 - *1943* follows MAME's 1943 driver, and the research of
   [Liu Szuping](https://github.com/szuping) for an earlier RP2350 port of the
   game served as a reference; see the
@@ -2042,6 +2089,13 @@ gh release upload v0.2.1 releases/pico-bootLoader_sdcard.zip
   C117 and C123 devices and CUS30 sound, with MAME's 6809, 6801 and YM2151
   emulations; see the
   [pico-namcos1 README](https://github.com/PicoPlus-devel/pico-namcos1#credits-and-licence).
+- The System 18 games follow MAME's segas18 driver and its 315-5195 mapper,
+  315-5296 I/O chip, tilemap, sprite, 315-5313 and RF5C68 devices, with the
+  68000 core Musashi and MAME's Z80, MCS-51 and YM3438 emulations; see the
+  [pico-system18 README](https://github.com/PicoPlus-devel/pico-system18#credits-and-licence).
+- *Neo Geo Pocket* uses the TLCS-900/H core of RACE and MAME's Z80 core, and follows
+  NeoPop, Beetle NGP and ares; see the
+  [pico-ngpPlus README](https://github.com/PicoPlus-devel/pico-ngpPlus#credits).
 - *Neo Geo* is based on MAME's neogeo driver, with the 68000 core Musashi and
   MAME's Z80 and YM2610 emulations; see the
   [pico-neogeo README](https://github.com/PicoPlus-devel/pico-neogeo#licence).

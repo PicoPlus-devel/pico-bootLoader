@@ -122,6 +122,7 @@ declare -A REPO_OF=(
     [picogenesisPlus]=pico-genesisPlus
     [picopcePlus]=pico-pcePlus
     [PicoPeanutGB]=pico-peanutGB
+    [picoNGPPlus]=pico-ngpPlus
     [picosmsPlus]=pico-smsplus
     [picoPacPlus]=pico-pacPlus
     [picosnesPlus]=pico-snesPlus
@@ -146,6 +147,7 @@ declare -A REPO_OF=(
     [picoCPS1]=pico-cps1
     [picoNamcoS1]=pico-namcos1
     [picoNeoGeo]=pico-neogeo
+    [picoSystem18]=pico-system18
     [doom_tiny]=pico-doom
     [doom_tiny_full]=pico-doom
     [duke3d_game]=pico-duke3D
@@ -427,15 +429,19 @@ PIOUSB_CONFIGS=(7 8 9 14 18 19)
 # without. Its releases have no build for the Feather (14), so that one is excluded too.
 # See pico-neogeo/buildAll.sh.
 #
+# picoSystem18 runs at the same fixed 384 MHz and needs PSRAM; the loader hides it without.
+# It is the only one of these built for the Metro RP2350 (5), which can have a PSRAM chip;
+# it has not been tested there. See pico-system18/buildAll.sh.
+#
 # The PicoPocket handhelds (20) have no PSRAM, 4 MB of flash and only their own eight
 # buttons. They get the emulators that read those buttons (NES, Genesis, PC Engine, Game Boy,
-# SMS/GG, Videopac, TI-99/4A and C64) and the arcade games that run without PSRAM and read
-# them too: Phoenix, Moon Cresta, Galagino, Dragon's Lair, 1943, Salamander, Double Dragon,
-# Contra, Rastan, TMNT, System 16, RoboCop, Bubble Bobble and Toaplan, and of the native
+# SMS/GG, Neo Geo Pocket, Videopac, TI-99/4A and C64) and the arcade games that run without
+# PSRAM and read them too: Phoenix, Moon Cresta, Galagino, Dragon's Lair, 1943, Salamander,
+# Double Dragon, Contra, Rastan, TMNT, System 16, RoboCop, Bubble Bobble and Toaplan, and of the native
 # ports the shareware Doom (doom_tiny, SCRIPTED_HWCONFIGS below): its WHX ends below the 4 MB
 # mark. Every other application excludes 20: the SNES emulator, OutRun, CPS1, Namco System 1,
-# Neo Geo and the full Doom need PSRAM, RoboCop 2 needs PSRAM or 16 MB of flash, and Duke
-# Nukem 3D, Quake II and lutionX have no build for the handhelds.
+# Neo Geo, System 18 and the full Doom need PSRAM, RoboCop 2 needs PSRAM or 16 MB of flash,
+# and Duke Nukem 3D, Quake II and lutionX have no build for the handhelds.
 declare -A EXCLUDE_HWCONFIGS=(
     [picogenesisPlus]="7"
     [picosnesPlus]="1 5 6 7 9 20"
@@ -453,6 +459,7 @@ declare -A EXCLUDE_HWCONFIGS=(
     [picoCPS1]="1 5 6 7 9 20"
     [picoNamcoS1]="1 5 6 7 9 20"
     [picoNeoGeo]="1 5 6 7 9 14 20"
+    [picoSystem18]="1 6 7 9 20"
 )
 
 die()  { echo "ERROR: $*" >&2; exit 1; }

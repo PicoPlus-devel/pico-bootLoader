@@ -18,8 +18,10 @@ for each ROM file name the database's Files.xml links to it.
 Usage:
   tools/make_attract_lists.py [--metadata Metadata.zip] [--out emu/attract]
                               [--top 100] [--min-ratings 10] [--min-rating 3.5]
+                              [--only NGP,GB]
 
 Without --metadata the archive is downloaded (about 105 MB).
+With --only, the lists of the other emulators stay as they are.
 """
 import argparse
 import datetime
@@ -44,6 +46,7 @@ EMULATORS = {
     "SMS": ["Sega Master System", "Sega Game Gear"],
     "PCE": ["NEC TurboGrafx-16", "NEC TurboGrafx-CD"],
     "GB": ["Nintendo Game Boy", "Nintendo Game Boy Color"],
+    "NGP": ["SNK Neo Geo Pocket", "SNK Neo Geo Pocket Color"],
     "O2E": ["Magnavox Odyssey 2"],
     "TI99": ["Texas Instruments TI 99/4A"],
     "C64": ["Commodore 64"],
@@ -55,7 +58,8 @@ PART_SUFFIXES = {"TI99": "cg89"}
 SYSTEM_NAMES = {
     "NES": "Nintendo Entertainment System", "SNES": "Super Nintendo", "MD": "Sega Genesis / Mega Drive",
     "SMS": "Sega Master System and Game Gear", "PCE": "NEC PC Engine / TurboGrafx-16 and its CD-ROM",
-    "GB": "Nintendo Game Boy and Game Boy Color", "O2E": "Philips Videopac / Magnavox Odyssey 2",
+    "GB": "Nintendo Game Boy and Game Boy Color", "NGP": "Neo Geo Pocket and Neo Geo Pocket Color",
+    "O2E": "Philips Videopac / Magnavox Odyssey 2",
     "TI99": "Texas Instruments TI-99/4A", "C64": "Commodore 64",
 }
 
@@ -112,9 +116,14 @@ def main():
     ap.add_argument("--top", type=int, default=100, help="games per system (default 100)")
     ap.add_argument("--min-ratings", type=int, default=10, help="least community ratings (default 10)")
     ap.add_argument("--min-rating", type=float, default=3.5, help="lowest average rating (default 3.5)")
+    ap.add_argument("--only", default="", help="these emulators only, separated with commas")
     args = ap.parse_args()
+    only = {e.strip().upper() for e in args.only.split(",") if e.strip()}
+    if only - EMULATORS.keys():
+        ap.error(f"unknown emulator: {', '.join(sorted(only - EMULATORS.keys()))}")
+    wanted = {e: ps for e, ps in EMULATORS.items() if not only or e in only}
 
-    platforms = {p for ps in EMULATORS.values() for p in ps}
+    platforms = {p for ps in wanted.values() for p in ps}
     zf = open_metadata(args.metadata)
     built = datetime.datetime(*zf.getinfo("Metadata.xml").date_time[:3]).date().isoformat()
 
@@ -163,7 +172,7 @@ def main():
                 el.clear()
 
     os.makedirs(args.out, exist_ok=True)
-    for emu, plats in EMULATORS.items():
+    for emu, plats in wanted.items():
         chosen = []
         for p in plats:
             plat = [g for g in games.values() if g["platform"] == p]

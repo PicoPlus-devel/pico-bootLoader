@@ -19,8 +19,8 @@
 # is copyright Nichibutsu: the game reads MAME's mooncrst.zip (or its files
 # unzipped) from /roms/arcade/MOONCRESTA.
 #
-# picoGalagino runs on every supported board: 47 games from GalaginoPlus
-# (Pac-Man, Galaga, Donkey Kong, Xevious and more) chosen from its own menu. Each
+# picoGalagino runs on every supported board: 59 games (Pac-Man, Galaga, Donkey
+# Kong, Xevious, Track & Field and more) chosen from its own menu. Each
 # reads its MAME zip (or its files unzipped) from its own folder below
 # /roms/arcade, for example PACMAN (puckman.zip) or GALAGA; updateAll installs
 # them all. Without PSRAM a large game (1942, Xevious and others) is copied into
@@ -40,11 +40,12 @@
 #
 # picoSalamander needs HSTX or an LCD, so it is built for HW_CONFIG 2, 8, 13,
 # 14, 15, 17, 18, 19 and 20 only, and without PSRAM it copies a game into flash
-# the first time it is started: Salamander and Lifeforce, chosen at start when
-# both sets are on the card. The games are copyright Konami: they read MAME's
-# salamand.zip from /roms/arcade/SALAMAND and lifefrce.zip (a clone of salamand)
-# from /roms/arcade/LIFEFRCE, zipped or unzipped; updateAll installs both, from
-# a merged salamand.zip.
+# the first time it is started: Salamander, Lifeforce, Nemesis, Gradius, TwinBee,
+# Galactic Warriors and Black Panther, chosen at start when more than one is on
+# the card. The games are copyright Konami: each reads its MAME zip from a folder
+# of its own, such as salamand.zip from /roms/arcade/SALAMAND and lifefrce.zip (a
+# clone of salamand) from /roms/arcade/LIFEFRCE, zipped or unzipped; updateAll
+# installs all but Black Panther.
 #
 # picoDDragon needs HSTX or an LCD, so it is built for HW_CONFIG 2, 8, 13, 14,
 # 15, 17, 18, 19 and 20 only, and without PSRAM it copies a game into flash the
@@ -137,6 +138,16 @@
 # the BIOS files, uni-bios.rom and for discs uni-bioscd.rom, in /bios; updateAll
 # installs the BIOS files, and the pictures of the list as a metadata pack, not
 # the games.
+#
+# picoSystem18 needs PSRAM and HSTX or the Touch Deck's LCD, so it is built for
+# HW_CONFIG 2, 5, 8, 13, 14, 15, 17, 18 and 19 only, and the loader hides it on
+# a board without PSRAM: Sega's System 18 board, ten games: Michael Jackson's
+# Moonwalker, Shadow Dancer, Alien Storm, Bloxeed, Clutch Hitter, D. D. Crew,
+# Desert Breaker, Hammer Away, Laser Ghost and Wally wo Sagase! (1989-1992),
+# chosen at start in a carousel when more than one is on the card. The games are
+# copyright Sega: each reads its MAME zip from a folder of its own, such as
+# mwalk.zip from /roms/arcade/MWALK, zipped or unzipped; updateAll installs all
+# ten.
 pico1943;1943;1943/1943 Kai
 picoBubbleBobble;bublbobl;Bubble Bobble/Tokio
 picoContra;contra;Contra
@@ -152,7 +163,8 @@ picoPhoenix;phoenix;Phoenix
 picoRastan;rastan;Rastan
 picoRoboCop;robocop;RoboCop
 picoRoboCop2;robocop2;RoboCop 2
-picoSalamander;salamander;Salamander/Lifeforce
+picoSalamander;salamander;Salamander/Gradius/TwinBee
 picoSystem16;system16;System 16
+picoSystem18;system18;System 18
 picoTMNT;tmnt;TMNT/M.I.A.
 picoToaplan;toaplan;Zero Wing/Hellfire/Out Zone/Truxton
