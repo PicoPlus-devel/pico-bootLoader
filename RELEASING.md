@@ -172,12 +172,17 @@ Check the grand summary before going further. Every emulator should be `BUILT`
 for the boards it supports. `SKIP` is expected for excluded combinations
 (`picogenesisPlus` on HW 7; `picosnesPlus`, `picoOutRun`, `picoSalamander`,
 `picoDDragon`, `picoContra`, `picoRastan`, `picoTMNT`, `picoSystem16`, `picoRoboCop`, `picoRoboCop2`, `picoBubbleBobble`, `picoToaplan`, `picoCPS1` and `picoNamcoS1` on HW 1, 5, 6, 7, 9; `picoNeoGeo` on those and on 14;
+`picoSystem18` on HW 1, 6, 7, 9 and 20;
 Doom outside boards 2, 8, 13, 14, 15, 17, 18, 19, and for `doom_tiny` 20; `duke3d_game`, `pico-quake2` and
 `pico-lutionX` outside boards 2, 8, 13, 15, 17, 18, 19; `colecojam` outside board 8;
 `picoNESmite` on HW 1, 19 and 20;
 and on HW 20, the PicoPocket handhelds, `picosnesPlus`, `picoOutRun`, `picoRoboCop2`,
 `picoCPS1`, `picoNamcoS1` and `picoNeoGeo` as well). The updateAll entry `diablo` downloads the SD-card assets of
 pico-lutionX's release v0.1-alpha, so that release must stay published.
+ColecoJam's tags change form: `bld152` sorts above every numbered tag, also above a
+later `2.2`. When its newest release is a numbered one again, `latest_tag_of()` in
+`build_emulators.sh` has to be told; compare the tag in `emu/versions.txt` with the
+release page of ColecoJam.
 A `FAIL` for
 `pico-quake2` that says `fruitjam-build-forbootloader.sh not found` means its
 latest release tag predates the bootloader build scripts; tag a newer

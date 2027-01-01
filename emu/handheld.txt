@@ -7,5 +7,6 @@
 #
 # The Game Gear row is the same Master System / Game Gear binary that Console
 # lists; here it carries the Game Gear artwork.
+picoNGPPlus;ngp;Neo Geo Pocket/Pocket Color
 PicoPeanutGB;gb_gbc;Nintendo Game Boy/Game Boy Color
 picosmsPlus;gg;Sega Game Gear

@@ -49,7 +49,7 @@
 
 #define LOG(fmt, ...) printf("[bootLoader] " fmt "\n", ##__VA_ARGS__)
 
-// The layout that the emulators of this release write (pico_shared 5bdd883).
+// The layout that the emulators of this release write (pico_shared 29d5823).
 // If this fails after a pico_shared update, struct settings has changed: check
 // that the useDVIModeForHDMI / useExtAudio / currentDir handling below still
 // matches what the emulators built from that pico_shared expect.
@@ -74,6 +74,7 @@ const AppTag kApps[] = {
     {"picoPacPlus",     "O2E",  "/roms/O2E",    false},
     {"pico994A",        "TI99", "/roms/TI99",   false},
     {"picoC64",         "C64",  "/roms/C64",    false},
+    {"picoNGPPlus",     "NGP",  "/roms/NGP",    false},
     // The arcade games share one settings file.
     {"picoOutRun",      "ARC",  "/roms/arcade", false},
     {"picoPhoenix",     "ARC",  "/roms/arcade", false},
@@ -94,6 +95,7 @@ const AppTag kApps[] = {
     {"picoCPS1",        "ARC",  "/roms/arcade", false},
     {"picoNamcoS1",     "ARC",  "/roms/arcade", false},
     {"picoNeoGeo",      "ARC",  "/roms/arcade", false},
+    {"picoSystem18",    "ARC",  "/roms/arcade", false},
 };
 
 // What the emulators start in without a settings file (pico_shared

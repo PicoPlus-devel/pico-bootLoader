@@ -26,7 +26,7 @@ picoMoonCresta;mooncresta;Moon Cresta
 picoGalagino;galagino;Galagino
 picoDragonsLair;dragonslair;Dragon's Lair
 pico1943;1943;1943/1943 Kai
-picoSalamander;salamander;Salamander/Lifeforce
+picoSalamander;salamander;Salamander/Gradius/TwinBee
 picoDDragon;ddragon;Double Dragon/Double Dragon II
 picoContra;contra;Contra
 picoRastan;rastan;Rastan
@@ -39,6 +39,7 @@ picoToaplan;toaplan;Zero Wing/Hellfire/Out Zone/Truxton
 picoCPS1;cps1;CPS1
 picoNamcoS1;namcos1;Namco System 1
 picoNeoGeo;neogeo;Neo Geo
+picoSystem18;system18;System 18
 
 # --- Computer ---
 pico994A;ti99;TI99/4A
@@ -56,6 +57,7 @@ colecojam;col;ColecoVision
 
 # --- Handheld ---
 PicoPeanutGB;gb_gbc;Nintendo Game Boy/Game Boy Color
+picoNGPPlus;ngp;Neo Geo Pocket/Pocket Color
 
 # --- Ports ---
 doom_tiny;doom;Doom!;doom/doom1-whx-bootloader.uf2
